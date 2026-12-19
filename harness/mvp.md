@@ -104,9 +104,15 @@ O MVP **não** inclui ferramentas que modificam ou excluem arquivos, enviam arqu
 - Cada tarefa é registrada em SQLite: pedido, plano, ferramentas chamadas, parâmetros, resultados, confirmações e erros.
 - Tela de histórico na interface com as últimas tarefas.
 
-### 9. Painel rápido
+### 9. Tela inicial
 
-- Tela inicial com CPU, RAM, disco e bateria (atualização ao abrir a tela ou manual — sem streaming contínuo).
+Uma única tela com três blocos (detalhes em [arquitetura.md](arquitetura.md#frontend)):
+
+- **Métricas do PC** — CPU, RAM, disco, bateria e temperatura (quando disponível). Alertas calculados pelo código (ex.: "o PC está esquentando muito") e uma explicação curta escrita pela IA. Atualização ao abrir a tela ou manual — sem streaming contínuo.
+- **Programas instalados** — lista lida do Windows, **sem terminais** (`cmd`, PowerShell, Windows Terminal, WSL etc.). Cada programa recebe uma categoria; por categoria aparecem sugestões fixas (navegador → "Pesquisar algo?", "Abrir um site?").
+- **Mini conversa** — campo para pedidos em linguagem natural, com progresso e confirmações.
+
+As proteções contra prompt injection dessa tela estão em [seguranca.md](seguranca.md#6-prompt-injection).
 
 ## Fora do escopo do MVP
 

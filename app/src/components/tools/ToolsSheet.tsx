@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { cancelShutdown, lockPc, shutdownPc, suspendPc, takeScreenshot } from "@/lib/api";
+import type { Screenshot } from "@/lib/types";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
+import { Spinner, cn } from "@/components/ui/primitives";
+import { VolumeSheet } from "./VolumeSheet";
+
+// Ferramentas de controle do PC (docs/mvp.md, "Controles básicos do PC").
+type ToolId = "volume" | "lock" | "screenshot" | "suspend" | "shutdown";
+
+const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [
+  { id: "volume", label: "Volume", icon: "volume" },
+  { id: "lock", label: "Bloquear", icon: "lock" },
+  { id: "screenshot", label: "Captura", icon: "camera" },
+  { id: "suspend", label: "Suspender", icon: "moon", danger: true },
+  { id: "shutdown", label: "Desligar", icon: "power", danger: true },
+];
+
+const SHUTDOWN_DELAY = 60;
+
+type Notice = { text: string; ok: boolean } | null;
+
+export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [confirm, setConfirm] = useState<"suspend" | "shutdown" | "screenshot" | null>(null);
+  const [busy, setBusy] = useState<ToolId | null>(null);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [shot, setShot] = useState<Screenshot | null>(null);
+  const [shutdownAt, setShutdownAt] = useState<number | null>(null);
+  // Só é usado depois de agendar o desligamento (setNow com a hora real).
+  const [now, setNow] = useState(0);
+
+  // Contagem regressiva do desligamento agendado.
+  useEffect(() => {
+    if (shutdownAt === null) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [shutdownAt]);
+  const secondsLeft = shutdownAt === null ? 0 : Math.max(0, Math.ceil((shutdownAt - now) / 1000));
+
+  async function run(id: ToolId, action: () => Promise<void>, success: string) {
+    setBusy(id);
+    setNotice(null);
+    try {
+      await action();
+      setNotice({ text: success, ok: true });
+    } catch {
+      setNotice({ text: "Não foi possível executar no PC.", ok: false });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function onTool(id: ToolId) {
+    if (id === "volume") return setVolumeOpen(true);
+    // Risco baixo: executa direto.
+    if (id === "lock") return void run("lock", lockPc, "PC bloqueado.");
+    // Risco médio/alto: pop-up de confirmação antes.
+    setConfirm(id);
+  }
+
+  async function onConfirm() {
+    const id = confirm;
+    setConfirm(null);
+    if (id === "suspend") {
+      await run("suspend", suspendPc, "PC suspenso. O acesso remoto foi encerrado.");
+    } else if (id === "shutdown") {
+      await run(
+        "shutdown",
+        async () => {
+          await shutdownPc();
+          setNow(Date.now());
+          setShutdownAt(Date.now() + SHUTDOWN_DELAY * 1000);
+        },
+        `Desligamento agendado para daqui a ${SHUTDOWN_DELAY} segundos.`,
+      );
+    } else if (id === "screenshot") {
+      setBusy("screenshot");
+      setNotice(null);
+      try {
+        setShot(await takeScreenshot());
+      } catch {
+        setNotice({ text: "Não foi possível capturar a tela.", ok: false });
+      } finally {
+        setBusy(null);
+      }
+    }
+  }
+
+  async function onCancelShutdown() {
+    await run("shutdown", cancelShutdown, "Desligamento cancelado.");
+    setShutdownAt(null);
+  }
+
+  return (
+    <>
+      <Sheet open={open} onClose={onClose} title="Ferramentas">
+        {notice && (
+          <p
+            role="status"
+            className={cn("mb-3 rounded-xl px-3 py-2 text-sm", notice.ok ? "bg-ok/10 text-ok" : "bg-critical/10 text-critical")}
+          >
+            {notice.text}
+          </p>
+        )}
+
+        {shutdownAt !== null && secondsLeft > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-critical/40 bg-critical/10 p-3">
+            <span className="text-sm">
+              Desligando em <span className="font-bold tabular-nums">{secondsLeft}s</span>
+            </span>
+            <button
+              type="button"
+              onClick={onCancelShutdown}
+              className="rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-critical shadow-sm"
+            >
+              Cancelar
+            </button>
+          </div>
+        )}
+
+        <ul className="grid grid-cols-3 gap-3 pb-2">
+          {TOOLS.map((t) => (
+            <li key={t.id}>
+              <button
+                type="button"
+                onClick={() => onTool(t.id)}
+                disabled={busy !== null}
+                className="flex w-full flex-col items-center gap-2 rounded-2xl border border-border bg-surface-2 px-2 py-4 transition hover:border-accent/50 active:scale-95 disabled:opacity-60"
+              >
+                <span
+                  className={cn(
+                    "grid size-12 place-items-center rounded-2xl text-white shadow-md",
+                    t.danger ? "bg-critical" : "bg-gradient-to-br from-accent to-accent-strong",
+                  )}
+                >
+                  {busy === t.id ? <Spinner className="size-5" /> : <Icon name={t.icon} className="size-6" />}
+                </span>
+                <span className="text-xs font-semibold">{t.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+
+      <VolumeSheet open={volumeOpen} onClose={() => setVolumeOpen(false)} />
+
+      <ConfirmSheet
+        open={confirm === "screenshot"}
+        title="Capturar a tela?"
+        confirmLabel="Sim, capturar"
+        onCancel={() => setConfirm(null)}
+        onConfirm={onConfirm}
+        message="A tela atual do PC será capturada e enviada para este aparelho. Ela não é enviada para a IA."
+      />
+      <ConfirmSheet
+        open={confirm === "suspend"}
+        title="Deseja realmente suspender?"
+        danger
+        confirmLabel="Sim, suspender"
+        onCancel={() => setConfirm(null)}
+        onConfirm={onConfirm}
+        message={
+          <>
+            O PC será colocado em suspensão.{" "}
+            <span className="font-medium text-critical">O acesso remoto será encerrado</span> até alguém acordar o PC.
+          </>
+        }
+      />
+      <ConfirmSheet
+        open={confirm === "shutdown"}
+        title="Deseja realmente desligar?"
+        danger
+        confirmLabel="Sim, desligar"
+        onCancel={() => setConfirm(null)}
+        onConfirm={onConfirm}
+        message={
+          <>
+            O PC será desligado em {SHUTDOWN_DELAY} segundos (dá para cancelar nesse tempo).{" "}
+            <span className="font-medium text-critical">O acesso remoto será encerrado</span> e o PC só volta quando
+            alguém ligá-lo.
+          </>
+        }
+      />
+
+      <Sheet open={shot !== null} onClose={() => setShot(null)} title="Captura de tela">
+        {shot && (
+          <div className="space-y-2 pb-2">
+            {shot.url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- imagem gerada pelo PC, servida pela API
+              <img src={shot.url} alt="Captura da tela do PC" className="w-full rounded-xl border border-border" />
+            ) : (
+              <div className="grid aspect-video place-items-center rounded-xl border border-dashed border-border bg-surface-2 text-sm text-muted">
+                Captura simulada (modo demonstração)
+              </div>
+            )}
+            <p className="text-center text-[11px] text-muted">
+              {new Date(shot.takenAt).toLocaleString("pt-BR")}
+            </p>
+          </div>
+        )}
+      </Sheet>
+    </>
+  );
+}

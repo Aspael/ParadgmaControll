@@ -1,4 +1,4 @@
-// Tipos compartilhados com a API do ParadgmaControll (ver harness/arquitetura.md).
+// Tipos compartilhados com a API do ParadgmaControll (ver docs/arquitetura.md).
 
 export type AlertLevel = "ok" | "warning" | "critical";
 
@@ -115,4 +115,16 @@ export type IntegrationId = "claude_code" | "opencode" | "langgraph" | "python";
 export interface Integration {
   id: IntegrationId;
   connected: boolean;
+}
+
+export interface VolumeState {
+  /** 0–100 */
+  level: number;
+  muted: boolean;
+}
+
+export interface Screenshot {
+  /** URL da imagem servida pela API (mesma origem). null na demonstração. */
+  url: string | null;
+  takenAt: string;
 }

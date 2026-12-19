@@ -1,0 +1,10 @@
+{
+  "name": "paradgmacontroll",
+  "private": true,
+  "description": "Sobe a API (api/) e o app (app/) do ParadgmaControll com um comando só.",
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "start": "node scripts/run.mjs start",
+    "test": "cd api && uv run pytest"
+  }
+}

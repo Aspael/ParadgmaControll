@@ -1,0 +1,41 @@
+# Configuração do ParadgmaControll.
+#
+# Crie a sua com:  uv run python -m app config init
+# Ela fica em %APPDATA%\ParadgmaControll\config.toml.
+#
+# NUNCA coloque chaves de API aqui: use o Gerenciador de Credenciais do Windows
+# ou as variáveis PARADGMA_OPENAI_API_KEY / PARADGMA_ANTHROPIC_API_KEY.
+
+[ai]
+provider = ""                # obrigatório: "openai" | "anthropic"
+model = ""                   # vazio = modelo padrão recomendado do provedor
+
+[network]
+mode = "tailscale"           # "tailscale" | "lan" | "local"
+host = "127.0.0.1"           # tailscale/local: sempre 127.0.0.1
+port = 8000
+# Só no modo "lan" (HTTPS obrigatório):
+# host = "192.168.0.10"      # IP do PC na rede, nunca 0.0.0.0
+# tls_cert = "C:/caminho/cert.pem"
+# tls_key = "C:/caminho/key.pem"
+
+[auth]
+session_days = 30
+pairing_code_minutes = 5
+
+[permissions]
+allowed_folders = ["~/Desktop", "~/Documents", "~/Downloads", "~/Pictures"]
+project_folders = []
+medium_risk = "confirm"      # "confirm" | "allow"
+critical_risk = "deny"       # "deny" | "confirm"
+
+[limits]
+max_tool_calls = 15
+task_timeout_seconds = 300
+tasks_per_hour = 20
+
+[history]
+retention_days = 90
+
+[dev]
+debug = false                # true = /api/docs e recarregamento automático

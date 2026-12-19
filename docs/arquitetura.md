@@ -79,9 +79,9 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
 ```text
 paradgma/
 ├── pyproject.toml
-├── config.example.toml
+├── api/config.example.toml   # modelo do config.toml (python -m app config init)
 ├── README.md
-├── harness/                 # Documentação do projeto
+├── docs/                    # Documentação do projeto
 ├── app/                     # Frontend Next.js + Tailwind CSS
 │   ├── package.json
 │   ├── next.config.ts       # output: "export" (a configurar)
@@ -150,6 +150,9 @@ Endpoints do MVP:
 | `GET` | `/api/apps/{id}/icon` | Ícone extraído do executável (PNG, em cache) |
 | `POST` | `/api/apps/{id}/open` | Abre um programa diretamente (sem IA) |
 | `PATCH` | `/api/apps/{id}` | Corrige a categoria de um programa manualmente |
+| `GET` · `PUT` | `/api/volume` | Lê ou define o volume (`level` 0–100, `muted`) — botão direto da ferramenta `set_volume` |
+| `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Bloquear, suspender, desligar (60 s) e cancelar — suspender/desligar só após confirmação no pop-up |
+| `POST` | `/api/screenshot` | Captura a tela e devolve a URL da imagem (confirmação antes) |
 | `GET` | `/api/integrations` | Integrações com ambientes de agentes e se estão conectadas (v0.4) |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Liga/desliga Claude Code, OpenCode, LangGraph ou agentes Python (v0.4) |
 | `GET` | `/api/devices` | Dispositivos pareados |
@@ -348,10 +351,11 @@ Tecnologia: **Next.js + Tailwind CSS**, com `output: "export"` (export estático
 Telas do MVP:
 
 1. **Pareamento** — digitar código ou abrir pelo link do QR code.
-2. **Início** — alertas no topo e **mini ícones com texto** que abrem pop-ups:
+2. **Início** — só **mini ícones com o nome**, que abrem pop-ups (sem alertas nem subtítulos na tela inicial):
    - **Métricas** — CPU, RAM, disco, temperatura, bateria, alertas e a explicação da IA;
    - **Processos** — uso da CPU por processo, com botão **Parar** e pop-up "Deseja realmente parar? Sim / Não";
    - **Programas** — lista com o ícone de cada programa (extraído do executável; sem ele, ícone gerado com a inicial), categoria e sugestões;
+   - **Ferramentas** — botões diretos dos controles do MVP: **Volume** (pop-up com controle deslizante 0–100%, ±10, atalhos 0/25/50/100% e mudo), **Bloquear**, **Captura**, **Suspender** e **Desligar** (estes três com pop-up de confirmação; desligar mostra contagem de 60 s com Cancelar);
    - **Mini conversa** — pop-up aberto pelo ícone central da barra de navegação; abre sozinho quando há confirmação pendente.
    - Tocar em um programa abre um pop-up com "Abrir no PC" e as sugestões da categoria.
    - Barra de navegação só com ícones: Início, **Agentes**, Conversa (centro), Histórico, Ajustes.

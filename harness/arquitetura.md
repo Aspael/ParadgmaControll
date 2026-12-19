@@ -82,12 +82,13 @@ paradgma/
 ├── config.example.toml
 ├── README.md
 ├── harness/                 # Documentação do projeto
-├── web/                     # Frontend Next.js + Tailwind CSS
+├── app/                     # Frontend Next.js + Tailwind CSS
 │   ├── package.json
-│   ├── next.config.ts       # output: "export"
-│   ├── app/                 # Rotas: /pair, /, /dashboard, /history, /settings
-│   ├── components/
-│   └── lib/api.ts           # Cliente da API + SSE (EventSource)
+│   ├── next.config.ts       # output: "export" (a configurar)
+│   └── src/
+│       ├── app/             # Rotas: /pair, /, /dashboard, /history, /settings
+│       ├── components/
+│       └── lib/api.ts       # Cliente da API + SSE (EventSource)
 ├── src/paradgma/
 │   ├── __main__.py          # CLI: start, pair, devices, config
 │   ├── config.py            # Carregamento e validação do config.toml
@@ -110,10 +111,19 @@ paradgma/
 │   ├── permissions/
 │   │   ├── engine.py        # Decide permitir/confirmar/negar
 │   │   └── policy.py        # Políticas padrão e do usuário
+│   ├── catalog/
+│   │   ├── inventory.py     # Lista programas instalados (Menu Iniciar, registro, Store)
+│   │   ├── blocklist.py     # Terminais e executores bloqueados
+│   │   ├── classify.py      # Tabela local + IA sem ferramentas (enum de categorias)
+│   │   └── suggestions.py   # Sugestões fixas por categoria
+│   ├── insights/
+│   │   ├── metrics.py       # Coleta: psutil + sensores de temperatura
+│   │   ├── rules.py         # Alertas determinísticos
+│   │   └── explain.py       # Explicação em texto pela IA (sem ferramentas)
 │   ├── storage/
 │   │   ├── db.py
 │   │   └── models.py
-│   └── static/              # Saída do build do Next.js (web/out), copiada no empacotamento
+│   └── static/              # Saída do build do Next.js (app/out), copiada no empacotamento
 └── tests/
 ```
 
@@ -132,12 +142,78 @@ Endpoints do MVP:
 | `POST` | `/api/tasks/{id}/cancel` | Cancela a tarefa em execução |
 | `GET` | `/api/tasks` | Histórico paginado |
 | `GET` | `/api/tasks/{id}` | Detalhe de uma tarefa |
-| `GET` | `/api/dashboard` | CPU, RAM, disco, bateria |
+| `GET` | `/api/dashboard` | CPU, RAM, disco, bateria, temperatura e alertas |
+| `GET` | `/api/dashboard/insight` | Explicação em linguagem simples dos alertas atuais (IA sem ferramentas) |
+| `GET` | `/api/apps` | Programas instalados com categoria e sugestões |
+| `POST` | `/api/apps/{id}/open` | Abre um programa diretamente (sem IA) |
+| `PATCH` | `/api/apps/{id}` | Corrige a categoria de um programa manualmente |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
 | `GET` | `/api/files/screenshots/{id}` | Baixa uma captura de tela gerada |
 
 Todas as rotas, exceto `/api/pair` e os arquivos estáticos, exigem sessão válida.
+
+### App Catalog — programas instalados
+
+Responsável por montar a lista de programas exibida na tela inicial.
+
+```text
+1. Inventário   → atalhos do Menu Iniciar + registro (Uninstall) + apps da Microsoft Store
+2. Resolução    → caminho real do executável (seguindo o atalho) + OriginalFilename do PE
+3. Bloqueio     → remove terminais e executores (lista abaixo), verificando o executável real
+4. Higienização → nome ≤ 80 caracteres, sem caracteres de controle
+5. Classificação
+     a. tabela local conhecida (chrome.exe → navegador, code.exe → editor ...)
+     b. desconhecidos → IA SEM ferramentas, saída restrita ao enum de categorias
+     c. saída inválida → "outro"
+6. Sugestões    → modelos fixos no código, por categoria
+7. Cache        → tabela apps; reclassifica só programas novos
+```
+
+**Programas bloqueados** (não aparecem, não podem ser abertos, nem por `open_app`):
+
+| Grupo | Executáveis |
+|---|---|
+| Terminais e shells | `cmd.exe`, `powershell.exe`, `powershell_ise.exe`, `pwsh.exe`, `WindowsTerminal.exe`, `wt.exe`, `conhost.exe`, `bash.exe`, `wsl.exe`, `git-bash.exe`, `mintty.exe` |
+| Executores de script | `wscript.exe`, `cscript.exe`, `mshta.exe`, `rundll32.exe`, arquivos `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js` |
+| Administração do sistema | `regedit.exe`, `mmc.exe`, `gpedit.msc` e demais `.msc` |
+
+A lista só pode ser **ampliada**, e apenas no `config.toml` do próprio PC.
+
+**Categorias e sugestões** (fixas no código):
+
+| Categoria | Exemplos | Sugestões |
+|---|---|---|
+| `browser` | Chrome, Firefox, Edge | "Pesquisar algo?", "Abrir um site?", "Abrir o YouTube?" |
+| `code_editor` | VS Code, PyCharm | "Abrir um projeto?" |
+| `music` | Spotify | "Abrir o Spotify?" |
+| `video` | VLC | "Abrir o VLC?" |
+| `communication` | Discord, Teams, WhatsApp | "Abrir?", "Fechar?" |
+| `game` | Steam, Epic Games | "Abrir a biblioteca?" |
+| `office` | Word, Excel, LibreOffice | "Abrir?" |
+| `other` | qualquer outro | "Abrir?" |
+
+Tocar em uma sugestão **preenche** a mini conversa; o envio exige toque do usuário. Tocar em "Abrir" no cartão chama `/api/apps/{id}/open` diretamente, sem IA.
+
+### PC Insights — análise das métricas
+
+```text
+Coleta (psutil + sensores) → Regras no código → Alertas → (opcional) IA explica
+```
+
+- **Alertas são determinísticos**, calculados pelo código:
+
+  | Alerta | Atenção | Crítico |
+  |---|---|---|
+  | CPU | > 85% por 5 min | > 95% por 5 min |
+  | RAM | > 85% | > 95% |
+  | Disco | < 15% livre | < 5% livre |
+  | Temperatura da CPU | > 80 °C | > 90 °C |
+  | Bateria | < 20% sem carregador | < 10% sem carregador |
+
+- **Temperatura no Windows:** o `psutil` não lê sensores no Windows. Usar o LibreHardwareMonitor (biblioteca, pode exigir administrador) quando disponível; sem sensor, a interface mostra "temperatura indisponível" e usa a queda de frequência da CPU (`psutil.cpu_freq`) como sinal indireto de aquecimento.
+- **A IA só explica.** Recebe os números e os nomes dos processos que mais consomem (higienizados, marcados como dados) e devolve um texto curto. A chamada é feita **sem ferramentas**, então não pode executar nada.
+- Ações sugeridas são botões gerados pelo código ("Ver processos", "Fechar <processo>") e seguem o Permission Engine normalmente.
 
 ### Task Runner
 
@@ -247,6 +323,9 @@ tasks          (id, device_id, request, status, result, tokens_in, tokens_out,
                 cost, created_at, finished_at)
 task_events    (id, task_id, type, payload_json, created_at)
 confirmations  (id, task_id, tool, args_json, status, decided_at, expires_at)
+apps           (id, display_name, exe_path, original_filename, publisher,
+                category, category_source, blocked, first_seen_at, last_seen_at)
+                -- category_source: "local" | "ai" | "user"
 ```
 
 Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows.
@@ -264,8 +343,11 @@ Tecnologia: **Next.js + Tailwind CSS**, com `output: "export"` (export estático
 Telas do MVP:
 
 1. **Pareamento** — digitar código ou abrir pelo link do QR code.
-2. **Chat** — campo de pedido, lista de eventos da tarefa, cartões de confirmação.
-3. **Painel** — CPU, RAM, disco, bateria.
+2. **Início** — três blocos em uma tela:
+   - **Métricas do PC** com alertas e a explicação da IA;
+   - **Programas instalados** com categoria e sugestões;
+   - **Mini conversa** — campo de pedido, eventos da tarefa e cartões de confirmação (expande para tela cheia).
+3. **Processos** — lista detalhada, aberta a partir de um alerta.
 4. **Histórico** — lista de tarefas e detalhe.
 5. **Configurações** — dispositivos pareados.
 

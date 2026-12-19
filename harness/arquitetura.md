@@ -1,0 +1,338 @@
+# Arquitetura — ParadgmaControll
+
+Este documento descreve a arquitetura técnica do ParadgmaControll, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
+
+## Princípios
+
+1. **Ferramentas primeiro.** Toda capacidade do sistema é uma ferramenta tipada, com esquema de entrada, nível de risco e política de permissão. Agentes não executam nada fora das ferramentas.
+2. **Sem shell livre.** O modelo nunca recebe um terminal irrestrito. Operações são expostas por ferramentas específicas.
+3. **Permissão aplicada no código, não no prompt.** A decisão de executar ou pedir confirmação é feita pelo Permission Engine, nunca pelo modelo.
+4. **Começar simples.** Um agente com ferramentas no MVP; multiagente apenas quando houver ganho comprovado.
+5. **Tudo é registrado.** Cada pedido, plano, chamada de ferramenta e confirmação vai para o histórico.
+6. **Local por padrão.** Dados, histórico e configurações ficam no computador do usuário. Somente as mensagens ao provedor de IA saem da máquina.
+
+## Visão geral
+
+```text
+┌─────────────────────────────────────────────┐
+│ SMARTPHONE (navegador)                      │
+│ Interface web mobile-first                  │
+└──────────────────────┬──────────────────────┘
+                       │ HTTPS (Tailscale Serve)
+                       │ REST + SSE
+┌──────────────────────▼──────────────────────┐
+│ COMPUTADOR — processo ParadgmaControll            │
+│                                             │
+│  ┌───────────────────────────────────────┐  │
+│  │ API Layer (FastAPI)                   │  │
+│  │ Auth · Rate limit · Validação         │  │
+│  └──────────────────┬────────────────────┘  │
+│                     │                       │
+│  ┌──────────────────▼────────────────────┐  │
+│  │ Task Runner                           │  │
+│  │ Cria tarefa · emite eventos (SSE)     │  │
+│  └──────────────────┬────────────────────┘  │
+│                     │                       │
+│  ┌──────────────────▼────────────────────┐  │
+│  │ Agent (ciclo de tool calling)         │◄─┼──► Provedor de IA
+│  │ Planejar → chamar → observar → responder│ │    (API externa)
+│  └──────────────────┬────────────────────┘  │
+│                     │ tool_call             │
+│  ┌──────────────────▼────────────────────┐  │
+│  │ Permission Engine                     │  │
+│  │ permitir · confirmar · negar          │  │
+│  └──────────────────┬────────────────────┘  │
+│                     │                       │
+│  ┌──────────────────▼────────────────────┐  │
+│  │ Tool Registry / Execution Engine      │  │
+│  │ system · apps · browser · files       │  │
+│  └──────────────────┬────────────────────┘  │
+│                     │                       │
+│  ┌──────────────────▼────────────────────┐  │
+│  │ Storage (SQLite)                      │  │
+│  │ tarefas · eventos · dispositivos      │  │
+│  └───────────────────────────────────────┘  │
+└─────────────────────────────────────────────┘
+```
+
+## Stack tecnológica
+
+| Camada | Tecnologia | Motivo |
+|---|---|---|
+| Linguagem | Python 3.12+ | Ecossistema de IA e automação de sistema |
+| Servidor | FastAPI + Uvicorn | Assíncrono, tipado, suporte simples a SSE |
+| Validação | Pydantic v2 | Esquemas de ferramentas e da API |
+| Banco | SQLite (via SQLModel ou `sqlite3`) | Sem instalação extra, arquivo local |
+| Sistema | `psutil` | CPU, RAM, disco, processos, bateria, rede |
+| Volume (Windows) | `pycaw` | Controle do volume mestre via Core Audio |
+| Energia (Windows) | `ctypes` (`LockWorkStation`, `SetSuspendState`) e `shutdown /s /t 60` | Bloquear, suspender e desligar sem dependências extras |
+| Captura de tela | `mss` | Rápido e multiplataforma |
+| Apps (Windows) | `os.startfile`, registro do Windows, atalhos do Menu Iniciar | Sem dependências pesadas |
+| Navegador (MVP) | `webbrowser` | Abre URLs no navegador padrão |
+| Navegador (v0.3) | Playwright | Automação com perfil isolado |
+| Frontend | Next.js (export estático) + Tailwind CSS | Componentes React, estilização mobile-first rápida; o build gera arquivos estáticos servidos pelo FastAPI |
+| Provedores IA | SDKs oficiais atrás de uma interface própria | Trocar provedor sem mudar o agente |
+| Empacotamento | `pipx` / `uv tool install` | Instalação simples via linha de comando |
+
+## Estrutura de pastas proposta
+
+```text
+paradgma/
+├── pyproject.toml
+├── config.example.toml
+├── README.md
+├── harness/                 # Documentação do projeto
+├── web/                     # Frontend Next.js + Tailwind CSS
+│   ├── package.json
+│   ├── next.config.ts       # output: "export"
+│   ├── app/                 # Rotas: /pair, /, /dashboard, /history, /settings
+│   ├── components/
+│   └── lib/api.ts           # Cliente da API + SSE (EventSource)
+├── src/paradgma/
+│   ├── __main__.py          # CLI: start, pair, devices, config
+│   ├── config.py            # Carregamento e validação do config.toml
+│   ├── server/
+│   │   ├── app.py           # FastAPI app
+│   │   ├── routes/          # tasks, devices, dashboard, history
+│   │   ├── auth.py          # Pareamento, sessões
+│   │   └── sse.py           # Stream de eventos
+│   ├── agent/
+│   │   ├── loop.py          # Ciclo de tool calling
+│   │   ├── prompts.py       # Prompt de sistema
+│   │   └── providers/       # base.py, anthropic.py, openai.py
+│   ├── tools/
+│   │   ├── base.py          # Classe Tool, RiskLevel, registro
+│   │   ├── system.py
+│   │   ├── apps.py
+│   │   ├── browser.py
+│   │   ├── files.py
+│   │   └── power.py         # volume, bloquear, suspender, desligar
+│   ├── permissions/
+│   │   ├── engine.py        # Decide permitir/confirmar/negar
+│   │   └── policy.py        # Políticas padrão e do usuário
+│   ├── storage/
+│   │   ├── db.py
+│   │   └── models.py
+│   └── static/              # Saída do build do Next.js (web/out), copiada no empacotamento
+└── tests/
+```
+
+## Componentes
+
+### API Layer
+
+Endpoints do MVP:
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/pair` | Troca o código de pareamento por uma sessão |
+| `POST` | `/api/tasks` | Cria uma tarefa a partir de um pedido em texto |
+| `GET` | `/api/tasks/{id}/events` | Stream SSE dos eventos da tarefa |
+| `POST` | `/api/tasks/{id}/confirmations/{cid}` | Aprova ou nega uma ação pendente |
+| `POST` | `/api/tasks/{id}/cancel` | Cancela a tarefa em execução |
+| `GET` | `/api/tasks` | Histórico paginado |
+| `GET` | `/api/tasks/{id}` | Detalhe de uma tarefa |
+| `GET` | `/api/dashboard` | CPU, RAM, disco, bateria |
+| `GET` | `/api/devices` | Dispositivos pareados |
+| `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
+| `GET` | `/api/files/screenshots/{id}` | Baixa uma captura de tela gerada |
+
+Todas as rotas, exceto `/api/pair` e os arquivos estáticos, exigem sessão válida.
+
+### Task Runner
+
+- Recebe o pedido, cria o registro da tarefa e inicia o agente em uma `asyncio.Task`.
+- Uma tarefa por vez no MVP. Pedidos novos enquanto outra roda ficam na fila ou são recusados.
+- Publica eventos em uma fila por tarefa, consumida pelo endpoint SSE e gravada no banco.
+
+Tipos de evento:
+
+```text
+task.started        { request }
+plan.created        { steps[] }
+tool.requested      { tool, args, risk }
+confirmation.needed { confirmation_id, tool, args, summary, expires_at }
+confirmation.result { confirmation_id, approved }
+tool.completed      { tool, result_summary, attachments[] }
+tool.failed         { tool, error }
+message             { text }            # resposta parcial/final do agente
+task.completed      { result, tokens, cost }
+task.failed         { error }
+task.cancelled      {}
+```
+
+### Agent
+
+Ciclo de execução:
+
+```text
+1. Monta mensagens: prompt de sistema + histórico da conversa + pedido
+2. Envia ao provedor com a lista de ferramentas (esquemas JSON)
+3. Se a resposta tem tool_call:
+     a. Permission Engine avalia
+     b. Se precisa confirmação → aguarda o usuário
+     c. Executa (ou registra a negação)
+     d. Devolve o resultado ao modelo e volta ao passo 2
+4. Se a resposta é texto final → encerra a tarefa
+```
+
+Limites de segurança do ciclo:
+
+- Máximo de 15 chamadas de ferramenta por tarefa.
+- Tempo máximo de 5 minutos por tarefa (sem contar a espera por confirmação).
+- Tempo máximo por ferramenta (padrão 30 s).
+
+Para tarefas com mais de uma etapa, o prompt de sistema instrui o modelo a primeiro chamar a pseudo-ferramenta `propose_plan(steps)`, cujo resultado é exibido no smartphone. Isso implementa o **Task Planner** sem precisar de um agente separado.
+
+### Abstração de provedor
+
+```python
+class Provider(Protocol):
+    async def complete(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema],
+    ) -> ProviderResponse: ...   # text | tool_calls, usage
+```
+
+Cada provedor converte o formato interno para o formato da sua API. O agente nunca conhece detalhes do provedor.
+
+### Tool Registry
+
+```python
+class RiskLevel(Enum):
+    READ = "read"          # apenas leitura
+    LOW = "low"            # efeito visível, reversível, inofensivo
+    MEDIUM = "medium"      # afeta estado ou expõe dados sensíveis
+    HIGH = "high"          # modifica/exclui dados, comandos administrativos
+    CRITICAL = "critical"  # formatar etc. — negado por padrão (desligar/suspender são HIGH)
+
+class Tool:
+    name: str
+    description: str           # texto enviado ao modelo
+    input_model: type[BaseModel]
+    risk: RiskLevel
+    timeout_s: int = 30
+
+    async def run(self, args: BaseModel, ctx: ToolContext) -> ToolResult: ...
+```
+
+- Os argumentos são validados pelo Pydantic antes de qualquer execução.
+- `ToolContext` fornece as pastas permitidas, a lista de apps permitidos e o logger da tarefa.
+- `ToolResult` contém um resumo em texto (para o modelo), dados estruturados (para a interface) e anexos opcionais (ex.: imagem).
+
+### Permission Engine
+
+Entrada: ferramenta, argumentos, política do usuário e contexto da tarefa.
+Saída: `ALLOW`, `CONFIRM` ou `DENY`.
+
+Regras, em ordem:
+
+1. Ferramenta desabilitada na configuração → `DENY`.
+2. Argumento fora das pastas/apps permitidos → `DENY`.
+3. Risco `CRITICAL` → `DENY` (a menos que o usuário tenha habilitado explicitamente, e então `CONFIRM`).
+4. Risco `HIGH` → `CONFIRM`, sempre.
+5. Risco `MEDIUM` → `CONFIRM` (configurável para `ALLOW` por ferramenta).
+6. Tarefa "contaminada" (já leu conteúdo externo) e risco ≥ `LOW` → `CONFIRM`. Ver [seguranca.md](seguranca.md#prompt-injection).
+7. Caso contrário → `ALLOW`.
+
+### Storage
+
+Tabelas do MVP:
+
+```text
+devices        (id, name, token_hash, created_at, last_seen_at, revoked_at)
+pairing_codes  (code_hash, expires_at, used_at)
+tasks          (id, device_id, request, status, result, tokens_in, tokens_out,
+                cost, created_at, finished_at)
+task_events    (id, task_id, type, payload_json, created_at)
+confirmations  (id, task_id, tool, args_json, status, decided_at, expires_at)
+```
+
+Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows.
+
+### Frontend
+
+Tecnologia: **Next.js + Tailwind CSS**, com `output: "export"` (export estático).
+
+- O Next.js é usado só para construir a interface. Não há servidor Node em execução: o build gera HTML/JS/CSS estáticos que o FastAPI serve na mesma origem da API.
+- Consequências: sem Server Components com dados, sem API Routes, sem middleware e sem `next/image` otimizado. Toda a lógica fica no cliente, consumindo `/api/*`.
+- Mesma origem (FastAPI serve frontend e API) → cookies `SameSite=Strict` funcionam e não é preciso CORS.
+- Progresso das tarefas via `EventSource` (SSE), com reconexão usando `Last-Event-ID`.
+- O usuário final não precisa de Node.js: o pacote Python já inclui o build pronto. Node só é necessário para quem desenvolve o frontend (`npm run dev` com proxy para o FastAPI).
+
+Telas do MVP:
+
+1. **Pareamento** — digitar código ou abrir pelo link do QR code.
+2. **Chat** — campo de pedido, lista de eventos da tarefa, cartões de confirmação.
+3. **Painel** — CPU, RAM, disco, bateria.
+4. **Histórico** — lista de tarefas e detalhe.
+5. **Configurações** — dispositivos pareados.
+
+Requisitos: funcionar bem em telas a partir de 360 px, carregar rápido em 4G e ser utilizável com uma mão.
+
+## Fluxo completo — exemplo
+
+Pedido: *"Encontre meu projeto Steam Agent e abra no VS Code."*
+
+```text
+Smartphone                Servidor                   Provedor IA
+    │ POST /api/tasks        │                           │
+    │───────────────────────►│ task.started              │
+    │◄── SSE ────────────────│──────────────────────────►│
+    │                        │◄── propose_plan([...])    │
+    │◄── plan.created ───────│                           │
+    │                        │──────────────────────────►│
+    │                        │◄── find_project("Steam    │
+    │                        │       Agent")             │
+    │                        │ Permission: ALLOW (READ)  │
+    │◄── tool.completed ─────│ executa                   │
+    │                        │──────────────────────────►│
+    │                        │◄── open_app("vscode",     │
+    │                        │       path=...)           │
+    │                        │ Permission: ALLOW (LOW)   │
+    │◄── tool.completed ─────│ executa                   │
+    │                        │──────────────────────────►│
+    │                        │◄── texto final            │
+    │◄── task.completed ─────│                           │
+```
+
+## Evolução para multiagente (v0.3+)
+
+Quando o número de ferramentas crescer (mais de 30) ou quando tarefas longas exigirem contexto separado, o agente único evolui para:
+
+```text
+ASPAEL (Supervisor)
+  ├── recebe o pedido e o plano (gerado por URIEL, o Planner)
+  └── delega subtarefas a agentes especialistas,
+      cada um com um subconjunto de ferramentas:
+        MARIEL  (System)  → system_*, process_*
+        GABRIEL (App)     → open_app, close_app, list_apps
+        RAZIEL  (Browser) → Playwright (perfil isolado)
+        ZADKIEL (File)    → search_*, move_*, delete_* ...
+        HANIEL  (Network) → network_*, ping, dns
+```
+
+Pontos que se mantêm na evolução:
+
+- Todos os agentes passam pelo **mesmo Permission Engine**.
+- A "contaminação" por conteúdo externo é propagada entre agentes: se RAZIEL (Browser) leu uma página, a tarefa inteira fica marcada.
+- Os eventos continuam no mesmo formato, com um campo `agent` adicional (ex.: `"agent": "mariel"`).
+
+## Evolução de outros módulos
+
+| Módulo | Como se encaixa |
+|---|---|
+| **PC Memory** | Tabela `memories` + ferramenta `recall`; o usuário vê e exclui pela interface |
+| **Workspaces** | Um perfil de configuração: conjunto de ferramentas habilitadas, pastas permitidas e prompt de sistema adicional |
+| **Live Monitoring** | Endpoint SSE separado emitindo métricas a cada N segundos enquanto o painel estiver aberto |
+| **MCP / Claude Code / OpenCode** | Expor o Tool Registry como servidor MCP; o Permission Engine continua sendo aplicado |
+| **Reversão** | Ferramentas de modificação registram uma ação inversa (ex.: mover de volta; restaurar da lixeira) |
+| **Wake-on-LAN** | Fora do processo: requer outro dispositivo sempre ligado na rede; documentar como opcional |
+
+## Decisões em aberto
+
+- [x] Frontend: Next.js (export estático) + Tailwind CSS.
+- [x] Provedores do MVP: OpenAI e Anthropic (o usuário escolhe no `config.toml`).
+- [ ] Executar como serviço do Windows ou como processo iniciado pelo usuário?
+- [ ] Licença do projeto (MIT, Apache-2.0, GPL-3.0).

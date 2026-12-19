@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { getApps } from "@/lib/api";
+import { CATEGORY_LABELS } from "@/lib/suggestions";
+import { APP_CATEGORIES, type AppCategory, type InstalledApp } from "@/lib/types";
+import { Skeleton, cn } from "@/components/ui/primitives";
+import { AppCard } from "./AppCard";
+import { AppSheet } from "./AppSheet";
+
+const INITIAL_VISIBLE = 6;
+
+export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => void }) {
+  const [apps, setApps] = useState<InstalledApp[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<AppCategory | "all">("all");
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const [selected, setSelected] = useState<InstalledApp | null>(null);
+
+  useEffect(() => {
+    getApps()
+      .then(setApps)
+      .catch(() => setError("Falha ao carregar os programas."));
+  }, []);
+
+  const categories = useMemo(
+    () => APP_CATEGORIES.filter((c) => apps?.some((a) => a.category === c)),
+    [apps],
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (apps ?? []).filter(
+      (a) => (filter === "all" || a.category === filter) && (!q || a.displayName.toLowerCase().includes(q)),
+    );
+  }, [apps, filter, query]);
+
+  const visible = expanded ? filtered : filtered.slice(0, INITIAL_VISIBLE);
+
+  return (
+    <div>
+      {error && <p className="text-sm text-critical">{error}</p>}
+
+      {!apps && !error && (
+        <div className="space-y-2">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-16" />
+          ))}
+        </div>
+      )}
+
+      {apps && (
+        <>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar programa…"
+            maxLength={60}
+            className="mb-3 w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-accent"
+          />
+
+          <div className="scroll-x -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
+            {(["all", ...categories] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setFilter(c)}
+                className={cn(
+                  "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition",
+                  filter === c ? "bg-accent text-white" : "bg-surface-2 text-muted hover:text-text",
+                )}
+              >
+                {c === "all" ? "Todos" : CATEGORY_LABELS[c]}
+              </button>
+            ))}
+          </div>
+
+          {visible.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted">Nenhum programa encontrado.</p>
+          ) : (
+            <ul className="-mx-2">
+              {visible.map((app) => (
+                <AppCard key={app.id} app={app} onSelect={setSelected} />
+              ))}
+            </ul>
+          )}
+
+          {filtered.length > INITIAL_VISIBLE && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-3 w-full text-center text-xs font-medium text-accent hover:underline"
+            >
+              {expanded ? "Mostrar menos" : `Ver todos (${filtered.length})`}
+            </button>
+          )}
+
+          <p className="mt-3 text-[11px] leading-snug text-muted">
+            Terminais (cmd, PowerShell, WSL…) não aparecem e não podem ser abertos.
+          </p>
+        </>
+      )}
+      <AppSheet
+        app={selected}
+        onClose={() => setSelected(null)}
+        onSuggestion={(prompt) => {
+          setSelected(null);
+          onSuggestion(prompt);
+        }}
+      />
+    </div>
+  );
+}

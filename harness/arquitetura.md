@@ -144,9 +144,14 @@ Endpoints do MVP:
 | `GET` | `/api/tasks/{id}` | Detalhe de uma tarefa |
 | `GET` | `/api/dashboard` | CPU, RAM, disco, bateria, temperatura e alertas |
 | `GET` | `/api/dashboard/insight` | Explicação em linguagem simples dos alertas atuais (IA sem ferramentas) |
+| `GET` | `/api/processes` | Processos ativos ordenados por uso de CPU (com campo `protected`) |
+| `POST` | `/api/processes/{pid}/stop` | Para um processo — botão direto do usuário, após o pop-up "Deseja realmente parar?" |
 | `GET` | `/api/apps` | Programas instalados com categoria e sugestões |
+| `GET` | `/api/apps/{id}/icon` | Ícone extraído do executável (PNG, em cache) |
 | `POST` | `/api/apps/{id}/open` | Abre um programa diretamente (sem IA) |
 | `PATCH` | `/api/apps/{id}` | Corrige a categoria de um programa manualmente |
+| `GET` | `/api/integrations` | Integrações com ambientes de agentes e se estão conectadas (v0.4) |
+| `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Liga/desliga Claude Code, OpenCode, LangGraph ou agentes Python (v0.4) |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
 | `GET` | `/api/files/screenshots/{id}` | Baixa uma captura de tela gerada |
@@ -343,10 +348,16 @@ Tecnologia: **Next.js + Tailwind CSS**, com `output: "export"` (export estático
 Telas do MVP:
 
 1. **Pareamento** — digitar código ou abrir pelo link do QR code.
-2. **Início** — três blocos em uma tela:
-   - **Métricas do PC** com alertas e a explicação da IA;
-   - **Programas instalados** com categoria e sugestões;
-   - **Mini conversa** — campo de pedido, eventos da tarefa e cartões de confirmação (expande para tela cheia).
+2. **Início** — alertas no topo e **mini ícones com texto** que abrem pop-ups:
+   - **Métricas** — CPU, RAM, disco, temperatura, bateria, alertas e a explicação da IA;
+   - **Processos** — uso da CPU por processo, com botão **Parar** e pop-up "Deseja realmente parar? Sim / Não";
+   - **Programas** — lista com o ícone de cada programa (extraído do executável; sem ele, ícone gerado com a inicial), categoria e sugestões;
+   - **Mini conversa** — pop-up aberto pelo ícone central da barra de navegação; abre sozinho quando há confirmação pendente.
+   - Tocar em um programa abre um pop-up com "Abrir no PC" e as sugestões da categoria.
+   - Barra de navegação só com ícones: Início, **Agentes**, Conversa (centro), Histórico, Ajustes.
+   - **Agentes** abre um pop-up para entrar no Claude Code, OpenCode, LangGraph e agentes em Python (integrações via MCP, v0.4).
+   - **Ajustes** abre uma gaveta lateral (direita): tema, modo demonstração, dispositivos pareados.
+   - **Temas:** Laranja (claro, padrão), Carmesim (escuro, vermelho carmesim) e AMOLED (preto puro), aplicados por `data-theme` antes da primeira pintura.
 3. **Processos** — lista detalhada, aberta a partir de um alerta.
 4. **Histórico** — lista de tarefas e detalhe.
 5. **Configurações** — dispositivos pareados.

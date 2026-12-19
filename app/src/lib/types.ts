@@ -1,0 +1,118 @@
+// Tipos compartilhados com a API do ParadgmaControll (ver harness/arquitetura.md).
+
+export type AlertLevel = "ok" | "warning" | "critical";
+
+export type MetricKey = "cpu" | "ram" | "disk" | "temperature" | "battery";
+
+export interface MetricAlert {
+  metric: MetricKey;
+  level: Exclude<AlertLevel, "ok">;
+  /** Texto gerado pelo CÓDIGO a partir das regras, nunca pela IA. */
+  message: string;
+  /** Ação sugerida pelo código (botão), opcional. */
+  action?: { label: string; href: string };
+}
+
+export interface Dashboard {
+  hostname: string;
+  cpuPercent: number;
+  ramPercent: number;
+  ramUsedGb: number;
+  ramTotalGb: number;
+  diskPercent: number;
+  diskFreeGb: number;
+  /** null quando o hardware não expõe o sensor. */
+  temperatureC: number | null;
+  /** null em desktops sem bateria. */
+  batteryPercent: number | null;
+  batteryCharging: boolean | null;
+  alerts: MetricAlert[];
+  updatedAt: string;
+}
+
+export interface Insight {
+  /** Texto curto escrito pela IA (sem ferramentas). Exibir sempre como texto puro. */
+  text: string;
+  generatedAt: string;
+}
+
+export const APP_CATEGORIES = [
+  "browser",
+  "code_editor",
+  "music",
+  "video",
+  "communication",
+  "game",
+  "office",
+  "other",
+] as const;
+
+export type AppCategory = (typeof APP_CATEGORIES)[number];
+
+export interface InstalledApp {
+  id: string;
+  displayName: string;
+  publisher: string | null;
+  category: AppCategory;
+  categorySource: "local" | "ai" | "user";
+  running: boolean;
+  /** Ícone extraído do executável pelo back-end (PNG). null → ícone gerado na interface. */
+  iconUrl: string | null;
+}
+
+export interface ProcessInfo {
+  pid: number;
+  name: string;
+  cpuPercent: number;
+  memoryMb: number;
+  /** Processo do sistema ou do próprio ParadgmaControll: não pode ser parado. */
+  protected: boolean;
+}
+
+export type RiskLevel = "read" | "low" | "medium" | "high" | "critical";
+
+export interface Confirmation {
+  id: string;
+  tool: string;
+  risk: RiskLevel;
+  /** Resumo gerado pelo CÓDIGO com a ação e os argumentos reais. */
+  summary: string;
+  /** Aviso extra, ex.: desligar encerra o acesso remoto. */
+  warning?: string;
+  expiresAt: string;
+}
+
+export type TaskEvent =
+  | { type: "task.started"; request: string }
+  | { type: "plan.created"; steps: string[] }
+  | { type: "tool.requested"; tool: string; risk: RiskLevel }
+  | { type: "confirmation.needed"; confirmation: Confirmation }
+  | { type: "confirmation.result"; confirmationId: string; approved: boolean }
+  | { type: "tool.completed"; tool: string; resultSummary: string }
+  | { type: "tool.failed"; tool: string; error: string }
+  | { type: "message"; text: string }
+  | { type: "task.completed"; result: string }
+  | { type: "task.failed"; error: string }
+  | { type: "task.cancelled" };
+
+export interface TaskSummary {
+  id: string;
+  request: string;
+  status: "running" | "completed" | "failed" | "cancelled";
+  result: string | null;
+  createdAt: string;
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  lastSeenAt: string;
+  current: boolean;
+}
+
+export type IntegrationId = "claude_code" | "opencode" | "langgraph" | "python";
+
+export interface Integration {
+  id: IntegrationId;
+  connected: boolean;
+}

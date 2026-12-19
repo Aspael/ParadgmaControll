@@ -11,6 +11,7 @@ import {
   mockInsight,
   mockIntegrations,
   mockProcesses,
+  mockVolume,
   runMockTask,
 } from "./mock";
 import type {
@@ -21,8 +22,10 @@ import type {
   Integration,
   IntegrationId,
   ProcessInfo,
+  Screenshot,
   TaskEvent,
   TaskSummary,
+  VolumeState,
 } from "./types";
 
 
@@ -190,4 +193,50 @@ export async function setIntegrationConnected(id: IntegrationId, connected: bool
     return;
   }
   return request(`/api/integrations/${id}/${connected ? "connect" : "disconnect"}`, { method: "POST" });
+}
+
+// ---------------------------------------------------------------------------
+// Ferramentas de controle do PC (botões diretos, sem IA).
+// Risco baixo (volume, bloquear) executa direto; suspender, desligar e
+// captura de tela só são chamados depois do pop-up de confirmação.
+
+export async function getVolume(): Promise<VolumeState> {
+  if (isDemoMode()) return delay(250).then(() => ({ ...mockVolume }));
+  return request("/api/volume");
+}
+
+export async function setVolume(state: Partial<VolumeState>): Promise<VolumeState> {
+  if (isDemoMode()) {
+    await delay(150);
+    if (state.level !== undefined) mockVolume.level = Math.max(0, Math.min(100, Math.round(state.level)));
+    if (state.muted !== undefined) mockVolume.muted = state.muted;
+    return { ...mockVolume };
+  }
+  return request("/api/volume", { method: "PUT", body: JSON.stringify(state) });
+}
+
+export async function lockPc(): Promise<void> {
+  if (isDemoMode()) return delay(500);
+  return request("/api/power/lock", { method: "POST" });
+}
+
+export async function suspendPc(): Promise<void> {
+  if (isDemoMode()) return delay(700);
+  return request("/api/power/suspend", { method: "POST" });
+}
+
+/** Agenda o desligamento com 60 s de atraso. */
+export async function shutdownPc(): Promise<void> {
+  if (isDemoMode()) return delay(700);
+  return request("/api/power/shutdown", { method: "POST" });
+}
+
+export async function cancelShutdown(): Promise<void> {
+  if (isDemoMode()) return delay(400);
+  return request("/api/power/shutdown/cancel", { method: "POST" });
+}
+
+export async function takeScreenshot(): Promise<Screenshot> {
+  if (isDemoMode()) return delay(900).then(() => ({ url: null, takenAt: new Date().toISOString() }));
+  return request("/api/screenshot", { method: "POST" });
 }

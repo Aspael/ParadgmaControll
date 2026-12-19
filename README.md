@@ -4,33 +4,62 @@
 
 O ParadgmaControll roda no computador (Windows 10/11) e é acessado pelo navegador do smartphone. O usuário vê as métricas do PC, os programas instalados e conversa com a IA em linguagem natural. A IA executa somente ferramentas tipadas e autorizadas; nunca recebe um terminal.
 
-> Status: em desenvolvimento. MVP lite aprovado. Documentação detalhada em [`harness/`](harness/).
+> Status: em desenvolvimento. MVP lite aprovado. Documentação detalhada em [`docs/`](docs/).
 
-## Tela inicial
+## Como funciona
 
-A interface tem três blocos, pensados para o celular:
+O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversam pelo **Tailscale**, uma rede privada e criptografada entre os seus aparelhos.
 
 ```text
-┌──────────────────────────────┐
-│ MÉTRICAS DO PC               │
-│ CPU 34%  RAM 61%  Disco 72%  │
-│ Temp. 68 °C  Bateria 80%     │
-│ ⚠ "CPU acima de 90% há 5 min │
-│    — veja os processos"      │
-├──────────────────────────────┤
-│ PROGRAMAS INSTALADOS         │
-│ [Chrome]  navegador          │
-│   → Pesquisar algo           │
-│   → Abrir um site            │
-│ [VS Code] editor de código   │
-│   → Abrir um projeto         │
-│ [Spotify] música             │
-├──────────────────────────────┤
-│ MINI CONVERSA                │
-│ > Quanto de RAM estou usando?│
-│ [ digite um pedido...      ] │
-└──────────────────────────────┘
+  SMARTPHONE (cliente)                          PC (servidor, Windows)
+  ┌─────────────────────┐                       ┌──────────────────────────────────┐
+  │ navegador           │   tailnet (Tailscale) │ Tailscale  :443  HTTPS           │
+  │ https://meu-pc.     │ ────────────────────▶ │   │  tailscale serve             │
+  │   tailXXXX.ts.net   │  criptografada, só    │   ▼                              │
+  │                     │  aparelhos da sua     │ ParadgmaControll 127.0.0.1:8000  │
+  │ métricas, programas,│  conta                │   ├── app (interface)            │
+  │ ferramentas, chat   │ ◀──────────────────── │   ├── API (FastAPI)              │
+  └─────────────────────┘     respostas         │   └── IA + ferramentas tipadas   │
+                                                └──────────────────────────────────┘
 ```
+
+1. No **PC**, o ParadgmaControll roda e escuta **só em `127.0.0.1`**: nenhum aparelho da rede o alcança diretamente.
+2. O **Tailscale** publica esse serviço com **HTTPS dentro da sua tailnet** (`tailscale serve`). Nenhuma porta é aberta no roteador e nada fica exposto na internet.
+3. No **smartphone**, com o Tailscale ligado, você abre `https://<nome-do-pc>.<tailnet>.ts.net` e controla o PC de qualquer lugar (Wi-Fi ou dados móveis).
+4. Pedidos à IA viram chamadas de **ferramentas tipadas** no PC, sempre passando pelas regras de permissão; ações sensíveis pedem confirmação no celular.
+
+> **Por que Tailscale?** Num programa que controla o PC, o que decide não é quantos computadores ele conecta (o Tailscale conecta vários), e sim: **nada exposto na internet**, **ninguém no meio lendo o tráfego** e **HTTPS válido sem precisar de domínio**. O Tailscale cumpre os três com o `tailscale serve`. O Cloudflare Tunnel, por exemplo, publica o PC num endereço público, exige domínio próprio e o HTTPS termina na Cloudflare. [Comparação com NetBird, Headscale, ZeroTier, WireGuard, Cloudflare e ngrok](docs/tailscale.md#por-que-tailscale-comparação-com-as-alternativas).
+
+Passo a passo e comandos: **[docs/tailscale.md](docs/tailscale.md)**. Sem Tailscale também é possível usar só na rede local, com HTTPS ([detalhes](docs/ideia.md#2-rede-local--sem-tailscale)).
+
+## Telas
+
+<table>
+<tr>
+  <td align="center" width="33%"><img src="docs/imagens/01-inicio.webp" width="220" alt="Início"><br><sub>Início</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/02-metricas.webp" width="220" alt="Métricas e análise da IA"><br><sub>Métricas e análise da IA</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/03-processos.webp" width="220" alt="Processos"><br><sub>Processos</sub></td>
+</tr>
+<tr>
+  <td align="center" width="33%"><img src="docs/imagens/04-parar.webp" width="220" alt="Confirmação antes de parar"><br><sub>Confirmação antes de parar</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/05-programas.webp" width="220" alt="Programas instalados"><br><sub>Programas instalados</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/06-ferramentas.webp" width="220" alt="Ferramentas"><br><sub>Ferramentas</sub></td>
+</tr>
+<tr>
+  <td align="center" width="33%"><img src="docs/imagens/07-volume.webp" width="220" alt="Volume com controle deslizante"><br><sub>Volume com controle deslizante</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/08-conversa.webp" width="220" alt="Mini conversa"><br><sub>Mini conversa</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/09-agentes.webp" width="220" alt="Agentes (Claude Code, OpenCode…)"><br><sub>Agentes (Claude Code, OpenCode…)</sub></td>
+</tr>
+<tr>
+  <td align="center" width="33%"><img src="docs/imagens/10-ajustes.webp" width="220" alt="Ajustes"><br><sub>Ajustes</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/11-tema-carmesim.webp" width="220" alt="Tema Carmesim"><br><sub>Tema Carmesim</sub></td>
+  <td align="center" width="33%"><img src="docs/imagens/11-tema-amoled.webp" width="220" alt="Tema AMOLED"><br><sub>Tema AMOLED</sub></td>
+</tr>
+</table>
+
+<sub>Imagens do modo demonstração (dados simulados).</sub>
+
+## Funcionalidades
 
 ### 1. Métricas do PC e análise da IA
 
@@ -49,8 +78,17 @@ A interface tem três blocos, pensados para o celular:
 
 ### 3. Mini conversa
 
+- Aberta pelo botão central da barra de navegação.
 - Campo curto para pedidos em linguagem natural ("abra o Chrome e pesquise FastAPI", "por que o PC está lento?").
 - A IA usa as ferramentas do MVP; ações sensíveis pedem confirmação no celular.
+
+### 4. Ferramentas
+
+Botões diretos, sem passar pela IA: **Volume** (controle deslizante 0–100%, mudo), **Bloquear**, **Captura de tela**, **Suspender** e **Desligar**. Suspender, desligar e captura pedem confirmação; desligar espera 60 segundos e pode ser cancelado.
+
+### 5. Agentes
+
+Integração opcional (v0.4) com Claude Code, OpenCode, LangGraph e agentes próprios em Python, usando as mesmas ferramentas e regras de permissão.
 
 ## Proteção contra prompt injection
 
@@ -66,27 +104,39 @@ Nomes de programas, descrições, nomes de processos, títulos de janelas e pág
 8. **Botões diretos não passam pela IA.** Abrir um programa tocando no cartão dele chama a API diretamente, sem modelo de linguagem no meio.
 9. **Saída sempre escapada.** Textos vindos da IA ou de terceiros são exibidos como texto puro, nunca como HTML.
 
-Detalhes e checklist completo: [`harness/seguranca.md`](harness/seguranca.md).
+Detalhes e checklist completo: [`docs/seguranca.md`](docs/seguranca.md).
 
 ## Estrutura do repositório
 
 ```text
 ParadgmaControll/
-├── app/        # Front-end: Next.js + Tailwind CSS
-└── harness/    # Documentação: ideia, MVP, arquitetura, segurança
+├── api/            # Back-end: Python + FastAPI (servidor local, config.toml, Tailscale)
+├── app/            # Front-end: Next.js + Tailwind CSS
+├── scripts/run.mjs # Sobe API + app com um comando
+├── package.json    # npm run dev / npm start
+└── docs/           # Documentação, guia do Tailscale e imagens
 ```
 
-O back-end (Python + FastAPI) ainda será criado.
+## Rodando
 
-## Rodando o front-end
+Requer [Node.js](https://nodejs.org/) e [uv](https://docs.astral.sh/uv/). Na raiz do projeto:
+
+| Comando | Para quê | Endereço |
+|---|---|---|
+| `npm run dev` | Desenvolvimento: API + app com recarregamento automático. O app repassa `/api/*` para a API. | http://localhost:3000 |
+| `npm start` | Uso real: compila o app e a API serve tudo numa porta só | http://127.0.0.1:8000 |
+| `npm test` | Testes da API | — |
+
+Ctrl+C encerra tudo. Portas diferentes: `API_PORT=8001 APP_PORT=3001 npm run dev`.
+
+Para acessar pelo celular com HTTPS, publique a porta 8000 na tailnet (uma vez):
 
 ```bash
-cd app
-npm install
-npm run dev
+cd api
+uv run python -m app tailscale up
 ```
 
-Abra http://localhost:3000.
+Configuração (`config.toml`) e detalhes do servidor: [`api/README.md`](api/README.md).
 
 ## Provedores de IA
 
@@ -94,7 +144,8 @@ OpenAI ou Anthropic, escolhido na configuração. A chave de API fica no Gerenci
 
 ## Documentação
 
-- [Ideia do projeto](harness/ideia.md)
-- [MVP](harness/mvp.md)
-- [Arquitetura](harness/arquitetura.md)
-- [Segurança](harness/seguranca.md)
+- [Ideia do projeto](docs/ideia.md)
+- [MVP](docs/mvp.md)
+- [Arquitetura](docs/arquitetura.md)
+- [Segurança](docs/seguranca.md)
+- [Tailscale: acesso pelo smartphone](docs/tailscale.md)

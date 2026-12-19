@@ -174,10 +174,13 @@ export async function runMockTask(
   }
 }
 
-// Integrações com ambientes de agentes (ver harness/ideia.md). Estado só da demonstração.
+// Integrações com ambientes de agentes (ver docs/ideia.md). Estado só da demonstração.
 export const mockIntegrations: Record<string, boolean> = {
   claude_code: false,
   opencode: false,
   langgraph: false,
   python: false,
 };
+
+// Ferramentas de controle do PC (docs/mvp.md, "Controles básicos do PC").
+export const mockVolume = { level: 40, muted: false };

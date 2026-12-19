@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
-// Lista de harness/ideia.md, "Integração com ambientes de agentes".
+// Lista de docs/ideia.md, "Integração com ambientes de agentes".
 const CATALOG: Record<
   IntegrationId,
   { name: string; mark: string; color: string; description: string; how: string }

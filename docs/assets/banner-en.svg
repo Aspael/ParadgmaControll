@@ -15,30 +15,6 @@
     </filter>
     <style>
       .font { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
-      .flow { stroke-dasharray: 6 12; animation: flow 1.2s linear infinite; }
-      @keyframes flow { to { stroke-dashoffset: -36; } }
-      .packet { animation: travel 2.6s ease-in-out infinite; }
-      .packet.b { animation-delay: 1.3s; }
-      @keyframes travel {
-        0% { transform: translateX(0); opacity: 0; }
-        10% { opacity: 1; }
-        90% { opacity: 1; }
-        100% { transform: translateX(178px); opacity: 0; }
-      }
-      .t { animation: pop 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-      .t2 { animation-delay: .4s; } .t3 { animation-delay: .8s; } .t4 { animation-delay: 1.2s; }
-      @keyframes pop { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.12); } }
-      .cpu { animation: cpu 3s ease-in-out infinite; transform-box: fill-box; transform-origin: left; }
-      @keyframes cpu { 0%, 100% { transform: scaleX(.35); } 50% { transform: scaleX(.85); } }
-      .ram { animation: cpu 4s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: left; }
-      .blink { animation: blink 1.6s ease-in-out infinite; }
-      @keyframes blink { 50% { opacity: .25; } }
-      .bars rect { animation: bar 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
-      .bars rect:nth-child(2) { animation-delay: .2s; } .bars rect:nth-child(3) { animation-delay: .4s; }
-      .bars rect:nth-child(4) { animation-delay: .6s; } .bars rect:nth-child(5) { animation-delay: .8s; }
-      .bars rect:nth-child(6) { animation-delay: 1s; } .bars rect:nth-child(7) { animation-delay: 1.2s; }
-      @keyframes bar { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
-      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
     </style>
   </defs>
 
@@ -71,10 +47,10 @@
   <rect x="750" y="82" width="50" height="7" rx="3.5" fill="#f2dccb"/>
   <text x="708" y="122" class="font" font-size="14" font-weight="800" fill="#2a1d14">Paradgma</text>
   <g>
-    <rect class="t" x="708" y="140" width="62" height="62" rx="14" fill="url(#tile)"/>
-    <rect class="t t2" x="780" y="140" width="62" height="62" rx="14" fill="url(#tile)"/>
-    <rect class="t t3" x="708" y="212" width="62" height="62" rx="14" fill="url(#tile)"/>
-    <rect class="t t4" x="780" y="212" width="62" height="62" rx="14" fill="url(#tile)"/>
+    <g transform="translate(739 171)"><rect x="-31" y="-31" width="62" height="62" rx="14" fill="url(#tile)"><animateTransform attributeName="transform" type="scale" values="1;1;1.12;1" dur="3.2s" begin="0s" repeatCount="indefinite" keyTimes="0;.7;.8;1"/></rect></g>
+    <g transform="translate(811 171)"><rect x="-31" y="-31" width="62" height="62" rx="14" fill="url(#tile)"><animateTransform attributeName="transform" type="scale" values="1;1;1.12;1" dur="3.2s" begin="0.4s" repeatCount="indefinite" keyTimes="0;.7;.8;1"/></rect></g>
+    <g transform="translate(739 243)"><rect x="-31" y="-31" width="62" height="62" rx="14" fill="url(#tile)"><animateTransform attributeName="transform" type="scale" values="1;1;1.12;1" dur="3.2s" begin="0.8s" repeatCount="indefinite" keyTimes="0;.7;.8;1"/></rect></g>
+    <g transform="translate(811 243)"><rect x="-31" y="-31" width="62" height="62" rx="14" fill="url(#tile)"><animateTransform attributeName="transform" type="scale" values="1;1;1.12;1" dur="3.2s" begin="1.2s" repeatCount="indefinite" keyTimes="0;.7;.8;1"/></rect></g>
     <!-- ícones simples -->
     <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="727" y="159" width="24" height="24" rx="4"/><rect x="733" y="165" width="12" height="12"/>
@@ -84,13 +60,13 @@
     </g>
   </g>
   <rect x="708" y="290" width="134" height="50" rx="14" fill="#fff1e6"/>
-  <circle cx="732" cy="315" r="5" fill="#16a34a" class="blink"/>
+  <circle cx="732" cy="315" r="5" fill="#16a34a"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></circle>
   <text x="746" y="320" class="font" font-size="13" font-weight="600" fill="#2a1d14">PC connected</text>
 
   <!-- Conexão Tailscale -->
-  <path d="M870 215 H1046" stroke="#ea580c" stroke-width="3" fill="none" class="flow" opacity=".7"/>
-  <circle class="packet" cx="866" cy="215" r="6" fill="#ea580c"/>
-  <circle class="packet b" cx="866" cy="215" r="6" fill="#f97316"/>
+  <path d="M870 215 H1046" stroke="#ea580c" stroke-width="3" fill="none" opacity=".7" stroke-dasharray="6 12"><animate attributeName="stroke-dashoffset" values="0;-36" dur="1.2s" repeatCount="indefinite"/></path>
+  <circle cx="866" cy="215" r="6" fill="#ea580c" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;178 0" dur="2.6s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+  <circle cx="866" cy="215" r="6" fill="#f97316" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;178 0" dur="2.6s" begin="1.3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
   <g transform="translate(965 168)">
     <rect width="50" height="30" rx="15" fill="#fff" stroke="#f2dccb"/>
     <g fill="none" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round">
@@ -107,18 +83,18 @@
   <rect x="1060" y="130" width="170" height="110" rx="8" fill="#fffaf5"/>
   <text x="1072" y="152" class="font" font-size="12" font-weight="700" fill="#2a1d14">CPU</text>
   <rect x="1104" y="143" width="112" height="9" rx="4.5" fill="#f2dccb"/>
-  <rect class="cpu" x="1104" y="143" width="112" height="9" rx="4.5" fill="#ea580c"/>
+  <g transform="translate(1104 143)"><rect width="112" height="9" rx="4.5" fill="#ea580c"><animateTransform attributeName="transform" type="scale" values="0.35 1;0.85 1;0.35 1" dur="3s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
   <text x="1072" y="174" class="font" font-size="12" font-weight="700" fill="#2a1d14">RAM</text>
   <rect x="1104" y="165" width="112" height="9" rx="4.5" fill="#f2dccb"/>
-  <rect class="ram" x="1104" y="165" width="112" height="9" rx="4.5" fill="#16a34a"/>
-  <g class="bars" fill="#fdba74">
-    <rect x="1072" y="196" width="14" height="34" rx="3"/>
-    <rect x="1094" y="196" width="14" height="34" rx="3"/>
-    <rect x="1116" y="196" width="14" height="34" rx="3"/>
-    <rect x="1138" y="196" width="14" height="34" rx="3"/>
-    <rect x="1160" y="196" width="14" height="34" rx="3"/>
-    <rect x="1182" y="196" width="14" height="34" rx="3"/>
-    <rect x="1204" y="196" width="14" height="34" rx="3"/>
+  <g transform="translate(1104 165)"><rect width="112" height="9" rx="4.5" fill="#16a34a"><animateTransform attributeName="transform" type="scale" values="0.85 1;0.35 1;0.85 1" dur="4s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+  <g fill="#fdba74">
+    <g transform="translate(1072 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="0.0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1094 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="0.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1116 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="0.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1138 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="0.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1160 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="0.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1182 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="1.0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+    <g transform="translate(1204 230)"><rect y="-34" width="14" height="34" rx="3"><animateTransform attributeName="transform" type="scale" values="1 0.4;1 1;1 0.4" dur="1.8s" begin="1.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
   </g>
   <rect x="1130" y="250" width="30" height="26" fill="#2a1d14"/>
   <rect x="1100" y="276" width="90" height="10" rx="5" fill="#2a1d14"/>

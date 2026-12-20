@@ -3,13 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Português</a> · <b>English</b>
+  <a href="README.md"><img src="docs/assets/flags/br.svg" height="14" alt=""> Português</a> &nbsp;·&nbsp; <img src="docs/assets/flags/us.svg" height="14" alt=""> <b>English</b>
 </p>
 
 <p align="center">
   <img src="docs/assets/readme/badge-windows.svg" alt="Windows 10 e 11" height="30">
   <img src="docs/assets/readme/badge-opensource-en.svg" alt="open source" height="30">
-  <img src="docs/assets/readme/badge-mvp-en.svg" alt="MVP" height="30">
 </p>
 
 <p align="center">
@@ -132,22 +131,6 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
   <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Crimson theme"><br><sub>Carmesim (crimson) theme</sub></td>
 </tr>
 </table>
-
-<sub>Demo-mode screens with simulated data; the interface is in Portuguese. There is also a pure-black AMOLED theme for OLED screens.</sub>
-
-<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
-
-## Where we are going
-
-| Version | What is coming |
-|---|---|
-| **v0.1** (MVP, in development) | PC health, programs, quick controls, screen view, remote terminal and simple AI requests |
-| **v0.2** | Organizing files, sending files to the phone, restarting the PC and more AI providers |
-| **v0.3** | Several agents working together on long tasks, and live monitoring |
-| **v0.4** | PC memory, workspaces and integration with Claude Code, OpenCode and MCP |
-| **v0.5** | Linux and macOS |
-
-The full vision is in [Idea](docs/en/idea.md).
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 

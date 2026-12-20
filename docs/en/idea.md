@@ -1,6 +1,6 @@
 # Paradgma
 
-<sub>[Index](README.md) · [Português](../pt/ideia.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/ideia.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 **Control your computer from anywhere. Send commands from your smartphone, let artificial intelligence carry out the tasks, and code wherever you are**
 

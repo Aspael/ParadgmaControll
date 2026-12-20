@@ -3,13 +3,12 @@
 </p>
 
 <p align="center">
-  <b>Português</b> · <a href="README.en.md">English</a>
+  <img src="docs/assets/flags/br.svg" height="14" alt=""> <b>Português</b> &nbsp;·&nbsp; <a href="README.en.md"><img src="docs/assets/flags/us.svg" height="14" alt=""> English</a>
 </p>
 
 <p align="center">
   <img src="docs/assets/readme/badge-windows.svg" alt="Windows 10 e 11" height="30">
   <img src="docs/assets/readme/badge-opensource-pt.svg" alt="open source" height="30">
-  <img src="docs/assets/readme/badge-mvp-pt.svg" alt="MVP" height="30">
 </p>
 
 <p align="center">
@@ -132,22 +131,6 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
   <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Tema Carmesim"><br><sub>Tema Carmesim</sub></td>
 </tr>
 </table>
-
-<sub>Telas do modo demonstração, com dados simulados. Também há o tema AMOLED, preto puro, para telas OLED.</sub>
-
-<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
-
-## Para onde vamos
-
-| Versão | O que chega |
-|---|---|
-| **v0.1** (MVP, em desenvolvimento) | Saúde do PC, programas, comandos rápidos, ver a tela, terminal remoto e pedidos simples para a IA |
-| **v0.2** | Organizar arquivos, enviar arquivos para o celular, reiniciar o PC e mais provedores de IA |
-| **v0.3** | Vários agentes trabalhando juntos em tarefas longas e acompanhamento ao vivo |
-| **v0.4** | Memória do PC, ambientes de trabalho e integração com Claude Code, OpenCode e MCP |
-| **v0.5** | Linux e macOS |
-
-A visão completa está em [Ideia](docs/pt/ideia.md).
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 

@@ -1,6 +1,6 @@
 # Features
 
-<sub>[Index](README.md) · [Português](../pt/funcionalidades.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/funcionalidades.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 What each screen does and how Paradgma protects itself. Screenshots in [`../assets/telas/`](../assets/telas/).
 

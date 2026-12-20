@@ -1,6 +1,6 @@
 # Tailscale — access from your smartphone
 
-<sub>[Index](README.md) · [Português](../pt/tailscale.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/tailscale.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 A guide to making Paradgma reachable from your phone, from anywhere, over HTTPS and **without opening ports** on your router.
 

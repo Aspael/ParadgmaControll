@@ -1,6 +1,6 @@
 # Paradgma
 
-<sub>[Índice](README.md) · Português · [English](../en/idea.md)</sub>
+<sub>[Índice](README.md) · <img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/idea.md)</sub>
 
 **Controle seu computador de qualquer lugar. Envie comandos pelo smartphone e deixe a inteligência artificial executar as tarefas e programe aonde quiser**
 

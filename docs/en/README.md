@@ -1,6 +1,6 @@
 # Paradgma documentation
 
-<sub>[Português](../pt/README.md) · English</sub>
+<sub>[<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/README.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 Start with the [project README](../../README.en.md). Then pick what you need:
 

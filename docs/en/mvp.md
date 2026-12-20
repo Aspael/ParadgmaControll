@@ -1,6 +1,6 @@
 # MVP — Paradgma v0.1
 
-<sub>[Index](README.md) · [Português](../pt/mvp.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/mvp.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 > **Status:** scope approved on December 19, 2026.
 

@@ -1,6 +1,6 @@
 # Configuration (`api/config.toml`)
 
-<sub>[Index](README.md) · [Português](../pt/configuracao.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/configuracao.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 The API is a Python project managed by **uv**, so the configuration uses **TOML**, the same format as `pyproject.toml`.
 

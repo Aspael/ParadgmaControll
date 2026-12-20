@@ -1,6 +1,6 @@
 # Funcionalidades
 
-<sub>[Índice](README.md) · Português · [English](../en/features.md)</sub>
+<sub>[Índice](README.md) · <img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/features.md)</sub>
 
 O que cada tela faz e como o Paradgma se protege. Prints em [`../assets/telas/`](../assets/telas/).
 

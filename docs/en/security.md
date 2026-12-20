@@ -1,6 +1,6 @@
 # Security — Paradgma
 
-<sub>[Index](README.md) · [Português](../pt/seguranca.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/seguranca.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 Paradgma lets a language model perform actions on the computer based on requests sent remotely. That makes security a core requirement of the project, not an add-on.
 

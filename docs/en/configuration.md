@@ -12,6 +12,7 @@ The API is a Python project managed by **uv**, so the configuration uses **TOML*
 - Validate it with `paradgma config check`. A misspelled option is an **error**, it is not ignored.
 - Recreate it from the template with `paradgma config init --force`.
 - The data (device database, history, icons) lives in `%APPDATA%\Paradgma\`.
+- With **Paradgma.exe**, the file is `%APPDATA%\Paradgma\config.toml`, created from the template the first time. A `config.toml` in the same folder as the `.exe` (portable mode) takes priority. The panel (**Configuração**) changes `ai.provider`, `terminal.enabled` and `terminal.shell` without losing comments and validates the file before saving; the rest is edited in the file (**Abrir config.toml** button). Restart the server from the panel for changes to apply.
 
 ## Options
 

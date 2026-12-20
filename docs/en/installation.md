@@ -30,7 +30,9 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
 
 ## Requirements
 
-**All three are required** on the server PC:
+**With the installer (recommended):** just **Windows 10 or 11 (64-bit)** and **[Tailscale](https://tailscale.com/download)**. Paradgma.exe bundles Python, the phone app and the panel; WebView2, which shows the panel, ships with Windows 11 (on Windows 10 Microsoft installs it through Windows Update or the [WebView2 installer](https://developer.microsoft.com/microsoft-edge/webview2/)).
+
+**From source** (for development), **all three are required** on the server PC:
 
 | Program | What for | Without it |
 |---|---|---|
@@ -43,11 +45,28 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
 
 ## Installation
 
+### With the installer (recommended)
+
+1. Download **Paradgma-…-setup.exe** from the [releases page](https://github.com/Aspael/ParadgmaControll/releases/latest). Rather not install? Download **Paradgma-…-portable.zip**, extract it and open `Paradgma.exe`.
+2. Install it. No administrator rights needed: it goes to `%LOCALAPPDATA%\Programs\Paradgma`, with a Start menu shortcut and an option to **start with Windows**.
+3. Open **Paradgma**. It lives in the **tray icon**, next to the clock, with the server running, and opens the **PC panel** (in Portuguese):
+   - **Início** (home): server, phone address and what Tailscale is missing, with a **Publish on the tailnet** button;
+   - **Conectar celular** (connect phone): generates the pairing code with a **QR code**; point the phone camera and tap Pair;
+   - **Aparelhos** (devices): who is connected, with a remove button;
+   - **Terminal remoto** (remote terminal): on/off and the password when the phone asks for access (the tray notifies you);
+   - **Configuração** (settings): AI provider and key, terminal, start with Windows, theme and shortcuts to `config.toml` and the logs.
+
+Closing the window only hides the panel: Paradgma stays in the tray. To quit: right-click the icon › **Sair** (Quit).
+
+`Paradgma.exe` also accepts the same `paradgma` commands in a terminal, for example `Paradgma.exe pair` or `Paradgma.exe devices`.
+
+### From source
+
 Once, on the PC:
 
 ```bash
-git clone https://github.com/Aspael/Paradgma.git
-cd Paradgma/api
+git clone https://github.com/Aspael/ParadgmaControll.git
+cd ParadgmaControll/api
 uv tool install --editable .      # installs the "paradgma" command (works from any folder)
 paradgma build                    # builds the phone app (uses Node.js)
 paradgma tailscale up             # publishes the server on the tailnet with HTTPS
@@ -67,6 +86,7 @@ Tailscale step by step (PC and phone): [tailscale.md](tailscale.md).
 | Command | What it does |
 |---|---|
 | `paradgma start` | Starts the server at http://127.0.0.1:8000 (builds the app the first time) and **restarts it if the API crashes or hangs**. Ctrl+C stops it |
+| `paradgma desktop` | Opens the **PC panel** with the tray icon, like Paradgma.exe (needs `uv sync --extra desktop` in `api/`) |
 | `paradgma generate` | Generates the **pairing code**, like a 2FA code: 8 characters, 5 minutes, single use (= `paradgma pair`) |
 | `paradgma devices` | Lists paired devices · `devices revoke <id>` removes one |
 | `paradgma remote terminal` · `authorize` · `close` | Remote terminal: access requests · generates the password · ends terminals ([how to enable](commands.md#remote-terminal)) |
@@ -74,7 +94,7 @@ Tailscale step by step (PC and phone): [tailscale.md](tailscale.md).
 | `paradgma tailscale status` · `up` · `down` | What is missing · publish · stop publishing on the tailnet |
 | `paradgma config check` · `path` | Validates `api/config.toml` · shows where it is |
 
-**Daily use:** `paradgma start` on the PC, then open the tailnet address on the phone. New device: `paradgma generate`.
+**Daily use:** with the installer, Paradgma is already in the tray; from source, `paradgma start` (or `paradgma desktop`). New device: **Conectar celular** in the panel or `paradgma generate`.
 
 For development (project root): `npm run dev` (API + app with hot reload, at http://localhost:3000), `npm start` and `npm test`.
 
@@ -89,6 +109,8 @@ The API is a Python project managed by **uv**, so the configuration is a **TOML*
 | `api/config.example.toml` | Template with every option commented | Yes |
 | `api/config.toml` | **Your configuration**, created from the template the first time the server starts | No (`.gitignore`) |
 
+With **Paradgma.exe**, the file lives in `%APPDATA%\Paradgma\config.toml`. In portable mode, a `config.toml` in the same folder as the `.exe` takes priority. The panel changes the most used options without losing the file's comments, and opens the file in Notepad for the rest.
+
 ```toml
 [ai]
 provider = "anthropic"      # "openai" | "anthropic"
@@ -101,7 +123,7 @@ public_url = ""              # the PC's tailnet link (empty = detected automatic
 opencode_url = ""            # address of "opencode --server"
 ```
 
-**The AI key never goes in `config.toml`** (the server rejects the file if it finds one). Use a Windows environment variable and open a new terminal:
+**The AI key never goes in `config.toml`** (the server rejects the file if it finds one). In the panel, **Configuração › Chave da API** saves it in your user's environment variable. From a terminal, use `setx` and open a new terminal:
 
 ```bash
 setx PARADGMA_ANTHROPIC_API_KEY "your-key"     # or PARADGMA_OPENAI_API_KEY
@@ -119,6 +141,22 @@ Paradgma/
 │   ├── pt/         # Documentation in Portuguese
 │   ├── en/         # Documentation in English
 │   └── assets/     # Banner, animation and screenshots
-├── scripts/run.mjs # npm run dev / npm start
+├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec) and installer (installer.iss)
+├── scripts/
+│   ├── run.mjs           # npm run dev / npm start
+│   └── build_release.py  # builds the .exe, the portable .zip and the installer
+├── .github/workflows/    # release.yml: builds and publishes the release on a v* tag
 └── package.json
 ```
+
+## Building the release (Paradgma.exe)
+
+From the project root, with uv and Node.js:
+
+```bash
+uv run --project api --extra desktop --group build python scripts/build_release.py
+```
+
+It creates `dist/Paradgma/Paradgma.exe` and, in `release/`, `Paradgma-<version>-portable.zip`, `SHA256SUMS.txt` and the installer `Paradgma-<version>-setup.exe` (the latter only with [Inno Setup 6](https://jrsoftware.org/isdl.php) installed). `--skip-web` reuses the already built `app/out`.
+
+To publish: bump `__version__` in `api/app/__init__.py`, create the tag (`git tag v0.1.0`) and push it (`git push origin v0.1.0`). The **Release** GitHub Actions workflow runs the tests, builds everything on Windows and publishes the release page with the files. Run by hand (Actions › Release › Run workflow), it only builds: the files are under *Artifacts*.

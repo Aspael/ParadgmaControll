@@ -37,6 +37,7 @@ without exposing anything to the internet.
 - **Ask the AI**: "open Chrome and search for cake recipes"
 - **Follow AI agents** such as Claude Code and OpenCode running on the PC
 - **Remote terminal** (optional), unlocked by a password generated on the PC itself
+- **PC panel**: a tray icon to connect the phone with a QR code, see the devices and unlock the terminal in one click
 
 </td>
 </tr>
@@ -77,9 +78,9 @@ All of that **without opening router ports** and **without making the PC visible
   <img src="docs/assets/readme/how-it-works-en.svg" width="100%" alt="Phone, private Tailscale network and PC">
 </p>
 
-1. **Install it on the PC.** Paradgma runs on your Windows computer.
+1. **Install it on the PC.** Download the installer and open Paradgma: it lives in the tray icon, next to the clock.
 2. **Connect your phone** to your private Tailscale network and open the PC's address in the browser. Paradgma runs in the browser: on the phone, only the Tailscale app is needed.
-3. **Pair once** by typing an 8-letter code shown on the PC, like a two-step verification code.
+3. **Pair once** by pointing the phone camera at the panel's QR code (or typing the 8-letter code), like a two-step verification code.
 4. **Done:** at home, at work or on mobile data, the phone becomes the computer's remote control.
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -138,7 +139,10 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 
 You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](https://tailscale.com)** account. The AI works with **OpenAI** or **Anthropic**.
 
+Download the **installer** (or the portable version) from the **[releases page](https://github.com/Aspael/ParadgmaControll/releases/latest)**, open Paradgma and follow **Conectar celular** (Connect phone) in the panel.
+
 <p>
+  <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Download for Windows</b></a> ·
   <a href="docs/en/installation.md"><b>Installation guide</b></a> ·
   <a href="docs/en/features.md"><b>Features in detail</b></a> ·
   <a href="docs/en/README.md"><b>All the documentation</b></a>

@@ -277,3 +277,12 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - Read-only: runs only fixed commands that change nothing (`claude --version`, `claude agents --json`, `opencode --version`, `opencode service status`, `langgraph --version`), with no shell and with a timeout.
 - From Claude Code sessions only the **count** leaves (total and working); session names and folders don't leave the PC.
 - Servers (`[agents] opencode_url` and `langgraph_url` in `config.toml`) are only tested if they are on the PC itself (`127.0.0.1`, `localhost`) or on the tailnet (`*.ts.net`, `100.64.0.0/10`); other addresses are rejected without any request.
+
+## PC panel (Paradgma.exe)
+
+- **No administration over the network.** The panel actions (generate the pairing code, remove a device, generate the terminal password, change `config.toml`, save the AI key) are Python functions called by the panel window through a local WebView2 bridge (`window.pywebview.api`). **There is no HTTP route for them**: not over the tailnet, not on `127.0.0.1`. The phone still only gets what the app API offers.
+- **Same level as someone already at the PC.** The panel runs as the Windows user who opened it, the same user who could already run `paradgma pair` in a terminal. The panel pages are served only on `127.0.0.1`, on a random port.
+- **Pairing QR code:** the code goes in the URL fragment (`https://meu-pc.tailXXXX.ts.net/pair/#CODE`), which the browser **does not send** to the server; the pairing screen reads it, removes it from the address bar and only pairs after tapping **Pair**. It is still valid for 5 minutes and only once.
+- **AI key:** stored in the Windows user environment variable (`PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY`), never in `config.toml`, and the panel never shows it back.
+- **Limited `config.toml` editing:** the panel only changes `ai.provider`, `terminal.enabled` and `terminal.shell`; if the file becomes invalid, it goes back to the previous content.
+- **Installs without administrator rights**, for the current user only. "Start with Windows" uses the user's own `Run` key and is removed on uninstall.

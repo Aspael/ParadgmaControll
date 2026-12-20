@@ -10,7 +10,9 @@ api/
 │   ├── main.py                 # cria o FastAPI, middlewares, rotas em /api, serve o app
 │   ├── screen_indicator.py     # faixa "sua tela está sendo vista" (processo separado)
 │   ├── screen_chat_window.py   # janela de chat no PC (só texto, não é o cmd)
-│   ├── __main__.py             # linha de comando: start, config, tailscale, pair, devices, remote terminal
+│   ├── __main__.py             # linha de comando: start, config, tailscale, pair, devices, remote terminal, desktop
+│   ├── procs.py                # como iniciar outro processo do Paradgma (python -m app ou o próprio .exe)
+│   ├── supervisor.py           # reinicia o servidor se cair ou travar
 │   ├── core/
 │   │   ├── config.py           # lê e valida o config.toml
 │   │   ├── db.py               # SQLite (aparelhos, códigos, histórico, categorias)
@@ -23,6 +25,12 @@ api/
 │   │   ├── screen.py           # /api/screen/* (tela remota só para ver + chat)
 │   │   ├── terminal.py         # /api/terminal/* (terminal remoto, liberado por senha do PC)
 │   │   └── tasks.py            # /api/tasks (histórico), /api/integrations
+│   ├── desktop/                # painel do PC (Paradgma.exe / paradgma desktop): bandeja + janela WebView2
+│   │   ├── gui.py              # janela, ícone na bandeja, instância única, avisos
+│   │   ├── panel.py            # ações do painel (ponte JS do pywebview, sem rota HTTP)
+│   │   ├── server.py           # mantém o servidor no ar pelo supervisor
+│   │   ├── config_edit.py      # muda opções do config.toml sem perder comentários
+│   │   └── winreg_utils.py     # iniciar com o Windows e chave da IA (registro do usuário)
 │   └── services/               # lógica da aplicação, sem nada de HTTP
 │       ├── auth_service.py     # pareamento e sessões (só hashes no banco)
 │       ├── metrics_service.py  # psutil + alertas determinísticos
@@ -85,6 +93,7 @@ Edite o `api/config.toml` e defina `[ai] provider = "openai"` ou `"anthropic"`.
 | `paradgma pair` / `generate` | Gera o código de pareamento |
 | `paradgma devices` · `devices revoke <id>` | Lista / remove aparelhos |
 | `paradgma remote terminal` · `authorize [id]` · `close` | Terminal remoto: pedidos · gera a senha · encerra tudo (desligado por padrão: `[terminal] enabled`) |
+| `paradgma desktop` | Painel do PC com ícone na bandeja (o que o Paradgma.exe abre). Precisa do extra: `uv sync --extra desktop` |
 | `paradgma config check` · `path` · `init --force` | Valida / mostra o caminho / recria o config.toml |
 | `paradgma tailscale status` · `up` · `down` | Acesso pela tailnet |
 

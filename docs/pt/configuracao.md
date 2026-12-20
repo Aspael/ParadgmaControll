@@ -12,6 +12,7 @@ A API é um projeto Python gerenciado pelo **uv**, então a configuração usa *
 - Valide com `paradgma config check`. Uma opção escrita errado é **erro**, não é ignorada.
 - Recrie a partir do modelo com `paradgma config init --force`.
 - Os dados (banco de aparelhos, histórico, ícones) ficam em `%APPDATA%\Paradgma\`.
+- No **Paradgma.exe**, o arquivo é `%APPDATA%\Paradgma\config.toml`, criado do modelo na 1ª vez. Um `config.toml` na mesma pasta do `.exe` (modo portátil) tem prioridade. O painel (**Configuração**) muda `ai.provider`, `terminal.enabled` e `terminal.shell` sem perder os comentários e valida o arquivo antes de gravar; o resto se edita no arquivo (botão **Abrir config.toml**). Reinicie o servidor pelo painel para valer.
 
 ## Opções
 

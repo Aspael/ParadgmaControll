@@ -91,7 +91,7 @@ class WindowsBackend:
 
     def shutdown(self, delay: int) -> None:
         done = subprocess.run(
-            ["shutdown", "/s", "/t", str(delay), "/c", "ParadgmaControll: desligamento pedido pelo celular."],
+            ["shutdown", "/s", "/t", str(delay), "/c", "Paradgma: desligamento pedido pelo celular."],
             capture_output=True, text=True, creationflags=_no_window(), check=False,
         )
         if done.returncode != 0:

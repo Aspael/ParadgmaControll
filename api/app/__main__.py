@@ -1,4 +1,4 @@
-"""Linha de comando do ParadgmaControll: o comando `paradgma`.
+"""Linha de comando do Paradgma: o comando `paradgma`.
 
     paradgma start               inicia o servidor (compila o app na 1ª vez; reinicia sozinho se cair)
     paradgma start --no-restart  inicia sem o reinício automático
@@ -116,7 +116,7 @@ def cmd_start(args: argparse.Namespace) -> None:
     net = settings.network
     scheme = "https" if net.mode == "lan" else "http"
 
-    print(f"ParadgmaControll {__version__}")
+    print(f"Paradgma {__version__}")
     print(f"  Config:     {config_path()}")
     print(f"  Modo:       {net.mode}")
     print(f"  Local:      {scheme}://{net.host}:{net.port}")
@@ -136,7 +136,7 @@ def cmd_start(args: argparse.Namespace) -> None:
         print(f"  IA:         {settings.ai.provider} (chave configurada)")  # nunca mostra a chave
 
     if _server_running(net.port):
-        print(f"\nO ParadgmaControll já está rodando na porta {net.port}.", file=sys.stderr)
+        print(f"\nO Paradgma já está rodando na porta {net.port}.", file=sys.stderr)
         sys.exit(1)
     if getattr(args, "no_restart", False) or settings.dev.debug:
         # debug usa o recarregamento do uvicorn, que já tem o próprio vigia
@@ -294,7 +294,7 @@ def cmd_devices(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="paradgma", description="ParadgmaControll: controle o PC pelo celular")
+    parser = argparse.ArgumentParser(prog="paradgma", description="Paradgma: controle o PC pelo celular")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command")
 

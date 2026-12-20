@@ -1,4 +1,4 @@
-// Tipos compartilhados com a API do ParadgmaControll (ver docs/pt/arquitetura.md).
+// Tipos compartilhados com a API do Paradgma (ver docs/pt/arquitetura.md).
 
 export type AlertLevel = "ok" | "warning" | "critical";
 
@@ -65,7 +65,7 @@ export interface ProcessInfo {
   name: string;
   cpuPercent: number;
   memoryMb: number;
-  /** Processo do sistema ou do próprio ParadgmaControll: não pode ser parado. */
+  /** Processo do sistema ou do próprio Paradgma: não pode ser parado. */
   protected: boolean;
 }
 

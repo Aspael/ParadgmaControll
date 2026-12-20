@@ -226,7 +226,7 @@ def open_app(app_id: str) -> CatalogEntry | None:
 
 
 def icon_png(app_id: str) -> bytes | None:
-    """Ícone extraído do .exe, guardado em cache no disco (%APPDATA%\\ParadgmaControll\\icons)."""
+    """Ícone extraído do .exe, guardado em cache no disco (%APPDATA%\\Paradgma\\icons)."""
     if not re.fullmatch(r"[0-9a-f]{16}", app_id):
         return None
     cache = data_dir() / "icons" / f"{app_id}.png"

@@ -11,7 +11,7 @@ A API é um projeto Python gerenciado pelo **uv**, então a configuração usa *
 
 - Valide com `paradgma config check`. Uma opção escrita errado é **erro**, não é ignorada.
 - Recrie a partir do modelo com `paradgma config init --force`.
-- Os dados (banco de aparelhos, histórico, ícones) ficam em `%APPDATA%\ParadgmaControll\`.
+- Os dados (banco de aparelhos, histórico, ícones) ficam em `%APPDATA%\Paradgma\`.
 
 ## Opções
 

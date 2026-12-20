@@ -2,7 +2,7 @@
 
 <sub>[Índice](README.md) · Português · [English](../en/tailscale.md)</sub>
 
-Guia para deixar o ParadgmaControll acessível pelo celular, de qualquer lugar, com HTTPS e **sem abrir portas** no roteador.
+Guia para deixar o Paradgma acessível pelo celular, de qualquer lugar, com HTTPS e **sem abrir portas** no roteador.
 
 ## Como funciona
 
@@ -18,11 +18,11 @@ Guia para deixar o ParadgmaControll acessível pelo celular, de qualquer lugar, 
   ├── Tailscale   porta 443, HTTPS (tailscale serve)
   │       │  repassa para
   │       ▼
-  └── ParadgmaControll   127.0.0.1:8000  (API + app)
+  └── Paradgma   127.0.0.1:8000  (API + app)
                          escuta só no próprio PC
 ```
 
-- O **PC é o servidor**: o ParadgmaControll roda nele e escuta só em `127.0.0.1:8000`. Nenhum outro aparelho alcança essa porta diretamente.
+- O **PC é o servidor**: o Paradgma roda nele e escuta só em `127.0.0.1:8000`. Nenhum outro aparelho alcança essa porta diretamente.
 - O **Tailscale** cria uma rede privada (tailnet) entre os seus aparelhos. O `tailscale serve` recebe as conexões HTTPS que chegam pela tailnet e as repassa para `127.0.0.1:8000`.
 - O **smartphone é o cliente**: com o Tailscale ligado, abre `https://<nome-do-pc>.<tailnet>.ts.net` no navegador. Só aparelhos da **sua** tailnet chegam lá.
 - O certificado HTTPS é emitido automaticamente pelo Tailscale (Let's Encrypt). Ele é necessário porque o cookie de sessão é `Secure`.
@@ -59,7 +59,7 @@ No painel https://login.tailscale.com/admin/dns:
 
 Sem o passo 2, o `tailscale serve` não consegue oferecer HTTPS.
 
-### 4. Iniciar o ParadgmaControll no PC
+### 4. Iniciar o Paradgma no PC
 
 ```powershell
 paradgma start
@@ -89,13 +89,13 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 
 ## Comandos
 
-### Do ParadgmaControll
+### Do Paradgma
 
 | Comando | O que faz |
 |---|---|
 | `paradgma tailscale status` | Diz se está pronto e, se não, o que falta |
 | `paradgma tailscale up` | Publica `127.0.0.1:8000` com HTTPS na tailnet |
-| `paradgma tailscale down` | Remove a publicação (só se for a do ParadgmaControll) |
+| `paradgma tailscale down` | Remove a publicação (só se for a do Paradgma) |
 
 ### Do Tailscale
 
@@ -120,7 +120,7 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 | Primeiro acesso demora alguns segundos | O certificado está sendo emitido | Aguarde e recarregue |
 | "A porta 443 do Tailscale já publica …" | Outro serviço já usa o `tailscale serve` | Remova com `tailscale serve --https=443 off` se não precisar dele |
 | Erro 400 "Invalid host header" | Acesso por um endereço não permitido | Use o endereço `*.ts.net` ou `127.0.0.1` |
-| Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o ParadgmaControll não está rodando no PC (nada na porta 8000) | Rode `paradgma start` e deixe o terminal aberto |
+| Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o Paradgma não está rodando no PC (nada na porta 8000) | Rode `paradgma start` e deixe o terminal aberto |
 | Cai na tela de pareamento | Aparelho ainda não pareado ou sessão expirada | `paradgma generate` no PC e digite o código |
 | O PC some da tailnet | PC suspenso ou desligado | Ligue/acorde o PC (Wake-on-LAN fica para depois) |
 
@@ -130,7 +130,7 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 
 A quantidade de computadores **não** é o que decide: o Tailscale também conecta vários computadores (o plano pessoal gratuito aceita 6 usuários e aparelhos ilimitados), e o Cloudflare Tunnel também serve para um PC só. O que decide, num programa que **controla o computador**, são estes critérios:
 
-| Critério | Por que importa no ParadgmaControll |
+| Critério | Por que importa no Paradgma |
 |---|---|
 | **1. Nada exposto na internet** | Um endereço público vira alvo de varreduras e tentativas de login. O ideal é que só os seus aparelhos consigam sequer chegar ao PC. |
 | **2. Ninguém no meio lê o tráfego** | Pedidos, capturas de tela e o cookie de sessão passam por ali. |
@@ -159,11 +159,11 @@ O código do servidor não depende do Tailscale. Ele só escuta em `127.0.0.1`, 
 
 ### Preciso deixar o Tailscale ligado no celular o tempo todo?
 
-Só enquanto estiver usando o ParadgmaControll. Sem a VPN do Tailscale ligada, o endereço `*.ts.net` não abre.
+Só enquanto estiver usando o Paradgma. Sem a VPN do Tailscale ligada, o endereço `*.ts.net` não abre.
 
 ### Funciona fora de casa, nos dados móveis?
 
-Sim. A tailnet funciona em qualquer rede; o PC só precisa estar ligado, conectado à internet e com o ParadgmaControll rodando.
+Sim. A tailnet funciona em qualquer rede; o PC só precisa estar ligado, conectado à internet e com o Paradgma rodando.
 
 ### Posso usar no notebook também?
 
@@ -171,7 +171,7 @@ Sim. Instale o Tailscale no notebook com a mesma conta e abra o mesmo endereço 
 
 ## Segurança
 
-- **Nunca use `tailscale funnel`**: ele publica o serviço na **internet aberta**. O ParadgmaControll deve ficar só na tailnet (`tailscale serve`).
+- **Nunca use `tailscale funnel`**: ele publica o serviço na **internet aberta**. O Paradgma deve ficar só na tailnet (`tailscale serve`).
 - Não faça redirecionamento de portas no roteador.
 - O servidor continua escutando só em `127.0.0.1`; quem atende a rede é o Tailscale.
 - Mesmo dentro da tailnet, o acesso exige **pareamento** do aparelho (ver [seguranca.md](seguranca.md#2-autenticação-e-sessões)).

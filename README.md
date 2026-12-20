@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner-pt.svg" alt="ParadgmaControll: controle o seu PC pelo celular, com IA e com segurança" width="100%">
+  <img src="docs/assets/banner-pt.svg" alt="Paradgma: controle o seu PC pelo celular, com IA e com segurança" width="100%">
 </p>
 
 <p align="center">
@@ -58,14 +58,14 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
   │ navegador           │   tailnet (Tailscale) │ Tailscale  :443  HTTPS           │
   │ https://meu-pc.     │ ────────────────────▶ │   │  tailscale serve             │
   │   tailXXXX.ts.net   │  criptografada, só    │   ▼                              │
-  │                     │  aparelhos da sua     │ ParadgmaControll 127.0.0.1:8000  │
+  │                     │  aparelhos da sua     │ Paradgma 127.0.0.1:8000          │
   │ métricas, programas,│  conta                │   ├── app (interface)            │
   │ ferramentas, chat   │ ◀──────────────────── │   ├── API (FastAPI)              │
   └─────────────────────┘     respostas         │   └── IA + ferramentas tipadas   │
                                                 └──────────────────────────────────┘
 ```
 
-1. No **PC**, o ParadgmaControll escuta **só em `127.0.0.1`**: nenhum aparelho da rede o alcança diretamente.
+1. No **PC**, o Paradgma escuta **só em `127.0.0.1`**: nenhum aparelho da rede o alcança diretamente.
 2. O **Tailscale** publica esse serviço com **HTTPS dentro da sua tailnet** (`tailscale serve`). Nenhuma porta é aberta no roteador.
 3. No **smartphone**, com o Tailscale ligado, você abre `https://meu-pc.tailXXXX.ts.net` e controla o PC de qualquer lugar (Wi-Fi ou dados móveis).
 4. Pedidos à IA viram **ferramentas tipadas** no PC, sempre passando pelas regras de permissão; ações sensíveis pedem confirmação no celular.
@@ -90,8 +90,8 @@ Os **três são obrigatórios** no PC servidor:
 Uma vez só, no PC:
 
 ```bash
-git clone https://github.com/Aspael/ParadgmaControll.git
-cd ParadgmaControll/api
+git clone https://github.com/Aspael/Paradgma.git
+cd Paradgma/api
 uv tool install --editable .      # instala o comando "paradgma" (funciona em qualquer pasta)
 paradgma build                    # compila o app do celular (usa o Node.js)
 paradgma tailscale up             # publica o servidor na tailnet com HTTPS
@@ -212,7 +212,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 <summary><b>Mini conversa e Agentes</b></summary>
 
 - **Mini conversa**: botão central da barra; pedidos em linguagem natural que a IA resolve com as ferramentas do MVP.
-- **Agentes**: detecta sozinho o Claude Code (versão e sessões), o OpenCode (servidor em segundo plano ou `opencode --server`, em `[agents] opencode_url`) e o LangGraph (`[agents] langgraph_url`). A detecção só lê, e só testa endereços do próprio PC ou da tailnet. Conectar os agentes às ferramentas do ParadgmaControll é da v0.4.
+- **Agentes**: detecta sozinho o Claude Code (versão e sessões), o OpenCode (servidor em segundo plano ou `opencode --server`, em `[agents] opencode_url`) e o LangGraph (`[agents] langgraph_url`). A detecção só lê, e só testa endereços do próprio PC ou da tailnet. Conectar os agentes às ferramentas do Paradgma é da v0.4.
 
 </details>
 
@@ -232,7 +232,7 @@ Modelo de ameaças e checklist completo: **[docs/pt/seguranca.md](docs/pt/segura
 ## Estrutura do repositório
 
 ```text
-ParadgmaControll/
+Paradgma/
 ├── api/            # Back-end: Python + FastAPI, comando "paradgma", config.toml
 ├── app/            # Front-end: Next.js + Tailwind CSS (app do celular)
 ├── docs/

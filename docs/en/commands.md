@@ -2,7 +2,7 @@
 
 <sub>[Index](README.md) · [Português](../pt/comandos.md) · English</sub>
 
-All ParadgmaControll commands, in one place.
+All Paradgma commands, in one place.
 
 ## Installation (once)
 
@@ -29,7 +29,7 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 | `paradgma devices revoke <id>` | Removes a device; it goes back to the pairing screen |
 | `paradgma tailscale status` | Tells you whether access from the phone is ready and, if not, what is missing |
 | `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`). Persists after restarting the PC |
-| `paradgma tailscale down` | Stops publishing (only removes the ParadgmaControll publication) |
+| `paradgma tailscale down` | Stops publishing (only removes the Paradgma publication) |
 | `paradgma config check` | Validates `api/config.toml` and shows a summary |
 | `paradgma config path` | Shows where `config.toml` is |
 | `paradgma config init --force` | Recreates `api/config.toml` from the template |
@@ -40,8 +40,8 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 
 ```text
 > paradgma start
-ParadgmaControll 0.1.0
-  Config:     C:\...\ParadgmaControll\api\config.toml
+Paradgma 0.1.0
+  Config:     C:\...\Paradgma\api\config.toml
   Mode:       tailscale
   Local:      http://127.0.0.1:8000
   App:        served at /
@@ -65,7 +65,7 @@ ParadgmaControll 0.1.0
 | No answer within 45 s of starting | It stops and starts again |
 | **Ctrl+C** | Really stops, no restart |
 
-Between attempts the wait doubles (1 s, 2 s, 4 s… up to 30 s) and goes back to 1 s after 1 minute of stable running. Restarts are logged to `%APPDATA%\ParadgmaControll\logs\supervisor.log`. With `[dev] debug = true` the supervisor is off (the uvicorn reloader already watches the process).
+Between attempts the wait doubles (1 s, 2 s, 4 s… up to 30 s) and goes back to 1 s after 1 minute of stable running. Restarts are logged to `%APPDATA%\Paradgma\logs\supervisor.log`. With `[dev] debug = true` the supervisor is off (the uvicorn reloader already watches the process).
 
 ## Development (project root)
 
@@ -87,7 +87,7 @@ The ports come from `api/config.toml` (`[network] port` and `[dev] app_port`).
 | `tailscale status` | Lists the devices on the tailnet |
 | `tailscale serve status` | Shows what is published |
 
-Don't confuse `tailscale up` (connects the PC) with `paradgma tailscale up` (publishes ParadgmaControll). Full guide: [tailscale.md](tailscale.md).
+Don't confuse `tailscale up` (connects the PC) with `paradgma tailscale up` (publishes Paradgma). Full guide: [tailscale.md](tailscale.md).
 
 ## AI key
 

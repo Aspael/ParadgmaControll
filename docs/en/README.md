@@ -1,4 +1,4 @@
-# ParadgmaControll documentation
+# Paradgma documentation
 
 <sub>[Português](../pt/README.md) · English</sub>
 

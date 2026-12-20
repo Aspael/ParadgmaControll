@@ -35,7 +35,7 @@ def main() -> None:
 
     root = tk.Tk()
     root.withdraw()
-    root.title("ParadgmaControll")
+    root.title("Paradgma")
     root.overrideredirect(True)  # sem borda nem botão de fechar
     root.attributes("-topmost", True)
     root.configure(bg=RED)

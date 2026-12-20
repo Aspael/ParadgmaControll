@@ -1,8 +1,8 @@
-# Arquitetura — ParadgmaControll
+# Arquitetura — Paradgma
 
 <sub>[Índice](README.md) · Português · [English](../en/architecture.md)</sub>
 
-Este documento descreve a arquitetura técnica do ParadgmaControll, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
+Este documento descreve a arquitetura técnica do Paradgma, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
 
 ## Princípios
 
@@ -23,7 +23,7 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
                        │ HTTPS (Tailscale Serve)
                        │ REST + SSE
 ┌──────────────────────▼──────────────────────┐
-│ COMPUTADOR — processo ParadgmaControll      │
+│ COMPUTADOR — processo Paradgma              │
 │                                             │
 │  ┌───────────────────────────────────────┐  │
 │  │ API Layer (FastAPI)                   │  │
@@ -345,7 +345,7 @@ apps           (id, display_name, exe_path, original_filename, publisher,
                 -- category_source: "local" | "ai" | "user"
 ```
 
-Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows (banco e ícones). A configuração fica em `api/config.toml`.
+Local dos dados: `%APPDATA%\Paradgma\` no Windows (banco e ícones). A configuração fica em `api/config.toml`.
 
 ### Frontend
 

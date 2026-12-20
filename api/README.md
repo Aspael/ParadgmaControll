@@ -1,4 +1,4 @@
-# API — ParadgmaControll
+# API — Paradgma
 
 Back-end local em **FastAPI**. Roda no PC e serve a API usada pelo front-end (`../app`).
 
@@ -91,7 +91,7 @@ Sem instalar o comando: `uv run paradgma ...` (ou `uv run python -m app ...`) de
 - **`config.example.toml`**: o modelo, vai para o Git.
 - **`config.toml`**: a sua configuração, nesta pasta. O servidor cria a partir do modelo na primeira vez; não vai para o Git.
   `paradgma config init --force` recria a partir do modelo.
-- Dados (banco e ícones) ficam em `%APPDATA%\ParadgmaControll\`.
+- Dados (banco e ícones) ficam em `%APPDATA%\Paradgma\`.
 - Chaves de API só em variável de ambiente do Windows: `PARADGMA_OPENAI_API_KEY` ou `PARADGMA_ANTHROPIC_API_KEY`.
 - `PARADGMA_CONFIG` usa outro arquivo (testes).
 - Opção desconhecida (erro de digitação) é erro, não é ignorada.

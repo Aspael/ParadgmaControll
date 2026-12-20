@@ -1,10 +1,10 @@
-# MVP — ParadgmaControll v0.1
+# MVP — Paradgma v0.1
 
 <sub>[Index](README.md) · [Português](../pt/mvp.md) · English</sub>
 
 > **Status:** scope approved on December 19, 2026.
 
-This document defines the scope of the first usable version of ParadgmaControll. The full product vision is in [idea.md](idea.md); the technical architecture in [architecture.md](architecture.md); the security model in [security.md](security.md).
+This document defines the scope of the first usable version of Paradgma. The full product vision is in [idea.md](idea.md); the technical architecture in [architecture.md](architecture.md); the security model in [security.md](security.md).
 
 ## MVP goal
 
@@ -91,7 +91,7 @@ Rules for the power controls:
 - `suspend_pc` and `shutdown_pc` **end remote access**. The confirmation card says this explicitly. Once suspended or shut down, the PC only becomes reachable again when someone turns it on or wakes it locally (Wake-on-LAN is left for later).
 - `shutdown_pc` schedules the shutdown with a **60-second delay**, to give time to save what is open and to cancel on the PC itself (`shutdown /a`). The shutdown request is recorded in the history before running.
 - Before running, the server saves the task result and sends the final event to the smartphone, so the user sees the confirmation before the connection drops.
-- `lock_pc` does not interrupt ParadgmaControll: the server keeps responding, but `screenshot` starts capturing the lock screen.
+- `lock_pc` does not interrupt Paradgma: the server keeps responding, but `screenshot` starts capturing the lock screen.
 
 The MVP does **not** include tools that modify or delete files, send files to the smartphone, or run shell commands.
 

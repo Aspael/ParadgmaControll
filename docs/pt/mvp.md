@@ -1,10 +1,10 @@
-# MVP — ParadgmaControll v0.1
+# MVP — Paradgma v0.1
 
 <sub>[Índice](README.md) · Português · [English](../en/mvp.md)</sub>
 
 > **Status:** escopo aprovado em 19/12/2026.
 
-Este documento define o escopo da primeira versão utilizável do ParadgmaControll. A visão completa do produto está em [ideia.md](ideia.md); a arquitetura técnica em [arquitetura.md](arquitetura.md); o modelo de segurança em [seguranca.md](seguranca.md).
+Este documento define o escopo da primeira versão utilizável do Paradgma. A visão completa do produto está em [ideia.md](ideia.md); a arquitetura técnica em [arquitetura.md](arquitetura.md); o modelo de segurança em [seguranca.md](seguranca.md).
 
 ## Objetivo do MVP
 
@@ -91,7 +91,7 @@ Regras dos controles de energia:
 - `suspend_pc` e `shutdown_pc` **encerram o acesso remoto**. O cartão de confirmação avisa isso explicitamente. Depois de suspenso ou desligado, o PC só volta a ser acessível quando alguém o ligar ou acordar localmente (Wake-on-LAN fica para depois).
 - `shutdown_pc` agenda o desligamento com **60 segundos de atraso**, para dar tempo de salvar o que está aberto e de cancelar no próprio PC (`shutdown /a`). O pedido de desligamento é registrado no histórico antes de executar.
 - Antes de executar, o servidor grava o resultado da tarefa e envia o evento final ao smartphone, para que o usuário veja a confirmação antes da conexão cair.
-- `lock_pc` não interrompe o ParadgmaControll: o servidor continua respondendo, mas `screenshot` passa a capturar a tela de bloqueio.
+- `lock_pc` não interrompe o Paradgma: o servidor continua respondendo, mas `screenshot` passa a capturar a tela de bloqueio.
 
 O MVP **não** inclui ferramentas que modificam ou excluem arquivos, enviam arquivos ao smartphone, nem execução de comandos de shell.
 

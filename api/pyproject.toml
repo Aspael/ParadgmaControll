@@ -1,7 +1,7 @@
 [project]
 name = "paradgma-api"
 version = "0.1.0"
-description = "API local do ParadgmaControll (FastAPI)"
+description = "API local do Paradgma (FastAPI)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ParadgmaControll",
+  title: "Paradgma",
   description: "Controle seu computador pelo smartphone com ajuda da IA.",
 };
 

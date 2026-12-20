@@ -49,7 +49,7 @@ def main() -> None:
     threading.Thread(target=reader, daemon=True).start()
 
     root = tk.Tk()
-    root.title("ParadgmaControll — Chat")
+    root.title("Paradgma — Chat")
     root.configure(bg=BG)
     root.geometry("460x320")
     root.minsize(320, 200)

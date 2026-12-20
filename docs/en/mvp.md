@@ -42,8 +42,11 @@ The MVP does not try to cover every planned feature. It tries to prove that:
 
 ### 3. Authentication
 
-- Pairing by **QR code**: the PC terminal shows a QR code with a single-use pairing code.
-- After pairing, the device receives a session token stored in a secure cookie.
+- Pairing by **code** (no QR code):
+  1. The device joins the tailnet and opens the PC address. Since it is not paired yet, the **pairing screen** appears.
+  2. On the PC, `paradgma generate` creates an **8-character** code with uppercase letters and digits (e.g. `K7QM2XWP`). It is valid for 5 minutes and can be used only once.
+  3. The user types the code on the device and is **logged in**: they can now use the computer.
+- After pairing, the device gets a session token in a secure cookie and stays logged in (the session expires after 30 days without use).
 - Paired devices can be revoked.
 
 ### 4. Agent
@@ -141,7 +144,7 @@ The prompt injection protections for this screen are in [security.md](security.m
 The MVP is done when:
 
 - [ ] Installation and first run take less than 10 minutes following the README.
-- [ ] Smartphone pairing via QR code works over Tailscale with HTTPS.
+- [ ] Smartphone pairing by code (generated with `paradgma generate`) works over Tailscale with HTTPS.
 - [ ] All 19 tools work on Windows 11.
 - [ ] The agent works with both providers (OpenAI and Anthropic); the test requests pass on both.
 - [ ] The example requests below are completed correctly in at least 9 out of 10 attempts (in the repeated shutdown and suspend tests, the system call is simulated; the real execution is tested once manually).
@@ -177,7 +180,7 @@ The MVP is done when:
 | 2. Tools | Tool registry, implementation of the 19 tools, tests |
 | 3. Agent | Provider layer (OpenAI and Anthropic), agent loop, permission system |
 | 4. Interface | Mobile-first chat, SSE, confirmation cards, dashboard, history |
-| 5. Security | QR pairing, sessions, rate limiting, network configuration |
+| 5. Security | Code pairing, sessions, rate limiting, network configuration |
 | 6. Polish | README, installation, tests with the reference requests |
 
 ## MVP risks

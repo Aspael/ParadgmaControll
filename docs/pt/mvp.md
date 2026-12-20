@@ -42,8 +42,11 @@ O MVP não busca cobrir todas as funcionalidades previstas. Ele busca provar que
 
 ### 3. Autenticação
 
-- Pareamento por **QR code**: o terminal do PC exibe um QR code com um código de pareamento de uso único.
-- Após o pareamento, o dispositivo recebe um token de sessão armazenado em cookie seguro.
+- Pareamento por **código** (sem QR code):
+  1. O aparelho entra na tailnet e abre o endereço do PC. Como ainda não está pareado, aparece a **tela de pareamento**.
+  2. No PC, `paradgma generate` gera um código de **8 caracteres**, com letras maiúsculas e números (ex.: `K7QM2XWP`). Ele vale 5 minutos e só pode ser usado uma vez.
+  3. O usuário digita o código no aparelho e fica **logado**: já pode usar o computador.
+- Após o pareamento, o aparelho recebe um token de sessão em cookie seguro e continua logado (a sessão expira após 30 dias sem uso).
 - Possibilidade de revogar dispositivos pareados.
 
 ### 4. Agente
@@ -141,7 +144,7 @@ As proteções contra prompt injection dessa tela estão em [seguranca.md](segur
 O MVP está pronto quando:
 
 - [ ] Instalação e primeira execução levam menos de 10 minutos seguindo o README.
-- [ ] Pareamento do smartphone via QR code funciona pelo Tailscale com HTTPS.
+- [ ] Pareamento do smartphone por código (gerado com `paradgma generate`) funciona pelo Tailscale com HTTPS.
 - [ ] As 19 ferramentas funcionam no Windows 11.
 - [ ] O agente funciona com os dois provedores (OpenAI e Anthropic); os pedidos de teste passam em ambos.
 - [ ] Os exemplos de pedidos abaixo são concluídos corretamente em pelo menos 9 de 10 tentativas (nos testes repetidos de desligar e suspender, a chamada ao sistema é simulada; a execução real é testada uma vez manualmente).
@@ -177,7 +180,7 @@ O MVP está pronto quando:
 | 2. Ferramentas | Registro de ferramentas, implementação das 19 ferramentas, testes |
 | 3. Agente | Camada de provedor (OpenAI e Anthropic), ciclo do agente, sistema de permissões |
 | 4. Interface | Chat mobile-first, SSE, cartões de confirmação, painel, histórico |
-| 5. Segurança | Pareamento QR, sessões, rate limiting, configuração de rede |
+| 5. Segurança | Pareamento por código, sessões, rate limiting, configuração de rede |
 | 6. Polimento | README, instalação, testes com os pedidos de referência |
 
 ## Riscos do MVP

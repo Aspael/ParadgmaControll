@@ -355,11 +355,11 @@ Technology: **Next.js + Tailwind CSS**, with `output: "export"` (static export).
 - Consequences: no Server Components with data, no API Routes, no middleware and no optimized `next/image`. All logic lives in the client, consuming `/api/*`.
 - Same origin (FastAPI serves both frontend and API) → `SameSite=Strict` cookies work and no CORS is needed.
 - Task progress via `EventSource` (SSE), reconnecting with `Last-Event-ID`.
-- The end user does not need Node.js: the Python package already includes the ready-made build. Node is only needed by those developing the frontend (`npm run dev` with a proxy to FastAPI).
+- **Node.js is required** to build the app (`paradgma build`, run automatically on the first `paradgma start`). Once built, FastAPI serves the app; Node does not keep running. In development, `npm run dev` runs Next with a proxy to FastAPI.
 
 MVP screens:
 
-1. **Pareamento** (Pairing) — type the code or open it from the QR code link.
+1. **Pareamento** (Pairing) — shown while the device is not paired; the user types the 8-character code generated with `paradgma generate` and is logged in.
 2. **Início** (Home) — only **small icons with a name**, which open pop-ups (no alerts or subtitles on the home screen):
    - **Métricas** (Metrics) — CPU, RAM, disk, temperature, battery, alerts and the AI explanation;
    - **Processos** (Processes) — CPU usage per process, with a **Parar** (Stop) button and a "Deseja realmente parar? Sim / Não" (Do you really want to stop it? Yes / No) pop-up;

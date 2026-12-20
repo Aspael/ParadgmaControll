@@ -59,10 +59,11 @@ Out of scope: an attacker who already has physical or administrator access to th
 
 **Pairing:**
 
-1. The user runs `paradgma pair` on the computer.
-2. The terminal shows a QR code with the URL and a random 128-bit code (or a short 8-character code for manual entry).
-3. The code expires in **5 minutes** and can only be used **once**.
-4. On pairing, the device receives a random session token (256 bits).
+1. The device joins the tailnet and opens the PC address. With no session, it sees the **pairing screen** (no other API route answers).
+2. The user runs `paradgma generate` (or `paradgma pair`) on the computer. The terminal shows a random **8-character** code: uppercase letters and digits, without look-alikes (`0`/`O`, `1`/`I`/`L`). There is no QR code.
+3. The code expires in **5 minutes** and can only be used **once**. Only its hash is stored.
+4. Attempts: 5 per minute per IP; 10 failures lock it for 15 minutes.
+5. After typing the right code, the device is **logged in**: it receives a random session token (256 bits) and can use the computer.
 
 **Sessions:**
 

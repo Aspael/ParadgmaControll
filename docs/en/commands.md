@@ -28,7 +28,7 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 | `paradgma devices` | Lists the paired devices (ID, name, last access) |
 | `paradgma devices revoke <id>` | Removes a device; it goes back to the pairing screen |
 | `paradgma tailscale status` | Tells you whether access from the phone is ready and, if not, what is missing |
-| `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`). Persists after restarting the PC |
+| `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`); `http://` redirects to `https://`. Persists after restarting the PC |
 | `paradgma tailscale down` | Stops publishing (only removes the Paradgma publication) |
 | `paradgma config check` | Validates `api/config.toml` and shows a summary |
 | `paradgma config path` | Shows where `config.toml` is |

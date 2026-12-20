@@ -14,7 +14,7 @@ from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, get_settings
 from app.core.security import OriginGuard
 from app.routers import auth, health, pc, screen, system, tasks
-from app.services import agents_service, metrics_service, screen_service
+from app.services import agents_service, metrics_service, screen_service, tailscale_service
 
 
 def web_dir() -> Path:
@@ -52,16 +52,23 @@ def https_redirect_url(request: Request) -> str | None:
     O `tailscale serve` repassa as duas portas para cá: pela 443 (HTTPS) manda
     `X-Forwarded-Proto: https`; pela 80 (HTTP) não manda esse cabeçalho. Sem
     HTTPS o cookie de sessão (Secure) não é salvo, então redireciona.
-    Só vale para pedidos que vieram por proxy (X-Forwarded-For) com Host *.ts.net;
-    o acesso direto por 127.0.0.1 não muda.
+    O nome curto do MagicDNS (http://meu-pc) vai para o nome completo
+    (https://meu-pc.<tailnet>.ts.net), o único com certificado.
+    Só vale para pedidos que vieram por proxy (X-Forwarded-For); o acesso direto
+    por 127.0.0.1 não muda.
     """
     if "x-forwarded-for" not in request.headers:
         return None
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
     hostname = urlsplit(f"//{host}").hostname or ""
-    if not hostname.endswith(".ts.net"):
+    if hostname and "." not in hostname:
+        full = tailscale_service.self_dns_name()
+        if not full or full.split(".")[0].lower() != hostname:
+            return None
+        hostname = full
+    elif not hostname.endswith(".ts.net"):
         return None
-    if request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https":
+    elif request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https":
         return None
     query = f"?{request.url.query}" if request.url.query else ""
     return f"https://{hostname}{request.url.path}{query}"

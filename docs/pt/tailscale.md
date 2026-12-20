@@ -87,6 +87,29 @@ https://meu-pc.tailXXXX.ts.net
 
 Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como um app.
 
+### Endereços que funcionam
+
+`meu-pc` e `tailXXXX` são exemplos: o `paradgma tailscale status` mostra o endereço do **seu** PC. Ele vem do Tailscale e muda de pessoa para pessoa; não precisa ser configurado em nenhum arquivo.
+
+| Endereço digitado | O que acontece |
+|---|---|
+| `https://meu-pc.tailXXXX.ts.net` | Abre o app (endereço principal, com certificado HTTPS válido) |
+| `http://meu-pc.tailXXXX.ts.net` | Redireciona para o `https://` acima |
+| `http://meu-pc` (nome curto do MagicDNS) | Redireciona para o `https://` completo |
+
+O app precisa de HTTPS: sem ele o navegador não guarda a sessão do aparelho pareado. Por isso o `http://` só redireciona e nunca serve o app.
+
+O redirecionamento usa a **porta 80** do PC. Se outro programa já ocupa essa porta em todas as redes (IIS do Windows, XAMPP, Apache, nginx…), é ele que responde no `http://`, e o Paradgma não consegue tomar a porta. O `paradgma tailscale status` e o `paradgma start` avisam quando isso acontece e mostram o nome do servidor. Escolha uma das opções:
+
+- **Use sempre `https://`.** Funciona sem mudar nada no PC.
+- **Libere a porta 80** desligando o outro servidor, se você não usa ele, e rode `paradgma tailscale up` de novo. No caso do IIS, no PowerShell **como administrador**:
+
+  ```powershell
+  Stop-Service W3SVC; Set-Service W3SVC -StartupType Disabled
+  ```
+
+  Para religar depois: `Set-Service W3SVC -StartupType Automatic; Start-Service W3SVC`.
+
 ## Comandos
 
 ### Do Paradgma
@@ -106,7 +129,7 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 | `tailscale status` | Lista os aparelhos da tailnet e se estão online |
 | `tailscale ip -4` | IP do PC na tailnet (100.x.x.x) |
 | `tailscale serve status` | Mostra o que está publicado |
-| `tailscale serve --bg 8000` | Publica a porta 8000 (equivale ao `app tailscale up`) |
+| `tailscale serve --bg 8000` | Publica a porta 8000 (parte do que o `paradgma tailscale up` faz) |
 | `tailscale serve --https=443 off` | Remove a publicação da porta 443 |
 | `tailscale ping <aparelho>` | Testa a conexão com o celular |
 | `tailscale netcheck` | Diagnóstico da rede |
@@ -121,7 +144,8 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 | "A porta 443 do Tailscale já publica …" | Outro serviço já usa o `tailscale serve` | Remova com `tailscale serve --https=443 off` se não precisar dele |
 | Erro 400 "Invalid host header" | Acesso por um endereço não permitido | Use o endereço `*.ts.net` ou `127.0.0.1` |
 | Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o Paradgma não está rodando no PC (nada na porta 8000) | Rode `paradgma start` e deixe o terminal aberto |
-| Aparece a página do **IIS** (Windows) ou outro site em vez do app | O endereço foi aberto com `http://`. O Paradgma é publicado em `https://`; a porta 80 (`http://`) é tomada pelo IIS, que escuta em todas as redes do PC | Use sempre `https://`. Para `http://` também levar ao app, desative o IIS (PowerShell como administrador: `Stop-Service W3SVC; Set-Service W3SVC -StartupType Disabled`) e rode `paradgma tailscale up`: o `http://` passa a redirecionar para `https://` |
+| Com `http://` aparece outro site (página do IIS, XAMPP, Apache…) em vez do app | Outro servidor do PC ocupa a porta 80 em todas as redes | Use `https://` ou libere a porta 80: veja [Endereços que funcionam](#endereços-que-funcionam) |
+| Erro 400 ao abrir `http://meu-pc` (nome curto) | O servidor está com uma versão antiga ou a porta 80 não foi publicada | Atualize, reinicie o `paradgma start` e rode `paradgma tailscale up` |
 | Cai na tela de pareamento | Aparelho ainda não pareado ou sessão expirada | `paradgma generate` no PC e digite o código |
 | O PC some da tailnet | PC suspenso ou desligado | Ligue/acorde o PC (Wake-on-LAN fica para depois) |
 

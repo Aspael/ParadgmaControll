@@ -160,6 +160,21 @@ def probe_http(dns_name: str) -> str | None:
     return headers.get("Server") or "outro servidor"
 
 
+_self_dns_name: str | None = None
+
+
+def self_dns_name() -> str | None:
+    """Nome completo deste PC na tailnet (meu-pc.tailXXXX.ts.net), guardado após a 1ª leitura."""
+    global _self_dns_name
+    if _self_dns_name is None and find_tailscale():
+        try:
+            status = json.loads(_run(["status", "--json"]) or "{}")
+        except (TailscaleError, json.JSONDecodeError):
+            return None
+        _self_dns_name = ((status.get("Self") or {}).get("DNSName") or "").rstrip(".") or None
+    return _self_dns_name
+
+
 def get_status(port: int) -> TailscaleStatus:
     if not find_tailscale():
         return TailscaleStatus(installed=False)

@@ -56,7 +56,7 @@ class TailscaleStatus:
         if self.other_target:
             out.append(f"A porta 443 do Tailscale já publica {self.other_target}. Remova com: tailscale serve --https=443 off")
         elif not self.serving:
-            out.append("O ParadgmaControll ainda não está publicado na tailnet. Rode: uv run python -m app tailscale up")
+            out.append("O ParadgmaControll ainda não está publicado na tailnet. Rode: paradgma tailscale up")
         return out
 
 

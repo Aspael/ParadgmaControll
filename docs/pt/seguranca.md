@@ -59,10 +59,11 @@ Fora do escopo: um atacante que já tem acesso físico ou de administrador ao co
 
 **Pareamento:**
 
-1. O usuário executa `paradgma pair` no computador.
-2. O terminal exibe um QR code com a URL e um código aleatório de 128 bits (ou um código curto de 8 caracteres para digitação manual).
-3. O código expira em **5 minutos** e só pode ser usado **uma vez**.
-4. Ao parear, o dispositivo recebe um token de sessão aleatório (256 bits).
+1. O aparelho entra na tailnet e abre o endereço do PC. Sem sessão, ele vê a **tela de pareamento** (nenhuma outra rota da API responde).
+2. O usuário executa `paradgma generate` (ou `paradgma pair`) no computador. O terminal mostra um código aleatório de **8 caracteres**: letras maiúsculas e números, sem os que se confundem (`0`/`O`, `1`/`I`/`L`). Não há QR code.
+3. O código expira em **5 minutos** e só pode ser usado **uma vez**. No banco fica só o hash dele.
+4. Tentativas: 5 por minuto por IP; 10 falhas bloqueiam por 15 minutos.
+5. Ao digitar o código certo, o aparelho fica **logado**: recebe um token de sessão aleatório (256 bits) e já pode usar o computador.
 
 **Sessões:**
 

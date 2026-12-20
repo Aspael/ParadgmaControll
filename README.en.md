@@ -112,7 +112,7 @@ Tailscale step by step (PC and phone): [docs/en/tailscale.md](docs/en/tailscale.
 
 | Command | What it does |
 |---|---|
-| `paradgma start` | Starts the server at http://127.0.0.1:8000 (builds the app the first time). Ctrl+C stops it |
+| `paradgma start` | Starts the server at http://127.0.0.1:8000 (builds the app the first time) and **restarts it if the API crashes or hangs**. Ctrl+C stops it |
 | `paradgma generate` | Generates the **pairing code**, like a 2FA code: 8 characters, 5 minutes, single use (= `paradgma pair`) |
 | `paradgma devices` | Lists paired devices · `devices revoke <id>` removes one |
 | `paradgma build` | Rebuilds the phone app |

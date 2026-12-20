@@ -110,7 +110,7 @@ Passo a passo do Tailscale (PC e celular): [docs/pt/tailscale.md](docs/pt/tailsc
 
 | Comando | O que faz |
 |---|---|
-| `paradgma start` | Inicia o servidor em http://127.0.0.1:8000 (compila o app na 1ª vez). Ctrl+C encerra |
+| `paradgma start` | Inicia o servidor em http://127.0.0.1:8000 (compila o app na 1ª vez) e **reinicia sozinho se a API cair ou travar**. Ctrl+C encerra |
 | `paradgma generate` | Gera o **código de pareamento**, como um código 2FA: 8 caracteres, 5 minutos, uso único (= `paradgma pair`) |
 | `paradgma devices` | Lista os aparelhos pareados · `devices revoke <id>` remove um |
 | `paradgma build` | Recompila o app do celular |

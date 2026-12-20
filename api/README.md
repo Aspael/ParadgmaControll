@@ -60,49 +60,37 @@ Todas exigem um aparelho pareado, menos `/api/health` e `/api/pair`. Requisiçõ
 
 ## Primeira vez
 
-Requer o [uv](https://docs.astral.sh/uv/).
+Requer o [uv](https://docs.astral.sh/uv/) e o [Node.js](https://nodejs.org/) (para compilar o app do celular).
 
 ```bash
 cd api
-uv sync
-uv run python -m app config check    # cria o api/config.toml (na 1ª vez) e valida
+uv tool install --editable .   # instala o comando "paradgma"
+paradgma build                 # compila o app do celular
+paradgma start                 # cria o api/config.toml (1ª vez) e inicia em http://127.0.0.1:8000
+paradgma generate              # código de pareamento (8 caracteres, 5 min, uso único)
 ```
 
-Depois, pareie o celular:
-
-```bash
-uv run python -m app pair           # mostra um código de 8 caracteres (vale 5 min, uso único)
-```
-
-Abra o app no celular, ele leva à tela de pareamento; digite o código. Para ver ou remover aparelhos:
-`uv run python -m app devices` e `uv run python -m app devices revoke <id>`.
-
-Edite o arquivo criado e defina `[ai] provider = "openai"` ou `"anthropic"`.
+Edite o `api/config.toml` e defina `[ai] provider = "openai"` ou `"anthropic"`.
 **Não** coloque a chave de API nele: o servidor recusa o arquivo se encontrar uma.
 
-## Rodando
-
-```bash
-uv run python -m app                 # inicia em http://127.0.0.1:8000
-```
-
-Ao iniciar, ele mostra o config usado, o modo de rede e se o Tailscale está pronto.
+## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `python -m app config check` | Valida o config.toml e mostra o resumo |
-| `python -m app config path` | Mostra onde fica o config.toml |
-| `python -m app tailscale status` | Diz o que falta para acessar pelo celular |
-| `python -m app tailscale up` | Publica o servidor com HTTPS na tailnet |
-| `python -m app tailscale down` | Para de publicar |
+| `paradgma start` | Inicia o servidor (mostra config, modo de rede e se o Tailscale está pronto) |
+| `paradgma build` | Recompila o app do celular (`npm run build` em `app/`) |
+| `paradgma pair` / `generate` | Gera o código de pareamento |
+| `paradgma devices` · `devices revoke <id>` | Lista / remove aparelhos |
+| `paradgma config check` · `path` · `init --force` | Valida / mostra o caminho / recria o config.toml |
+| `paradgma tailscale status` · `up` · `down` | Acesso pela tailnet |
 
-(Prefixe com `uv run`.)
+Sem instalar o comando: `uv run paradgma ...` (ou `uv run python -m app ...`) dentro de `api/`.
 
 ## Configuração (config.toml)
 
 - **`config.example.toml`**: o modelo, vai para o Git.
 - **`config.toml`**: a sua configuração, nesta pasta. O servidor cria a partir do modelo na primeira vez; não vai para o Git.
-  `uv run python -m app config init --force` recria a partir do modelo.
+  `paradgma config init --force` recria a partir do modelo.
 - Dados (banco e ícones) ficam em `%APPDATA%\ParadgmaControll\`.
 - Chaves de API só em variável de ambiente do Windows: `PARADGMA_OPENAI_API_KEY` ou `PARADGMA_ANTHROPIC_API_KEY`.
 - `PARADGMA_CONFIG` usa outro arquivo (testes).
@@ -114,7 +102,7 @@ Veja todas as opções em [`config.example.toml`](config.example.toml).
 
 1. Instale o Tailscale no PC e no celular, com a mesma conta.
 2. No painel (https://login.tailscale.com/admin/dns), ative **MagicDNS** e **HTTPS Certificates**.
-3. Rode `uv run python -m app tailscale up` (uma vez; a publicação persiste).
+3. Rode `paradgma tailscale up` (uma vez; a publicação persiste).
 4. Abra `https://<nome-do-pc>.<tailnet>.ts.net` no celular.
 
 O servidor continua escutando só em `127.0.0.1`; quem recebe as conexões HTTPS é o Tailscale,

@@ -120,28 +120,57 @@ ParadgmaControll/
 └── docs/           # Documentação, guia do Tailscale e imagens
 ```
 
-## Rodando
+## Requisitos
 
-Requer [Node.js](https://nodejs.org/) e [uv](https://docs.astral.sh/uv/). Na raiz do projeto:
+Os **três são obrigatórios** no PC servidor:
 
-| Comando | Para quê | Endereço |
+| Programa | Para quê | Sem ele |
 |---|---|---|
-| `npm run dev` | Desenvolvimento: API + app com recarregamento automático. O app repassa `/api/*` para a API. | http://localhost:3000 |
-| `npm start` | Uso real: compila o app e a API serve tudo numa porta só | http://127.0.0.1:8000 |
-| `npm test` | Testes da API | — |
+| [uv](https://docs.astral.sh/uv/) | Instala o Python e roda a API (FastAPI) e o comando `paradgma` | O servidor não inicia |
+| [Node.js](https://nodejs.org/) (versão LTS) | **Compila o app do celular** (Next.js) e roda o `npm run dev` | O servidor sobe só com a API: o celular abre uma página vazia, sem interface |
+| [Tailscale](https://tailscale.com/download) | Acesso privado pelo celular, com HTTPS | Só dá para usar no próprio PC (veja [docs/tailscale.md](docs/tailscale.md)) |
 
-Ctrl+C encerra tudo. As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`).
+> O Node.js **não roda** no uso diário (quem atende o celular é a API em Python), mas ele **é necessário**: sem ele o app do celular não é compilado. Depois de atualizar o projeto (`git pull`), recompile com `paradgma build`.
 
-Na primeira vez, pareie o celular: rode `uv run python -m app pair` na pasta `api/`, abra o app no celular e digite o código de 8 caracteres.
-
-Para acessar pelo celular com HTTPS, publique a porta 8000 na tailnet (uma vez):
+## Instalação (uma vez)
 
 ```bash
 cd api
-uv run python -m app tailscale up
+uv tool install --editable .      # instala o comando "paradgma" (funciona em qualquer pasta)
+paradgma build                    # compila o app do celular (usa o Node.js)
+paradgma tailscale up             # publica o servidor na tailnet com HTTPS
 ```
 
-Configuração (`config.toml`) e detalhes do servidor: [`api/README.md`](api/README.md).
+Para desinstalar o comando: `uv tool uninstall paradgma-api`. Sem instalar, use `uv run paradgma ...` dentro de `api/`.
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `paradgma start` | Inicia o servidor em http://127.0.0.1:8000 (compila o app na 1ª vez). Ctrl+C encerra |
+| `paradgma generate` | Gera o **código de pareamento**: 8 caracteres, vale 5 minutos e só pode ser usado uma vez, como um código 2FA. Mesmo que `paradgma pair` |
+| `paradgma devices` | Lista os aparelhos pareados |
+| `paradgma devices revoke <id>` | Remove um aparelho (ele volta para a tela de pareamento) |
+| `paradgma build` | Recompila o app do celular |
+| `paradgma tailscale status` | Diz se o acesso pelo celular está pronto e, se não, o que falta |
+| `paradgma tailscale up` / `down` | Publica / para de publicar o servidor na tailnet |
+| `paradgma config check` | Valida o `api/config.toml` e mostra o resumo |
+| `paradgma config path` | Mostra onde fica o `config.toml` |
+| `paradgma --help` | Lista todos os comandos |
+
+**Uso no dia a dia:** `paradgma start` no PC. No celular (com o Tailscale ligado), abra o endereço da tailnet. Aparelho novo: `paradgma generate` e digite o código no celular.
+
+### Desenvolvimento
+
+Na raiz do projeto:
+
+| Comando | Para quê | Endereço |
+|---|---|---|
+| `npm run dev` | API + app com recarregamento automático (o app repassa `/api/*` para a API) | http://localhost:3000 |
+| `npm start` | Compila o app e inicia o servidor (o mesmo que `paradgma build` + `paradgma start`) | http://127.0.0.1:8000 |
+| `npm test` | Testes da API | — |
+
+As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`). Detalhes do servidor: [`api/README.md`](api/README.md).
 
 ## Configuração (config.toml)
 
@@ -150,7 +179,7 @@ A API é um projeto Python gerenciado pelo **uv**, e a configuração segue o pa
 | Arquivo | O que é | Vai para o Git? |
 |---|---|---|
 | `api/config.example.toml` | Modelo com todas as opções comentadas | Sim |
-| `api/config.toml` | **A sua configuração.** Criado automaticamente a partir do modelo na primeira vez que o servidor inicia (`npm run dev`, `npm start` ou `uv run python -m app`) | Não (`.gitignore`) |
+| `api/config.toml` | **A sua configuração.** Criado automaticamente a partir do modelo na primeira vez que o servidor inicia (`paradgma start`, `npm run dev` ou `npm start`) | Não (`.gitignore`) |
 
 Principais opções do `api/config.toml`:
 
@@ -170,7 +199,7 @@ langgraph_url = ""           # ex.: "http://127.0.0.1:2024"
 app_port = 3000              # porta do app no npm run dev
 ```
 
-Confira com `uv run python -m app config check` (na pasta `api/`). Uma opção escrita errado é erro, não é ignorada.
+Confira com `paradgma config check`. Uma opção escrita errado é erro, não é ignorada.
 
 **Chaves de API não ficam no `config.toml`** (a API recusa, para não vazar por engano). Defina a do provedor escolhido como variável de ambiente do Windows e abra um terminal novo:
 

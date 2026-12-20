@@ -6,7 +6,9 @@ Comece pelo [README do projeto](../../README.md). Depois, conforme o que você p
 
 | Quero… | Leia |
 |---|---|
-| Instalar e usar os comandos `paradgma` | [Comandos](comandos.md) |
+| Instalar e começar a usar | [Instalação e uso](instalacao.md) |
+| Saber o que cada tela faz | [Funcionalidades](funcionalidades.md) |
+| Ver todos os comandos `paradgma` | [Comandos](comandos.md) |
 | Mudar porta, IA, rede ou agentes | [Configuração (`api/config.toml`)](configuracao.md) |
 | Acessar pelo celular, de qualquer lugar | [Tailscale](tailscale.md) |
 | Entender o que protege o PC | [Segurança](seguranca.md) |

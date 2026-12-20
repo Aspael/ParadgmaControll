@@ -1,6 +1,6 @@
 # Segurança — Paradgma
 
-<sub>[Índice](README.md) · Português · [English](../en/security.md)</sub>
+<sub>[Índice](README.md) · <img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/security.md)</sub>
 
 O Paradgma permite que um modelo de linguagem execute ações no computador a partir de pedidos enviados remotamente. Isso torna a segurança um requisito central do projeto, não um complemento.
 

@@ -1,6 +1,6 @@
 # Comandos
 
-<sub>[Índice](README.md) · Português · [English](../en/commands.md)</sub>
+<sub>[Índice](README.md) · <img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/commands.md)</sub>
 
 Todos os comandos do Paradgma, em um lugar só.
 

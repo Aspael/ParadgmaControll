@@ -3,13 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Português</a> · <b>English</b>
+  <a href="README.md"><img src="docs/assets/flags/br.svg" height="14" alt=""> Português</a> &nbsp;·&nbsp; <img src="docs/assets/flags/us.svg" height="14" alt=""> <b>English</b>
 </p>
 
 <p align="center">
   <img src="docs/assets/readme/badge-windows.svg" alt="Windows 10 e 11" height="30">
   <img src="docs/assets/readme/badge-opensource-en.svg" alt="open source" height="30">
-  <img src="docs/assets/readme/badge-mvp-en.svg" alt="MVP" height="30">
 </p>
 
 <p align="center">

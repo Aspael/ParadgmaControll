@@ -1,6 +1,6 @@
 # Documentação do Paradgma
 
-<sub>Português · [English](../en/README.md)</sub>
+<sub><img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/README.md)</sub>
 
 Comece pelo [README do projeto](../../README.md). Depois, conforme o que você precisa:
 

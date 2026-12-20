@@ -1,6 +1,6 @@
 # Arquitetura — Paradgma
 
-<sub>[Índice](README.md) · Português · [English](../en/architecture.md)</sub>
+<sub>[Índice](README.md) · <img src="../assets/flags/br.svg" height="12" alt=""> Português · [<img src="../assets/flags/us.svg" height="12" alt=""> English](../en/architecture.md)</sub>
 
 Este documento descreve a arquitetura técnica do Paradgma, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
 

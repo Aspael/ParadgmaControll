@@ -1,6 +1,6 @@
 # Installation and use
 
-<sub>[Index](README.md) · [Português](../pt/instalacao.md) · English</sub>
+<sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/instalacao.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
 How Paradgma works inside, what to install, how to install it and the daily basics. For the project overview, see the [README](../../README.en.md).
 

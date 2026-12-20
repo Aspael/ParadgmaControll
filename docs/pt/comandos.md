@@ -20,7 +20,8 @@ Sem instalar: `uv run paradgma ...` dentro da pasta `api/`.
 
 | Comando | O que faz |
 |---|---|
-| `paradgma start` | Inicia o servidor em `http://127.0.0.1:8000`. Na 1ª vez cria o `api/config.toml` e compila o app. Ctrl+C encerra |
+| `paradgma start` | Inicia o servidor em `http://127.0.0.1:8000`. Na 1ª vez cria o `api/config.toml` e compila o app. **Reinicia sozinho** se a API cair ou travar ([detalhes](#reinício-automático)). Ctrl+C encerra |
+| `paradgma start --no-restart` | Inicia sem o reinício automático |
 | `paradgma build` | Recompila o app do celular. Use depois de atualizar o projeto (`git pull`) |
 | `paradgma generate` | Gera o **código de pareamento**: 8 caracteres, vale 5 minutos, uso único (como um código 2FA) |
 | `paradgma pair` | O mesmo que `generate` |
@@ -52,6 +53,19 @@ ParadgmaControll 0.1.0
   Vale por 5 minutos e só pode ser usado uma vez.
   No aparelho, abra https://meu-pc.tailXXXX.ts.net/pair/ e digite o código.
 ```
+
+## Reinício automático
+
+O `paradgma start` (e também `npm start` / `npm run dev`) roda a API sob um **supervisor**:
+
+| Situação | O que acontece |
+|---|---|
+| A API **caiu** (erro, fechada do nada, encerrada à força) | Inicia de novo |
+| A API **travou** (processo vivo, mas `/api/health` não responde 3 vezes seguidas, ~30 s) | Encerra a API e as janelas dela, e inicia de novo |
+| Não respondeu em 45 s ao iniciar | Encerra e inicia de novo |
+| **Ctrl+C** | Encerra de verdade, sem reiniciar |
+
+Entre tentativas a espera dobra (1 s, 2 s, 4 s… até 30 s) e volta a 1 s depois de 1 minuto estável. Os reinícios ficam registrados em `%APPDATA%\ParadgmaControll\logs\supervisor.log`. Com `[dev] debug = true` o supervisor fica desligado (o recarregamento do uvicorn já vigia o processo).
 
 ## Desenvolvimento (raiz do projeto)
 

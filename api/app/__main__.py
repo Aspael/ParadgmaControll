@@ -1,6 +1,7 @@
 """Linha de comando do ParadgmaControll: o comando `paradgma`.
 
-    paradgma start               inicia o servidor (compila o app na 1ª vez)
+    paradgma start               inicia o servidor (compila o app na 1ª vez; reinicia sozinho se cair)
+    paradgma start --no-restart  inicia sem o reinício automático
     paradgma build               recompila o app do celular (precisa do Node.js)
     paradgma pair                gera o código de pareamento (apelido: generate)
     paradgma devices             lista os aparelhos pareados
@@ -31,6 +32,7 @@ from app.core.config import (
     Settings,
     ai_key_configured,
     config_path,
+    data_dir,
     load_settings,
 )
 from app.main import web_dir
@@ -106,9 +108,7 @@ def cmd_build(_: argparse.Namespace) -> None:
     print("App compilado. Inicie com: paradgma start")
 
 
-def cmd_start(_: argparse.Namespace) -> None:
-    import uvicorn
-
+def cmd_start(args: argparse.Namespace) -> None:
     if not (web_dir() / "index.html").is_file() and not build_app():
         print("Continuando só com a API (o app do celular não foi compilado).", file=sys.stderr)
     ensure_config()
@@ -134,8 +134,46 @@ def cmd_start(_: argparse.Namespace) -> None:
         print(f"  Aviso:      falta a chave da IA na variável de ambiente {AI_KEY_VARS[settings.ai.provider]}.")
     else:
         print(f"  IA:         {settings.ai.provider} (chave configurada)")  # nunca mostra a chave
-    print()
 
+    if _server_running(net.port):
+        print(f"\nO ParadgmaControll já está rodando na porta {net.port}.", file=sys.stderr)
+        sys.exit(1)
+    if getattr(args, "no_restart", False) or settings.dev.debug:
+        # debug usa o recarregamento do uvicorn, que já tem o próprio vigia
+        print()
+        serve(settings)
+        return
+    print("  Reinício:   automático se a API cair ou travar (Ctrl+C encerra)")
+    print()
+    sys.exit(supervise(net.port))
+
+
+def supervise(port: int) -> int:
+    from datetime import datetime
+
+    from app.supervisor import Policy, Supervisor
+
+    log_file = data_dir() / "logs" / "supervisor.log"
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+
+    def log(message: str) -> None:
+        line = f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {message}"
+        print(f"\n  Supervisor: {line}", flush=True)
+        with log_file.open("a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+
+    policy = Policy(health_url=f"http://127.0.0.1:{port}/api/health")
+    return Supervisor([sys.executable, "-m", "app", "serve"], policy, log=log).run()
+
+
+def cmd_serve(_: argparse.Namespace) -> None:
+    serve(_load())
+
+
+def serve(settings) -> None:  # noqa: ANN001
+    import uvicorn
+
+    net = settings.network
     ssl = {"ssl_certfile": str(net.tls_cert), "ssl_keyfile": str(net.tls_key)} if net.mode == "lan" else {}
     uvicorn.run(
         "app.main:app_factory",
@@ -260,7 +298,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command")
 
-    sub.add_parser("start", help="inicia o servidor (compila o app na 1ª vez)").set_defaults(func=cmd_start)
+    start = sub.add_parser("start", help="inicia o servidor (compila o app na 1ª vez; reinicia sozinho se cair)")
+    start.add_argument("--no-restart", action="store_true", help="sem reinício automático")
+    start.set_defaults(func=cmd_start)
+    # Interno: o servidor em si, rodado pelo supervisor do "start".
+    sub.add_parser("serve").set_defaults(func=cmd_serve)
     sub.add_parser("build", help="recompila o app do celular (precisa do Node.js)").set_defaults(func=cmd_build)
 
     config = sub.add_parser("config", help="config.toml").add_subparsers(dest="action", required=True)

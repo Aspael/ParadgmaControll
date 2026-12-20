@@ -6,3 +6,8 @@ api/config.toml
 # Python / Node (cada pasta também tem o seu .gitignore)
 __pycache__/
 node_modules/
+
+# Release (scripts/build_release.py)
+/build/
+/dist/
+/release/

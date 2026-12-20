@@ -1,0 +1,288 @@
+"""Ações do painel do PC.
+
+Cada método público vira `window.pywebview.api.<nome>()` na janela do painel.
+Devolvem dicionários simples (JSON) e levantam PanelError com uma mensagem para
+o usuário quando algo não dá certo.
+
+Nada aqui passa pela API HTTP: o painel roda no próprio PC, no mesmo usuário que
+já poderia rodar `paradgma pair` no terminal.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import webbrowser
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from app import __version__
+from app.core.config import (
+    AI_KEY_VARS,
+    ConfigError,
+    Settings,
+    config_path,
+    data_dir,
+    is_frozen,
+    load_settings,
+)
+from app.desktop import config_edit, winreg_utils
+from app.desktop.server import ServerController
+from app.services import auth_service, tailscale_service, terminal_service
+from app.services.tailscale_service import TailscaleError
+
+THEMES = ("laranja", "carmesim", "amoled")
+KEY_PATTERN = re.compile(r"^[A-Za-z0-9_\-.]{20,300}$")
+
+
+class PanelError(Exception):
+    pass
+
+
+def _qr_svg(text: str) -> str:
+    import segno
+
+    qr = segno.make(text, error="m")
+    return qr.svg_inline(scale=6, border=2, dark="#2a1d14", light="#ffffff")
+
+
+class PanelApi:
+    # Atributos com "_" não são expostos ao JavaScript pelo pywebview.
+    def __init__(self, server: ServerController, *, on_quit: Callable[[], None] | None = None) -> None:
+        self._server = server
+        self._on_quit = on_quit
+        self._tailscale_cache: dict[str, Any] | None = None
+
+    # ------------------------------------------------------------------ base
+    def _settings(self) -> Settings:
+        try:
+            return load_settings()
+        except ConfigError as err:
+            raise PanelError(str(err)) from None
+
+    def _phone_url(self, settings: Settings, ts_url: str | None) -> str | None:
+        net = settings.network
+        if net.public_url:
+            return net.public_url.rstrip("/")
+        if net.mode == "tailscale":
+            return ts_url
+        if net.mode == "lan":
+            return f"https://{net.host}:{net.port}"
+        return f"http://127.0.0.1:{net.port}"
+
+    def _prefs_path(self) -> Path:
+        return data_dir() / "desktop.json"
+
+    def _prefs(self) -> dict[str, Any]:
+        try:
+            return json.loads(self._prefs_path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    # ---------------------------------------------------------------- status
+    def status(self) -> dict[str, Any]:
+        """Leve (chamado a cada poucos segundos): sem Tailscale, que é mais lento."""
+        config_error = None
+        try:
+            settings = load_settings()
+        except ConfigError as err:
+            settings, config_error = None, str(err)
+        provider = settings.ai.provider if settings else ""
+        key_var = AI_KEY_VARS.get(provider)
+        return {
+            "version": __version__,
+            "frozen": is_frozen(),
+            "configPath": str(config_path()),
+            "configError": config_error,
+            "dataDir": str(data_dir()),
+            "server": {
+                "state": self._server.state(),
+                "port": settings.network.port if settings else None,
+                "messages": list(self._server.messages)[-5:],
+            },
+            "mode": settings.network.mode if settings else None,
+            "ai": {
+                "provider": provider,
+                "keyVar": key_var,
+                "keyConfigured": bool(key_var and winreg_utils.user_env(key_var)),
+            },
+            "terminal": {
+                "enabled": settings.terminal.enabled if settings else False,
+                "shell": settings.terminal.shell if settings else "cmd",
+                "codeMinutes": settings.terminal.code_minutes if settings else 5,
+            },
+            "pairingMinutes": settings.auth.pairing_code_minutes if settings else 5,
+            "autostart": {
+                "supported": winreg_utils.autostart_supported(),
+                "enabled": winreg_utils.autostart_enabled(),
+            },
+            "theme": self._prefs().get("theme", "laranja"),
+        }
+
+    def tailscale(self) -> dict[str, Any]:
+        settings = self._settings()
+        if settings.network.mode != "tailscale":
+            out = {"mode": settings.network.mode, "installed": None, "ready": False, "url": None,
+                   "problems": [], "warnings": []}
+        else:
+            st = tailscale_service.get_status(settings.network.port)
+            out = {"mode": "tailscale", "installed": st.installed, "running": st.running, "ready": st.ready,
+                   "serving": st.serving, "url": st.url, "problems": st.problems(), "warnings": st.warnings()}
+        out["phoneUrl"] = self._phone_url(settings, out.get("url"))
+        self._tailscale_cache = out
+        return out
+
+    def tailscale_up(self) -> dict[str, Any]:
+        return self._tailscale_action(tailscale_service.enable_serve)
+
+    def tailscale_down(self) -> dict[str, Any]:
+        return self._tailscale_action(tailscale_service.disable_serve)
+
+    def _tailscale_action(self, action: Callable[[int], object]) -> dict[str, Any]:
+        settings = self._settings()
+        if settings.network.mode != "tailscale":
+            raise PanelError(f'O modo de rede é "{settings.network.mode}". Mude para "tailscale" no config.toml.')
+        try:
+            action(settings.network.port)
+        except TailscaleError as err:
+            raise PanelError(str(err)) from None
+        return self.tailscale()
+
+    # ------------------------------------------------------------ pareamento
+    def pair(self) -> dict[str, Any]:
+        settings = self._settings()
+        minutes = settings.auth.pairing_code_minutes
+        code, expires = auth_service.create_pairing_code(minutes)
+        info = self._tailscale_cache if self._tailscale_cache and self._tailscale_cache.get("ready") else self.tailscale()
+        # Na tailnet, só mostra o endereço (e o QR Code) se ele já funciona.
+        usable = info.get("ready") or info.get("mode") != "tailscale"
+        url = info.get("phoneUrl") if usable else None
+        # O código vai no fragmento (#): o navegador não o envia ao servidor.
+        link = f"{url}/pair/#{code}" if url else None
+        return {
+            "code": code,
+            "expiresAt": expires,
+            "minutes": minutes,
+            "url": url,
+            "link": link,
+            "qr": _qr_svg(link) if link else None,
+        }
+
+    def devices(self) -> list[dict[str, Any]]:
+        return [{"id": d.id, "name": d.name, "lastSeenAt": d.last_seen_at} for d in auth_service.list_devices()]
+
+    def revoke(self, device_id: str) -> list[dict[str, Any]]:
+        if not isinstance(device_id, str) or not auth_service.revoke(device_id):
+            raise PanelError("Aparelho não encontrado.")
+        return self.devices()
+
+    # ------------------------------------------------------------- terminal
+    def terminal_requests(self) -> list[dict[str, Any]]:
+        return [
+            {"deviceId": r.device_id, "deviceName": r.device_name, "requestedAt": r.requested_at}
+            for r in terminal_service.pending_requests()
+        ]
+
+    def terminal_authorize(self, device_id: str) -> dict[str, Any]:
+        settings = self._settings()
+        if not settings.terminal.enabled:
+            raise PanelError("O terminal remoto está desligado. Ligue em Configuração.")
+        chosen = next((r for r in terminal_service.pending_requests() if r.device_id == device_id), None)
+        if chosen is None:
+            raise PanelError("Esse aparelho não tem pedido de acesso pendente.")
+        code, expires = terminal_service.create_code(chosen.device_id, settings.terminal.code_minutes)
+        return {"code": code, "expiresAt": expires, "minutes": settings.terminal.code_minutes,
+                "deviceName": chosen.device_name, "shell": settings.terminal.shell}
+
+    def terminal_close_all(self) -> None:
+        terminal_service.request_close_all()
+
+    # -------------------------------------------------------- configuração
+    def set_option(self, key: str, value: object) -> dict[str, Any]:
+        try:
+            config_edit.set_option(key, value)
+        except config_edit.ConfigEditError as err:
+            raise PanelError(str(err)) from None
+        return {"restartNeeded": self._server.state() in ("running", "starting", "external")}
+
+    def save_ai_key(self, provider: str, key: str) -> dict[str, Any]:
+        var = AI_KEY_VARS.get(provider)
+        if not var:
+            raise PanelError("Escolha o provedor da IA (OpenAI ou Anthropic).")
+        key = (key or "").strip()
+        if not KEY_PATTERN.match(key):
+            raise PanelError("Essa chave não parece válida. Copie a chave inteira do site do provedor.")
+        try:
+            winreg_utils.set_user_env(var, key)
+        except OSError as err:
+            raise PanelError(f"Não foi possível salvar a chave: {err}") from None
+        return {"restartNeeded": self._server.state() in ("running", "starting")}
+
+    def set_autostart(self, on: bool) -> bool:
+        try:
+            winreg_utils.set_autostart(bool(on))
+        except OSError as err:
+            raise PanelError(str(err)) from None
+        return winreg_utils.autostart_enabled()
+
+    def set_theme(self, theme: str) -> None:
+        if theme not in THEMES:
+            raise PanelError("Tema desconhecido.")
+        prefs = self._prefs()
+        prefs["theme"] = theme
+        path = self._prefs_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(prefs), encoding="utf-8")
+
+    # --------------------------------------------------------------- servidor
+    def server_start(self) -> str:
+        refresh_ai_keys_from_registry()
+        return self._server.start()
+
+    def server_stop(self) -> str:
+        self._server.stop()
+        return self._server.state()
+
+    def server_restart(self) -> str:
+        refresh_ai_keys_from_registry()
+        return self._server.restart()
+
+    # ----------------------------------------------------------------- abrir
+    def open_config(self) -> None:
+        config_edit.ensure_config()
+        _open_with("notepad.exe", config_path())
+
+    def open_folder(self, which: str) -> None:
+        folders = {"data": data_dir(), "logs": data_dir() / "logs", "config": config_path().parent}
+        folder = folders.get(which)
+        if folder is None:
+            raise PanelError("Pasta desconhecida.")
+        folder.mkdir(parents=True, exist_ok=True)
+        _open_with("explorer.exe", folder)
+
+    def open_url(self, url: str) -> None:
+        if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+            raise PanelError("Endereço inválido.")
+        webbrowser.open(url)
+
+    def quit(self) -> None:
+        if self._on_quit:
+            self._on_quit()
+
+
+def _open_with(program: str, target: Path) -> None:
+    if sys.platform != "win32":
+        raise PanelError("Disponível só no Windows.")
+    subprocess.Popen([program, str(target)], close_fds=True)  # noqa: S603
+
+
+def refresh_ai_keys_from_registry() -> None:
+    """Chaves salvas no Windows depois que o painel abriu passam para o servidor."""
+    for var in AI_KEY_VARS.values():
+        value = winreg_utils.user_env(var)
+        if value:
+            os.environ[var] = value

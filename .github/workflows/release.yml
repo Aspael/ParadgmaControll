@@ -1,0 +1,58 @@
+# Monta o Paradgma para Windows: Paradgma.exe (portátil, .zip) e instalador.
+# - Tag "v*" (ex.: v0.1.0): monta e publica um Release no GitHub com os arquivos.
+# - Manual (Actions > Release > Run workflow): só monta; baixe em "Artifacts".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Versão da tag igual à do código
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          code_version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' api/app/__init__.py)
+          if [ "v$code_version" != "${GITHUB_REF_NAME}" ]; then
+            echo "A tag ${GITHUB_REF_NAME} não bate com __version__ = $code_version em api/app/__init__.py"
+            exit 1
+          fi
+
+      - name: Testes
+        run: uv run --project api pytest -q api/tests
+
+      - name: Montar (app, Paradgma.exe, zip e instalador)
+        run: uv run --project api --extra desktop --group build python scripts/build_release.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paradgma-windows
+          path: release/*
+
+      - name: Publicar o Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/* \
+            --title "Paradgma ${GITHUB_REF_NAME}" \
+            --notes-file packaging/release-notes.md \
+            --verify-tag

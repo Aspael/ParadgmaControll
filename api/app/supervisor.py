@@ -4,7 +4,7 @@
 
 - **caiu** (erro, fechado do nada, encerrado à força): inicia de novo;
 - **travou** (o processo existe, mas /api/health não responde): encerra e inicia de novo;
-- **Ctrl+C**: encerra de verdade, sem reiniciar.
+- **Ctrl+C** (ou `stop()`, usado pelo Paradgma.exe): encerra de verdade, sem reiniciar.
 
 Entre tentativas a espera dobra (1 s, 2 s, 4 s… até 30 s) para não ficar em
 loop se algo impede o servidor de subir (ex.: porta ocupada). Depois de 1 minuto
@@ -14,6 +14,7 @@ estável, a espera volta a 1 s.
 from __future__ import annotations
 
 import subprocess
+import threading
 import time
 import urllib.request
 from collections.abc import Callable, Sequence
@@ -77,27 +78,41 @@ class Supervisor:
         spawn: Callable[[Sequence[str]], Process] = lambda cmd: subprocess.Popen(list(cmd)),
         probe: Callable[[str, float], bool] = healthy,
         kill: Callable[[Process], None] = kill_tree,
-        sleep: Callable[[float], None] = time.sleep,
+        sleep: Callable[[float], object] | None = None,
         clock: Callable[[], float] = time.monotonic,
         log: Callable[[str], None] = print,
     ) -> None:
         self.cmd, self.p = list(cmd), policy
         self.spawn, self.probe, self.kill = spawn, probe, kill
-        self.sleep, self.clock, self.log = sleep, clock, log
+        self.clock, self.log = clock, log
         self.restarts = 0
         self.answered = False  # o último processo chegou a responder?
         self.silent_failures = 0  # quedas seguidas sem nunca responder
+        self._stop_event = threading.Event()
+        # Espera interrompível: stop() acorda o supervisor na hora, mesmo no meio do intervalo.
+        self.sleep = sleep or self._stop_event.wait
+
+    def stop(self) -> None:
+        """Pede para encerrar (de outra thread): para o servidor e sai do run()."""
+        self._stop_event.set()
+
+    @property
+    def stopping(self) -> bool:
+        return self._stop_event.is_set()
 
     def run(self, max_restarts: int | None = None) -> int:
         """Roda até Ctrl+C. `max_restarts` existe para os testes."""
         backoff = self.p.min_backoff
         proc: Process | None = None
         try:
-            while True:
+            while not self.stopping:
                 proc = self.spawn(self.cmd)
                 started = self.clock()
                 reason = self._watch(proc)
                 ran_for = self.clock() - started
+                if self.stopping:
+                    self.kill(proc)
+                    break
                 proc = None
 
                 if ran_for >= self.p.stable_after:
@@ -110,6 +125,8 @@ class Supervisor:
                 self.log(f"{reason}. Reiniciando em {backoff:g}s (reinício nº {self.restarts}).{hint}")
                 self.sleep(backoff)
                 backoff = min(backoff * 2, self.p.max_backoff)
+            self.log("Encerrado.")
+            return 0
         except KeyboardInterrupt:
             if proc is not None:
                 self._stop(proc)
@@ -121,7 +138,7 @@ class Supervisor:
         started = last_check = self.clock()
         self.answered = answered = False
         failures = 0
-        while True:
+        while not self.stopping:
             code = proc.poll()
             if code is not None:
                 return f"A API parou (código {code})"
@@ -143,6 +160,7 @@ class Supervisor:
                     self.kill(proc)
                     return f"A API não respondeu em {self.p.startup_grace:g}s após iniciar"
             self.sleep(self.p.poll_every)
+        return "Encerrado a pedido"
 
     def _stop(self, proc: Process) -> None:
         """Ctrl+C também chega ao filho (mesmo console); dá um tempo para ele

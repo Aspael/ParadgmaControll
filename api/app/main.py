@@ -11,16 +11,21 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __version__
-from app.core.config import LOOPBACK_HOSTS, Settings, get_settings
+from app.core.config import LOOPBACK_HOSTS, Settings, bundle_dir, get_settings, is_frozen
 from app.core.security import OriginGuard
 from app.routers import auth, health, pc, screen, system, tasks, terminal
 from app.services import agents_service, metrics_service, screen_service, tailscale_service, terminal_service
 
 
 def web_dir() -> Path:
-    """Front-end compilado (`npm run build` em app/ gera app/out). PARADGMA_WEB_DIR muda o local."""
+    """Front-end compilado (`npm run build` em app/ gera app/out; no Paradgma.exe
+    vem junto, na pasta web). PARADGMA_WEB_DIR muda o local."""
     custom = os.environ.get("PARADGMA_WEB_DIR")
-    return Path(custom) if custom else Path(__file__).resolve().parents[2] / "app" / "out"
+    if custom:
+        return Path(custom)
+    if is_frozen():
+        return bundle_dir() / "web"
+    return Path(__file__).resolve().parents[2] / "app" / "out"
 
 
 SECURITY_HEADERS = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { pair } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
 import { Button, Spinner } from "@/components/ui/primitives";
@@ -11,6 +11,15 @@ export function PairForm() {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // QR Code do painel do PC: /pair/#ABCD1234. O fragmento (#) não vai ao servidor;
+  // é lido aqui, preenche o campo e some da barra de endereço.
+  useEffect(() => {
+    const fromLink = cleanCode(window.location.hash.slice(1));
+    if (!fromLink) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    void Promise.resolve().then(() => setCode(fromLink));
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -33,8 +42,9 @@ export function PairForm() {
       </span>
       <h1 className="text-2xl font-semibold tracking-tight">Parear este aparelho</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        No computador, rode <code className="font-mono text-text">paradgma generate</code> e digite o código de 8
-        caracteres. O código vale por 5 minutos e só pode ser usado uma vez.
+        No Paradgma do computador, clique em <b className="text-text">Conectar celular</b> e aponte a câmera para o QR
+        Code, ou digite o código de 8 caracteres (no terminal: <code className="font-mono text-text">paradgma pair</code>).
+        O código vale por 5 minutos e só pode ser usado uma vez.
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-3">
@@ -44,7 +54,7 @@ export function PairForm() {
         <input
           id="pair-code"
           value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
+          onChange={(e) => setCode(cleanCode(e.target.value))}
           inputMode="text"
           autoComplete="one-time-code"
           autoCapitalize="characters"
@@ -58,4 +68,8 @@ export function PairForm() {
       </form>
     </div>
   );
+}
+
+function cleanCode(value: string) {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 }

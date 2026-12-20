@@ -30,7 +30,9 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
 
 ## Requisitos
 
-Os **três são obrigatórios** no PC servidor:
+**Pelo instalador (recomendado):** só o **Windows 10 ou 11 (64 bits)** e o **[Tailscale](https://tailscale.com/download)**. O Paradgma.exe já traz o Python, o app do celular e o painel; o WebView2, que mostra o painel, já vem no Windows 11 (no Windows 10, a Microsoft o instala pelo Windows Update ou pelo [instalador do WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)).
+
+**Pelo código-fonte** (para desenvolver), os **três são obrigatórios** no PC servidor:
 
 | Programa | Para quê | Sem ele |
 |---|---|---|
@@ -43,11 +45,28 @@ Os **três são obrigatórios** no PC servidor:
 
 ## Instalação
 
+### Pelo instalador (recomendado)
+
+1. Baixe o **Paradgma-…-setup.exe** na [página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest). Prefere sem instalar? Baixe o **Paradgma-…-portable.zip**, extraia e abra o `Paradgma.exe`.
+2. Instale. Não pede administrador: vai para `%LOCALAPPDATA%\Programs\Paradgma`, com atalho no menu Iniciar e a opção de **iniciar com o Windows**.
+3. Abra o **Paradgma**. Ele fica no **ícone da bandeja**, perto do relógio, com o servidor rodando, e abre o **painel do PC**:
+   - **Início:** servidor, endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**;
+   - **Conectar celular:** gera o código de pareamento com **QR Code**; aponte a câmera do celular e toque em Parear;
+   - **Aparelhos:** quem está conectado, com o botão para remover;
+   - **Terminal remoto:** liga/desliga e gera a senha quando o celular pede acesso (a bandeja avisa);
+   - **Configuração:** provedor e chave da IA, terminal, iniciar com o Windows, tema e atalhos para o `config.toml` e os logs.
+
+Fechar a janela só esconde o painel: o Paradgma continua na bandeja. Para encerrar: botão direito no ícone › **Sair**.
+
+O `Paradgma.exe` também aceita os mesmos comandos do `paradgma` num terminal, por exemplo `Paradgma.exe pair` ou `Paradgma.exe devices`.
+
+### Pelo código-fonte
+
 Uma vez só, no PC:
 
 ```bash
-git clone https://github.com/Aspael/Paradgma.git
-cd Paradgma/api
+git clone https://github.com/Aspael/ParadgmaControll.git
+cd ParadgmaControll/api
 uv tool install --editable .      # instala o comando "paradgma" (funciona em qualquer pasta)
 paradgma build                    # compila o app do celular (usa o Node.js)
 paradgma tailscale up             # publica o servidor na tailnet com HTTPS
@@ -67,6 +86,7 @@ Passo a passo do Tailscale (PC e celular): [tailscale.md](tailscale.md).
 | Comando | O que faz |
 |---|---|
 | `paradgma start` | Inicia o servidor em http://127.0.0.1:8000 (compila o app na 1ª vez) e **reinicia sozinho se a API cair ou travar**. Ctrl+C encerra |
+| `paradgma desktop` | Abre o **painel do PC** com o ícone na bandeja, como o Paradgma.exe (precisa de `uv sync --extra desktop` na pasta `api/`) |
 | `paradgma generate` | Gera o **código de pareamento**, como um código 2FA: 8 caracteres, 5 minutos, uso único (= `paradgma pair`) |
 | `paradgma devices` | Lista os aparelhos pareados · `devices revoke <id>` remove um |
 | `paradgma remote terminal` · `authorize` · `close` | Terminal remoto: pedidos de acesso · gera a senha · encerra os terminais ([como ativar](comandos.md#terminal-remoto)) |
@@ -74,7 +94,7 @@ Passo a passo do Tailscale (PC e celular): [tailscale.md](tailscale.md).
 | `paradgma tailscale status` · `up` · `down` | Diz o que falta · publica · para de publicar na tailnet |
 | `paradgma config check` · `path` | Valida o `api/config.toml` · mostra onde ele fica |
 
-**No dia a dia:** `paradgma start` no PC e abra o endereço da tailnet no celular. Aparelho novo: `paradgma generate`.
+**No dia a dia:** com o instalador, o Paradgma já fica na bandeja; pelo código-fonte, `paradgma start` (ou `paradgma desktop`). Aparelho novo: **Conectar celular** no painel ou `paradgma generate`.
 
 Para desenvolver (na raiz do projeto): `npm run dev` (API + app com recarregamento, em http://localhost:3000), `npm start` e `npm test`.
 
@@ -89,6 +109,8 @@ A API é um projeto Python gerenciado pelo **uv**, então a configuração é um
 | `api/config.example.toml` | Modelo com todas as opções comentadas | Sim |
 | `api/config.toml` | **A sua configuração**, criada a partir do modelo na 1ª vez que o servidor inicia | Não (`.gitignore`) |
 
+No **Paradgma.exe**, o arquivo fica em `%APPDATA%\Paradgma\config.toml`. No modo portátil, um `config.toml` na mesma pasta do `.exe` tem prioridade. O painel muda as opções mais usadas sem perder os comentários do arquivo e abre o arquivo no Bloco de Notas para o resto.
+
 ```toml
 [ai]
 provider = "anthropic"      # "openai" | "anthropic"
@@ -101,7 +123,7 @@ public_url = ""              # link do PC na tailnet (vazio = detecta sozinho)
 opencode_url = ""            # endereço do "opencode --server"
 ```
 
-**A chave da IA não fica no `config.toml`** (o servidor recusa o arquivo se encontrar uma). Use uma variável de ambiente do Windows e abra um terminal novo:
+**A chave da IA não fica no `config.toml`** (o servidor recusa o arquivo se encontrar uma). No painel, **Configuração › Chave da API** grava a chave na variável de ambiente do seu usuário. Pelo terminal, use `setx` e abra um terminal novo:
 
 ```bash
 setx PARADGMA_ANTHROPIC_API_KEY "sua-chave"     # ou PARADGMA_OPENAI_API_KEY
@@ -119,6 +141,22 @@ Paradgma/
 │   ├── pt/         # Documentação em português
 │   ├── en/         # Documentation in English
 │   └── assets/     # Banner, animação e prints das telas
-├── scripts/run.mjs # npm run dev / npm start
+├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec) e instalador (installer.iss)
+├── scripts/
+│   ├── run.mjs           # npm run dev / npm start
+│   └── build_release.py  # monta o .exe, o .zip portátil e o instalador
+├── .github/workflows/    # release.yml: monta e publica o release ao criar uma tag v*
 └── package.json
 ```
+
+## Montar o release (Paradgma.exe)
+
+Na raiz do projeto, com o uv e o Node.js:
+
+```bash
+uv run --project api --extra desktop --group build python scripts/build_release.py
+```
+
+Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup 6](https://jrsoftware.org/isdl.php) instalado). `--skip-web` reaproveita o `app/out` já compilado.
+
+Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.1.0`) e envie (`git push origin v0.1.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.

@@ -15,15 +15,15 @@ import json
 import socket
 import re
 import subprocess
-import sys
 import threading
 import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 
+from app.core.config import bundle_dir
 from app.core.db import iso, now
+from app.procs import self_command
 
 VIEWER_TIMEOUT = 6.0      # sem pedir quadro por 6 s = saiu
 MAX_MESSAGES = 100
@@ -171,9 +171,9 @@ class ScreenIndicator:
         self._last = ""
         try:
             self._proc = subprocess.Popen(
-                [sys.executable, "-m", "app.screen_indicator"],
+                self_command("_screen-indicator"),
                 stdin=subprocess.PIPE, text=True, encoding="utf-8",
-                cwd=str(Path(__file__).resolve().parents[2]),
+                cwd=str(bundle_dir()),
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except OSError:
@@ -263,9 +263,9 @@ class PcChatWindow:
     def _start(self) -> bool:
         try:
             self._proc = subprocess.Popen(
-                [sys.executable, "-m", "app.screen_chat_window"],
+                self_command("_screen-chat"),
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                cwd=str(Path(__file__).resolve().parents[2]),
+                cwd=str(bundle_dir()),
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except OSError:

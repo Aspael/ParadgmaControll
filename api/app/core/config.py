@@ -1,8 +1,10 @@
 """Configuração do Paradgma, lida do `config.toml`.
 
 Onde fica o arquivo:
-- `api/config.toml` (padrão): criado a partir do `api/config.example.toml` na
-  primeira vez que o servidor inicia. Fica fora do Git (.gitignore);
+- no código-fonte: `api/config.toml`, criado a partir do `api/config.example.toml`
+  na primeira vez que o servidor inicia. Fica fora do Git (.gitignore);
+- no Paradgma.exe: `config.toml` ao lado do .exe (modo portátil), se existir;
+  senão `%APPDATA%\\Paradgma\\config.toml`;
 - ou o caminho em `PARADGMA_CONFIG` (útil em testes).
 
 Os dados (banco, ícones) ficam em `%APPDATA%\\Paradgma\\`.
@@ -16,6 +18,7 @@ Sem config.toml, valem os padrões seguros (modo tailscale, 127.0.0.1:8000).
 from __future__ import annotations
 
 import ipaddress
+import sys
 from urllib.parse import urlsplit
 import os
 from functools import lru_cache
@@ -35,8 +38,21 @@ LEGACY_APP_DIR_NAME = "ParadgmaControll"  # nome antigo do projeto
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
-API_DIR = Path(__file__).resolve().parents[2]  # pasta api/
-EXAMPLE_PATH = API_DIR / "config.example.toml"
+def is_frozen() -> bool:
+    """True quando roda como Paradgma.exe (PyInstaller)."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def bundle_dir() -> Path:
+    """Arquivos que acompanham o programa: a pasta api/ no código-fonte, ou a
+    pasta _internal do Paradgma.exe."""
+    if is_frozen():
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).resolve().parents[2]
+
+
+API_DIR = Path(__file__).resolve().parents[2]  # pasta api/ (código-fonte)
+EXAMPLE_PATH = bundle_dir() / "config.example.toml"
 
 
 def app_data_dir() -> Path:
@@ -61,7 +77,12 @@ def data_dir() -> Path:
 
 def config_path() -> Path:
     custom = os.environ.get("PARADGMA_CONFIG")
-    return Path(custom).expanduser() if custom else API_DIR / "config.toml"
+    if custom:
+        return Path(custom).expanduser()
+    if is_frozen():
+        portable = Path(sys.executable).parent / "config.toml"
+        return portable if portable.is_file() else app_data_dir() / "config.toml"
+    return API_DIR / "config.toml"
 
 
 AI_KEY_VARS = {"openai": "PARADGMA_OPENAI_API_KEY", "anthropic": "PARADGMA_ANTHROPIC_API_KEY"}

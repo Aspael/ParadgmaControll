@@ -13,7 +13,12 @@ paradgma build                 # builds the phone app (requires Node.js)
 paradgma tailscale up          # publishes the server on the tailnet with HTTPS
 ```
 
+For the PC panel (`paradgma desktop`), install with the extra: `uv tool install --editable ".[desktop]"`.
+
 Uninstall the command: `uv tool uninstall paradgma-api`.
+
+> [!TIP]
+> With the **installer** ([releases](https://github.com/Aspael/ParadgmaControll/releases/latest)) none of this is needed: the panel does the same with clicks. `Paradgma.exe` also accepts these commands in a terminal, e.g. `Paradgma.exe pair`.
 Without installing: `uv run paradgma ...` inside the `api/` folder.
 
 ## `paradgma`
@@ -22,6 +27,7 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 |---|---|
 | `paradgma start` | Starts the server at `http://127.0.0.1:8000`. On the first run it creates `api/config.toml` and builds the app. **Restarts automatically** if the API crashes or hangs ([details](#automatic-restart)). Ctrl+C stops it |
 | `paradgma start --no-restart` | Starts without automatic restart |
+| `paradgma desktop` | Opens the **PC panel** with a tray icon: server, pairing code with QR code, devices, terminal password and settings. It is what Paradgma.exe opens. `--minimized` starts in the tray only |
 | `paradgma build` | Rebuilds the phone app. Use it after updating the project (`git pull`) |
 | `paradgma generate` | Generates the **pairing code**: 8 characters, valid for 5 minutes, single use (like a 2FA code) |
 | `paradgma pair` | Same as `generate` |

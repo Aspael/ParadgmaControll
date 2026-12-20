@@ -277,3 +277,12 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - Só leitura: roda apenas comandos fixos que não mudam nada (`claude --version`, `claude agents --json`, `opencode --version`, `opencode service status`, `langgraph --version`), sem shell e com tempo limite.
 - Das sessões do Claude Code só sai a **contagem** (total e trabalhando); nomes e pastas das sessões não saem do PC.
 - Servidores (`[agents] opencode_url` e `langgraph_url` do `config.toml`) só são testados se forem do próprio PC (`127.0.0.1`, `localhost`) ou da tailnet (`*.ts.net`, `100.64.0.0/10`); outros endereços são recusados sem nenhuma requisição.
+
+## Painel do PC (Paradgma.exe)
+
+- **Nada de administração pela rede.** As ações do painel (gerar código de pareamento, remover aparelho, gerar a senha do terminal, mudar o `config.toml`, gravar a chave da IA) são funções Python chamadas pela janela do painel por uma ponte local do WebView2 (`window.pywebview.api`). **Não existe rota HTTP para elas**: nem pela tailnet nem por `127.0.0.1`. Quem está no celular continua só com o que a API do app oferece.
+- **Mesmo nível de quem já está no PC.** O painel roda com o usuário do Windows que o abriu, o mesmo que já poderia rodar `paradgma pair` num terminal. As páginas do painel são servidas só em `127.0.0.1`, numa porta aleatória.
+- **QR Code de pareamento:** o código vai no fragmento da URL (`https://meu-pc.tailXXXX.ts.net/pair/#CODIGO`), que o navegador **não envia** ao servidor; a tela de pareamento o lê, apaga da barra de endereço e só pareia depois do toque em **Parear**. Ele continua valendo 5 minutos e uma vez só.
+- **Chave da IA:** gravada na variável de ambiente do usuário do Windows (`PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY`), nunca no `config.toml`, e o painel nunca a mostra de volta.
+- **Edição do `config.toml` limitada:** o painel só muda `ai.provider`, `terminal.enabled` e `terminal.shell`; se o arquivo ficar inválido, volta ao conteúdo anterior.
+- **Instala sem administrador**, só para o usuário atual. "Iniciar com o Windows" usa a chave `Run` do próprio usuário e sai ao desinstalar.

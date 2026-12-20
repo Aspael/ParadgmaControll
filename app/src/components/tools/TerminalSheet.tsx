@@ -21,7 +21,8 @@ import { Spinner, cn } from "@/components/ui/primitives";
 
 /**
  * Terminal remoto: o cmd do PC no celular.
- * 1. "Pedir acesso" avisa o PC.  2. No PC, `paradgma remote terminal authorize` mostra a senha.
+ * 1. "Pedir acesso" avisa o PC.  2. No PC, o painel (Terminal remoto › Gerar senha) ou
+ *    `paradgma remote terminal authorize` mostra a senha.
  * 3. Digitada a senha, abre o terminal. A sessão vale enquanto este pop-up estiver aberto.
  */
 export function TerminalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -147,7 +148,10 @@ function RemoteTerminal() {
         <form onSubmit={enter} className="space-y-3">
           <Notice tone="accent">
             <p className="font-semibold text-text">Pedido enviado ao PC.</p>
-            <p className="mt-1">No PC, rode o comando abaixo e digite aqui a senha que aparecer:</p>
+            <p className="mt-1">
+              No PC, abra o Paradgma (ícone na bandeja) › Terminal remoto › Gerar senha, ou rode o comando abaixo.
+              Depois digite aqui a senha que aparecer:
+            </p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-xs text-text">
               paradgma remote terminal authorize
             </pre>

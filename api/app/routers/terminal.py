@@ -72,7 +72,8 @@ def request_access(device: CurrentDevice) -> None:
     terminal_service.request_access(device.id, device.name)
     print(
         f'\n[terminal] "{device.name}" pediu acesso ao terminal remoto.\n'
-        "           Para autorizar, rode em outro terminal: paradgma remote terminal authorize\n",
+        "           Para autorizar: no painel do Paradgma, Terminal remoto > Gerar senha,\n"
+        "           ou rode em outro terminal: paradgma remote terminal authorize\n",
         flush=True,
     )
 

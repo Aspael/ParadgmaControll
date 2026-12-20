@@ -1,0 +1,130 @@
+// Ponte do painel do PC (Paradgma.exe / `paradgma desktop`).
+// As ações são funções Python expostas só para a janela do painel pelo pywebview
+// (window.pywebview.api). No celular ou num navegador comum, elas não existem.
+
+export type ServerState = "stopped" | "starting" | "running" | "external";
+
+export type DesktopStatus = {
+  version: string;
+  frozen: boolean;
+  configPath: string;
+  configError: string | null;
+  dataDir: string;
+  server: { state: ServerState; port: number | null; messages: string[] };
+  mode: "tailscale" | "local" | "lan" | null;
+  ai: { provider: "" | "openai" | "anthropic"; keyVar: string | null; keyConfigured: boolean };
+  terminal: { enabled: boolean; shell: "cmd" | "powershell"; codeMinutes: number };
+  pairingMinutes: number;
+  autostart: { supported: boolean; enabled: boolean };
+  theme: string;
+};
+
+export type TailscaleInfo = {
+  mode: string;
+  installed: boolean | null;
+  running?: boolean;
+  ready: boolean;
+  serving?: boolean;
+  url: string | null;
+  phoneUrl: string | null;
+  problems: string[];
+  warnings: string[];
+};
+
+export type PairingCode = {
+  code: string;
+  expiresAt: string;
+  minutes: number;
+  url: string | null;
+  link: string | null;
+  qr: string | null;
+};
+
+export type PairedDevice = { id: string; name: string; lastSeenAt: string };
+
+export type TerminalRequest = { deviceId: string; deviceName: string; requestedAt: string };
+
+export type TerminalCode = {
+  code: string;
+  expiresAt: string;
+  minutes: number;
+  deviceName: string;
+  shell: string;
+};
+
+export type EditableOption = "ai.provider" | "terminal.enabled" | "terminal.shell";
+
+export type DesktopApi = {
+  status(): Promise<DesktopStatus>;
+  tailscale(): Promise<TailscaleInfo>;
+  tailscale_up(): Promise<TailscaleInfo>;
+  tailscale_down(): Promise<TailscaleInfo>;
+  pair(): Promise<PairingCode>;
+  devices(): Promise<PairedDevice[]>;
+  revoke(id: string): Promise<PairedDevice[]>;
+  terminal_requests(): Promise<TerminalRequest[]>;
+  terminal_authorize(id: string): Promise<TerminalCode>;
+  terminal_close_all(): Promise<void>;
+  set_option(key: EditableOption, value: string | boolean): Promise<{ restartNeeded: boolean }>;
+  save_ai_key(provider: string, key: string): Promise<{ restartNeeded: boolean }>;
+  set_autostart(on: boolean): Promise<boolean>;
+  set_theme(theme: string): Promise<void>;
+  server_start(): Promise<ServerState>;
+  server_stop(): Promise<ServerState>;
+  server_restart(): Promise<ServerState>;
+  open_config(): Promise<void>;
+  open_folder(which: "data" | "logs" | "config"): Promise<void>;
+  open_url(url: string): Promise<void>;
+  quit(): Promise<void>;
+};
+
+declare global {
+  interface Window {
+    pywebview?: { api: DesktopApi };
+  }
+}
+
+/** Espera a ponte do pywebview (some segundos no máximo). null fora do painel do PC. */
+export function waitForDesktopApi(timeoutMs = 4000): Promise<DesktopApi | null> {
+  return new Promise((resolve) => {
+    if (window.pywebview?.api) return resolve(window.pywebview.api);
+    const done = () => {
+      window.removeEventListener("pywebviewready", done);
+      clearTimeout(timer);
+      resolve(window.pywebview?.api ?? null);
+    };
+    const timer = setTimeout(done, timeoutMs);
+    window.addEventListener("pywebviewready", done);
+  });
+}
+
+/** Mensagem legível de um erro vindo do Python (PanelError) ou do JavaScript. */
+export function errorMessage(err: unknown): string {
+  if (err && typeof err === "object" && "message" in err && typeof err.message === "string") return err.message;
+  return String(err || "Algo deu errado.");
+}
+
+export function formatCode(code: string) {
+  return `${code.slice(0, 4)} ${code.slice(4)}`;
+}
+
+export function secondsLeft(iso: string, nowMs: number) {
+  return Math.max(0, Math.round((new Date(iso).getTime() - nowMs) / 1000));
+}
+
+export function formatCountdown(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export function timeAgo(iso: string, nowMs: number) {
+  const seconds = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000));
+  if (seconds < 60) return "agora";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `há ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `há ${hours} h`;
+  const days = Math.floor(hours / 24);
+  return `há ${days} ${days === 1 ? "dia" : "dias"}`;
+}

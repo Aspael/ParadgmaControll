@@ -1,0 +1,610 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import {
+  formatCode,
+  formatCountdown,
+  secondsLeft,
+  timeAgo,
+  type PairingCode,
+  type TerminalCode,
+} from "@/lib/desktop";
+import { setTheme, THEMES } from "@/lib/theme";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Button, cn, Spinner } from "@/components/ui/primitives";
+import { ConfirmSheet } from "@/components/ui/Sheet";
+import { Switch } from "@/components/ui/Switch";
+import { Banner, type PanelContext } from "./DesktopPanel";
+
+function Title({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <header className="mb-6">
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-1 text-sm text-muted">{subtitle}</p>
+    </header>
+  );
+}
+
+function Card({ title, icon, action, children, className }: {
+  title?: string;
+  icon?: IconName;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("rounded-2xl border border-border bg-surface p-5", className)}>
+      {title && (
+        <header className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            {icon && <Icon name={icon} className="size-4 text-accent" />}
+            {title}
+          </h2>
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelContext; label?: string }) {
+  return (
+    <Button
+      variant="outline"
+      className="min-h-8 px-3 text-xs"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          ctx.notify("Copiado.");
+        } catch {
+          ctx.notify("Não foi possível copiar.", "error");
+        }
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+// ------------------------------------------------------------------ Início
+export function HomeSection({ ctx }: { ctx: PanelContext }) {
+  const { api, status, tailscale, devices, requests, run } = ctx;
+  const state = status.server.state;
+  const [busy, setBusy] = useState(false);
+  const act = async (fn: () => Promise<unknown>, msg: string) => {
+    setBusy(true);
+    await run(fn, msg);
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <Title title="Início" subtitle="Tudo o que o celular precisa para controlar este PC." />
+
+      {requests.length > 0 && (
+        <Banner tone="warning" icon="terminal">
+          <div className="flex items-center justify-between gap-4">
+            <p>
+              <b>{requests[0].deviceName}</b> pediu acesso ao terminal remoto.
+            </p>
+            <Button className="min-h-8 shrink-0 px-3 text-xs" onClick={() => ctx.go("terminal")}>
+              Ver pedido
+            </Button>
+          </div>
+        </Banner>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card title="Servidor" icon="power">
+          <p className="text-sm text-muted">
+            {state === "running" && "Rodando e pronto para o celular."}
+            {state === "starting" && "Iniciando…"}
+            {state === "external" && "Rodando, iniciado fora do painel (ex.: paradgma start num terminal)."}
+            {state === "stopped" && "Parado: o celular não consegue se conectar."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {state === "stopped" ? (
+              <Button disabled={busy} onClick={() => act(() => api.server_start(), "Iniciando o servidor…")}>
+                Iniciar
+              </Button>
+            ) : (
+              state !== "external" && (
+                <>
+                  <Button variant="outline" disabled={busy} onClick={() => act(() => api.server_restart(), "Reiniciando…")}>
+                    Reiniciar
+                  </Button>
+                  <Button variant="ghost" disabled={busy} onClick={() => act(() => api.server_stop(), "Servidor parado.")}>
+                    Parar
+                  </Button>
+                </>
+              )
+            )}
+          </div>
+        </Card>
+
+        <Card title="Endereço do celular" icon="globe">
+          {!tailscale ? (
+            <Spinner />
+          ) : tailscale.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale") ? (
+            <>
+              <p className="font-mono text-sm break-all">{tailscale.phoneUrl}</p>
+              <div className="mt-4 flex gap-2">
+                <CopyButton text={tailscale.phoneUrl} ctx={ctx} />
+                <Button className="min-h-8 px-3 text-xs" onClick={() => ctx.go("pair")}>
+                  Conectar um celular
+                </Button>
+              </div>
+            </>
+          ) : (
+            <TailscaleProblems ctx={ctx} />
+          )}
+        </Card>
+
+        <Card title="Aparelhos" icon="shield" action={<LinkButton onClick={() => ctx.go("devices")}>Ver todos</LinkButton>}>
+          <p className="text-3xl font-semibold">{devices.length}</p>
+          <p className="text-sm text-muted">{devices.length === 1 ? "aparelho pareado" : "aparelhos pareados"}</p>
+        </Card>
+
+        <Card title="Inteligência artificial" icon="sparkle" action={<LinkButton onClick={() => ctx.go("settings")}>Configurar</LinkButton>}>
+          {!status.ai.provider ? (
+            <p className="text-sm text-muted">Nenhum provedor escolhido. O resto do app funciona sem IA.</p>
+          ) : (
+            <p className="text-sm">
+              {status.ai.provider === "openai" ? "OpenAI" : "Anthropic"} ·{" "}
+              <span className={status.ai.keyConfigured ? "text-ok" : "text-warning"}>
+                {status.ai.keyConfigured ? "chave configurada" : "falta a chave"}
+              </span>
+            </p>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}
+
+function LinkButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="text-xs font-semibold text-accent hover:underline">
+      {children}
+    </button>
+  );
+}
+
+function TailscaleProblems({ ctx }: { ctx: PanelContext }) {
+  const { api, tailscale, run } = ctx;
+  const [busy, setBusy] = useState(false);
+  if (!tailscale) return null;
+  const canPublish = tailscale.installed && tailscale.running && !tailscale.serving;
+  return (
+    <div className="space-y-3 text-sm">
+      <ul className="list-disc space-y-1 pl-4 text-muted">
+        {tailscale.problems.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        {canPublish && (
+          <Button
+            disabled={busy}
+            className="min-h-8 px-3 text-xs"
+            onClick={async () => {
+              setBusy(true);
+              await run(() => api.tailscale_up(), "Publicado na tailnet.");
+              await ctx.refreshTailscale();
+              setBusy(false);
+            }}
+          >
+            {busy ? <Spinner /> : "Publicar na tailnet"}
+          </Button>
+        )}
+        {tailscale.installed === false && (
+          <Button className="min-h-8 px-3 text-xs" onClick={() => void api.open_url("https://tailscale.com/download")}>
+            Baixar o Tailscale
+          </Button>
+        )}
+        <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => void ctx.refreshTailscale()}>
+          Verificar de novo
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------- Conectar celular
+export function PairSection({ ctx }: { ctx: PanelContext }) {
+  const { api, run, now, status } = ctx;
+  const [pairing, setPairing] = useState<PairingCode | null>(null);
+  const [busy, setBusy] = useState(false);
+  const left = pairing ? secondsLeft(pairing.expiresAt, now) : 0;
+  const expired = pairing !== null && left === 0;
+
+  const generate = async () => {
+    setBusy(true);
+    const result = await run(() => api.pair());
+    if (result) setPairing(result);
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <Title title="Conectar celular" subtitle="Pareie um celular novo em poucos segundos, como um código de verificação." />
+      <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+        <Card>
+          {!pairing || expired ? (
+            <div className="py-4">
+              {expired && <p className="mb-3 text-sm text-warning">O código expirou. Gere outro.</p>}
+              <ol className="mb-5 space-y-2 text-sm text-muted">
+                <li>1. No celular, ligue o Tailscale (mesma conta deste PC).</li>
+                <li>2. Gere o código aqui e aponte a câmera para o QR Code.</li>
+                <li>3. Confira o código na tela do celular e toque em Parear.</li>
+              </ol>
+              <Button disabled={busy} onClick={generate}>
+                {busy ? <Spinner /> : <Icon name="plug" className="size-4" />}
+                Gerar código de pareamento
+              </Button>
+            </div>
+          ) : (
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted uppercase">Código de pareamento</p>
+              <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(pairing.code)}</p>
+              <p className="mt-3 text-sm text-muted">
+                Vale por mais <b className="text-text">{formatCountdown(left)}</b> e só pode ser usado uma vez.
+              </p>
+              {pairing.url ? (
+                <div className="mt-5 rounded-xl bg-surface-2 p-3 text-sm">
+                  <p className="text-muted">Sem câmera? No celular, abra:</p>
+                  <p className="mt-1 font-mono break-all">{pairing.url}/pair/</p>
+                  <div className="mt-2 flex gap-2">
+                    <CopyButton text={`${pairing.url}/pair/`} ctx={ctx} label="Copiar endereço" />
+                    <CopyButton text={pairing.code} ctx={ctx} label="Copiar código" />
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-5 text-sm text-warning">
+                  O acesso pela tailnet ainda não está pronto: veja o Início.
+                </p>
+              )}
+              <Button variant="ghost" className="mt-4 px-0" onClick={generate} disabled={busy}>
+                Gerar outro código
+              </Button>
+            </div>
+          )}
+        </Card>
+        {pairing?.qr && !expired && (
+          <Card className="flex flex-col items-center justify-center">
+            <div className="size-56 overflow-hidden rounded-xl bg-white [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: pairing.qr }} />
+            <p className="mt-3 text-xs text-muted">Aponte a câmera do celular</p>
+          </Card>
+        )}
+      </div>
+      <p className="mt-4 text-xs text-muted">
+        O código vale {status.pairingMinutes} minutos. Quem tiver o código e o endereço consegue parear: só mostre a quem
+        você confia.
+      </p>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Aparelhos
+export function DevicesSection({ ctx }: { ctx: PanelContext }) {
+  const { api, devices, run, now } = ctx;
+  const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <>
+      <Title title="Aparelhos" subtitle="Celulares que podem controlar este PC. Remova o que você não reconhece." />
+      <Card>
+        {devices.length === 0 ? (
+          <div className="py-6 text-center">
+            <p className="text-sm text-muted">Nenhum aparelho pareado ainda.</p>
+            <Button className="mt-4" onClick={() => ctx.go("pair")}>
+              Conectar um celular
+            </Button>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {devices.map((d) => (
+              <li key={d.id} className="flex items-center gap-4 py-3">
+                <span className="grid size-10 place-items-center rounded-xl bg-surface-2 text-accent">
+                  <Icon name="shield" className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{d.name}</p>
+                  <p className="text-xs text-muted">
+                    Visto {timeAgo(d.lastSeenAt, now)} · ID {d.id}
+                  </p>
+                </div>
+                <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => setConfirm(d)}>
+                  Remover
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <ConfirmSheet
+        open={confirm !== null}
+        title="Remover aparelho?"
+        message={
+          <>
+            <b className="text-text">{confirm?.name}</b> perde o acesso na hora e precisará parear de novo.
+          </>
+        }
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        danger
+        busy={busy}
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          if (!confirm) return;
+          setBusy(true);
+          await run(() => api.revoke(confirm.id), "Aparelho removido.");
+          setBusy(false);
+          setConfirm(null);
+        }}
+      />
+    </>
+  );
+}
+
+// ---------------------------------------------------------- Terminal remoto
+export function TerminalSection({ ctx }: { ctx: PanelContext }) {
+  const { api, status, requests, run, now } = ctx;
+  const [granted, setGranted] = useState<TerminalCode | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const left = granted ? secondsLeft(granted.expiresAt, now) : 0;
+
+  const toggle = async (on: boolean) => {
+    const result = await run(() => api.set_option("terminal.enabled", on), on ? "Terminal remoto ligado." : "Terminal remoto desligado.");
+    if (result?.restartNeeded) ctx.setRestartNeeded(true);
+  };
+
+  return (
+    <>
+      <Title title="Terminal remoto" subtitle={`Abre o ${status.terminal.shell} deste PC no celular, liberado por uma senha gerada aqui.`} />
+      <Card className="mb-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium">Permitir terminal remoto</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Quem tiver a senha controla o PC pelo terminal. Deixe desligado se não usa.
+            </p>
+          </div>
+          <Switch checked={status.terminal.enabled} onChange={toggle} label="Permitir terminal remoto" />
+        </div>
+      </Card>
+
+      {granted && left > 0 && (
+        <Card className="mb-4 border-accent/40">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Senha para {granted.deviceName}</p>
+          <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(granted.code)}</p>
+          <p className="mt-3 text-sm text-muted">
+            Digite no celular. Vale por mais <b className="text-text">{formatCountdown(left)}</b>, uma vez e só nesse aparelho.
+          </p>
+        </Card>
+      )}
+
+      <Card title="Pedidos de acesso" icon="terminal">
+        {!status.terminal.enabled ? (
+          <p className="text-sm text-muted">Ligue o terminal remoto acima para receber pedidos.</p>
+        ) : requests.length === 0 ? (
+          <p className="text-sm text-muted">
+            Nenhum pedido. No celular: Ferramentas › Terminal › Pedir acesso. O pedido aparece aqui e na bandeja.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {requests.map((r) => (
+              <li key={r.deviceId} className="flex items-center gap-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{r.deviceName}</p>
+                  <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
+                </div>
+                <Button
+                  className="min-h-8 px-3 text-xs"
+                  disabled={busyId !== null}
+                  onClick={async () => {
+                    setBusyId(r.deviceId);
+                    const code = await run(() => api.terminal_authorize(r.deviceId));
+                    if (code) setGranted(code);
+                    setBusyId(null);
+                  }}
+                >
+                  {busyId === r.deviceId ? <Spinner /> : "Gerar senha"}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-4 text-xs text-muted">Só gere a senha se foi você quem pediu no celular.</p>
+      </Card>
+
+      <div className="mt-4">
+        <Button variant="outline" onClick={() => run(() => api.terminal_close_all(), "Terminais remotos encerrados.")}>
+          Encerrar todos os terminais abertos
+        </Button>
+      </div>
+    </>
+  );
+}
+
+// ------------------------------------------------------------- Configuração
+export function SettingsSection({ ctx }: { ctx: PanelContext }) {
+  const { api, status, run } = ctx;
+  const [key, setKey] = useState("");
+  const [savingKey, setSavingKey] = useState(false);
+  const [theme, setThemeState] = useState(status.theme);
+  const provider = status.ai.provider;
+
+  const setOption = async (name: Parameters<typeof api.set_option>[0], value: string | boolean, msg: string) => {
+    const result = await run(() => api.set_option(name, value), msg);
+    if (result?.restartNeeded) ctx.setRestartNeeded(true);
+  };
+
+  return (
+    <>
+      <Title title="Configuração" subtitle="As opções mais usadas do config.toml. O resto fica no próprio arquivo." />
+
+      <div className="space-y-4">
+        <Card title="Inteligência artificial" icon="sparkle">
+          <label className="text-xs font-medium text-muted" htmlFor="ai-provider">
+            Provedor
+          </label>
+          <select
+            id="ai-provider"
+            value={provider}
+            onChange={(e) => void setOption("ai.provider", e.target.value, "Provedor salvo.")}
+            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+          >
+            <option value="">Nenhum (sem IA)</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+          </select>
+
+          {provider && (
+            <form
+              className="mt-4"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingKey(true);
+                const result = await run(() => api.save_ai_key(provider, key), "Chave salva no Windows.");
+                setSavingKey(false);
+                if (result) {
+                  setKey("");
+                  if (result.restartNeeded) ctx.setRestartNeeded(true);
+                }
+              }}
+            >
+              <label className="text-xs font-medium text-muted" htmlFor="ai-key">
+                Chave da API {status.ai.keyConfigured && <span className="text-ok">· já configurada</span>}
+              </label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  id="ai-key"
+                  type="password"
+                  autoComplete="off"
+                  value={key}
+                  onChange={(e) => setKey(e.target.value)}
+                  placeholder={status.ai.keyConfigured ? "Cole uma nova chave para trocar" : "Cole a chave aqui"}
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                />
+                <Button type="submit" disabled={savingKey || key.trim().length < 20}>
+                  Salvar
+                </Button>
+              </div>
+              <p className="mt-2 text-xs text-muted">
+                Fica na variável de ambiente <code className="font-mono">{status.ai.keyVar}</code> do seu usuário do Windows,
+                nunca no config.toml, e não é mostrada de volta.
+              </p>
+            </form>
+          )}
+        </Card>
+
+        <Card title="Terminal remoto" icon="terminal">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm">Permitir terminal remoto</p>
+            <Switch
+              checked={status.terminal.enabled}
+              onChange={(on) => void setOption("terminal.enabled", on, on ? "Terminal remoto ligado." : "Terminal remoto desligado.")}
+              label="Permitir terminal remoto"
+            />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <p className="text-sm">Programa</p>
+            <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
+              {(["cmd", "powershell"] as const).map((shell) => (
+                <button
+                  key={shell}
+                  type="button"
+                  onClick={() => void setOption("terminal.shell", shell, "Programa do terminal salvo.")}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-xs font-medium",
+                    status.terminal.shell === shell ? "bg-surface text-text shadow-sm" : "text-muted",
+                  )}
+                >
+                  {shell === "cmd" ? "Prompt (cmd)" : "PowerShell"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Este PC" icon="monitor">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm">Iniciar com o Windows</p>
+              <p className="mt-0.5 text-xs text-muted">
+                {status.autostart.supported
+                  ? "Abre só na bandeja ao ligar o PC, com o servidor rodando."
+                  : "Disponível no Paradgma.exe."}
+              </p>
+            </div>
+            <Switch
+              checked={status.autostart.enabled}
+              onChange={(on) =>
+                status.autostart.supported
+                  ? void run(() => api.set_autostart(on), on ? "Vai iniciar com o Windows." : "Não inicia mais com o Windows.")
+                  : ctx.notify("Disponível só no Paradgma.exe.", "error")
+              }
+              label="Iniciar com o Windows"
+            />
+          </div>
+          <div className="mt-4">
+            <p className="text-sm">Tema do painel</p>
+            <div className="mt-2 flex gap-2">
+              {THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={async () => {
+                    setTheme(t.id);
+                    setThemeState(t.id);
+                    await run(() => api.set_theme(t.id));
+                  }}
+                  className={cn(
+                    "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium",
+                    theme === t.id ? "border-accent text-accent" : "border-border text-muted hover:bg-surface-2",
+                  )}
+                >
+                  <span className="flex">
+                    {t.swatch.map((c) => (
+                      <span key={c} className="-mr-1 size-3.5 rounded-full ring-2 ring-surface" style={{ background: c }} />
+                    ))}
+                  </span>
+                  <span className="ml-1">{t.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Arquivos" icon="doc">
+          <p className="text-xs text-muted">config.toml</p>
+          <p className="font-mono text-xs break-all">{status.configPath}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_config())}>
+              Abrir config.toml
+            </Button>
+            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_folder("data"))}>
+              Pasta de dados
+            </Button>
+            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_folder("logs"))}>
+              Logs
+            </Button>
+          </div>
+          <p className="mt-3 text-xs text-muted">
+            Mudou algo direto no arquivo? Reinicie o servidor no Início para valer.
+          </p>
+        </Card>
+
+        <div className="flex justify-end">
+          <Button variant="ghost" onClick={() => void api.quit()}>
+            <Icon name="power" className="size-4" />
+            Encerrar o Paradgma
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}

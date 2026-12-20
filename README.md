@@ -37,6 +37,7 @@ sem expor nada na internet.
 - **Pedir para a IA**: "abra o Chrome e pesquise receitas de bolo"
 - **Acompanhar agentes de IA** como Claude Code e OpenCode rodando no PC
 - **Terminal remoto** (opcional), liberado por uma senha gerada no próprio PC
+- **Painel no PC**: ícone na bandeja para conectar o celular por QR Code, ver os aparelhos e liberar o terminal com um clique
 
 </td>
 </tr>
@@ -77,9 +78,9 @@ E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na int
   <img src="docs/assets/readme/how-it-works-pt.svg" width="100%" alt="Celular, rede privada do Tailscale e PC">
 </p>
 
-1. **Instale no PC.** O Paradgma roda no seu computador com Windows.
+1. **Instale no PC.** Baixe o instalador e abra o Paradgma: ele fica no ícone da bandeja, perto do relógio.
 2. **Conecte o celular** à sua rede privada do Tailscale e abra o endereço do PC no navegador. O Paradgma roda no navegador: no celular, só o app do Tailscale é necessário.
-3. **Pareie uma vez** digitando um código de 8 letras que aparece no PC, como um código de verificação em duas etapas.
+3. **Pareie uma vez** apontando a câmera do celular para o QR Code do painel (ou digitando o código de 8 letras), como um código de verificação em duas etapas.
 4. **Pronto:** de casa, do trabalho ou no 4G, o celular vira o controle do computador.
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -138,7 +139,10 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
 
 Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta gratuita do **[Tailscale](https://tailscale.com)**. A IA funciona com **OpenAI** ou **Anthropic**.
 
+Baixe o **instalador** (ou a versão portátil) na **[página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest)**, abra o Paradgma e siga **Conectar celular** no painel.
+
 <p>
+  <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Baixar para Windows</b></a> ·
   <a href="docs/pt/instalacao.md"><b>Guia de instalação</b></a> ·
   <a href="docs/pt/funcionalidades.md"><b>Funcionalidades em detalhe</b></a> ·
   <a href="docs/pt/README.md"><b>Toda a documentação</b></a>

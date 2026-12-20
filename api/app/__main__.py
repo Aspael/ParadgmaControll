@@ -17,6 +17,7 @@
     paradgma config check        valida o api/config.toml
     paradgma config init --force recria o api/config.toml a partir do modelo
     paradgma config path         mostra onde fica o config.toml
+    paradgma desktop             abre o painel do PC com ícone na bandeja (é o que o Paradgma.exe abre)
 
 Instalação do comando (uma vez, na pasta api/):  uv tool install --editable .
 Sem instalar: uv run paradgma ...  (ou uv run python -m app ...)
@@ -38,6 +39,7 @@ from app.core.config import (
     ai_key_configured,
     config_path,
     data_dir,
+    is_frozen,
     load_settings,
 )
 from app.main import web_dir
@@ -116,7 +118,7 @@ def cmd_build(_: argparse.Namespace) -> None:
 
 
 def cmd_start(args: argparse.Namespace) -> None:
-    if not (web_dir() / "index.html").is_file() and not build_app():
+    if not (web_dir() / "index.html").is_file() and not is_frozen() and not build_app():
         print("Continuando só com a API (o app do celular não foi compilado).", file=sys.stderr)
     ensure_config()
     settings = _load()
@@ -172,7 +174,9 @@ def supervise(port: int) -> int:
             fh.write(line + "\n")
 
     policy = Policy(health_url=f"http://127.0.0.1:{port}/api/health")
-    return Supervisor([sys.executable, "-m", "app", "serve"], policy, log=log).run()
+    from app.procs import self_command
+
+    return Supervisor(self_command("serve"), policy, log=log).run()
 
 
 def cmd_serve(_: argparse.Namespace) -> None:
@@ -368,6 +372,25 @@ def cmd_remote_terminal(args: argparse.Namespace) -> None:
     print()
 
 
+def cmd_desktop(args: argparse.Namespace) -> None:
+    try:
+        from app.desktop.gui import run_desktop
+    except ImportError as err:
+        print(
+            f"O painel precisa das dependências do desktop ({err.name}). Na pasta api/: uv sync --extra desktop",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    sys.exit(run_desktop(minimized=args.minimized, section=args.section))
+
+
+# Janelas do PC abertas pelo servidor (cada uma num processo): não aparecem na ajuda.
+INTERNAL = {
+    "_screen-indicator": "app.screen_indicator",
+    "_screen-chat": "app.screen_chat_window",
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="paradgma", description="Paradgma: controle o PC pelo celular")
     parser.add_argument("--version", action="version", version=__version__)
@@ -409,10 +432,52 @@ def build_parser() -> argparse.ArgumentParser:
     )
     term.add_argument("id", nargs="?", help="ID do aparelho (só quando mais de um pediu acesso)")
     term.set_defaults(func=cmd_remote_terminal)
+
+    desktop = sub.add_parser("desktop", help="painel do PC com ícone na bandeja (o que o Paradgma.exe abre)")
+    desktop.add_argument("--minimized", action="store_true", help="inicia só na bandeja, sem abrir a janela")
+    desktop.add_argument("--section", choices=["pair", "devices", "terminal", "settings"], help=argparse.SUPPRESS)
+    desktop.set_defaults(func=cmd_desktop)
     return parser
 
 
+def _setup_frozen_stdio(command: str | None) -> None:
+    """O Paradgma.exe é um programa de janela: não tem console.
+
+    - Comandos de texto (pair, devices...) digitados num terminal escrevem nele.
+    - Servidor, painel e janelas do PC escrevem num arquivo de log.
+    """
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    if command not in (None, "desktop", "serve", *INTERNAL):
+        try:
+            import ctypes
+
+            if ctypes.windll.kernel32.AttachConsole(-1):  # console de quem chamou
+                sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace")  # noqa: SIM115
+                sys.stderr = sys.stdout
+                print()
+                return
+        except (AttributeError, OSError):
+            pass
+    log_dir = data_dir() / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    name = "desktop.log" if command in (None, "desktop") else "server-process.log"
+    stream = open(log_dir / name, "a", encoding="utf-8", errors="replace", buffering=1)  # noqa: SIM115
+    sys.stdout = sys.stdout or stream
+    sys.stderr = sys.stderr or stream
+
+
 def main(argv: list[str] | None = None) -> None:
+    argv = sys.argv[1:] if argv is None else argv
+    if is_frozen():
+        _setup_frozen_stdio(argv[0] if argv else None)
+        if not argv or argv[0] == "--minimized":
+            argv = ["desktop", *argv]  # Paradgma.exe sem comando = painel
+    if argv and argv[0] in INTERNAL:
+        import importlib
+
+        importlib.import_module(INTERNAL[argv[0]]).main()
+        return
     args = build_parser().parse_args(argv)
     getattr(args, "func", cmd_start)(args)
 

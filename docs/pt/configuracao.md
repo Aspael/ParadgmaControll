@@ -68,6 +68,20 @@ Servidores dos agentes, mostrados na tela **Agentes**. Só são aceitos endereç
 | `tasks_per_hour` | `20` | Pedidos à IA por hora |
 | `retention_days` | `90` | Dias de histórico guardados |
 
+### `[terminal]`
+
+Terminal remoto: abre o `cmd` do PC no celular. **Vem desligado**, porque dá controle total do PC. Detalhes de segurança em [seguranca.md](seguranca.md#terminal-remoto).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `enabled` | `false` | `true` mostra o terminal funcionando no celular (cada acesso ainda exige a senha do `paradgma remote terminal authorize`) |
+| `shell` | `"cmd"` | `"cmd"` ou `"powershell"` |
+| `session_minutes` | `30` | Tempo máximo de cada sessão (1 a 240) |
+| `idle_minutes` | `10` | Encerra a sessão parada por esse tempo (1 a 120) |
+| `code_minutes` | `5` | Validade da senha gerada no PC (1 a 30) |
+
+Depois de mudar, reinicie o `paradgma start`.
+
 ### `[dev]`
 
 | Opção | Padrão | Descrição |

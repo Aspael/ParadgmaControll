@@ -42,6 +42,16 @@ tasks_per_hour = 20
 [history]
 retention_days = 90
 
+[terminal]
+# Terminal remoto: abre o cmd do PC no celular. Dá controle total do PC a quem
+# estiver com o aparelho, por isso vem DESLIGADO. Cada acesso exige uma senha
+# gerada aqui no PC com "paradgma remote terminal authorize".
+enabled = false
+shell = "cmd"                # "cmd" | "powershell"
+session_minutes = 30         # tempo máximo de cada sessão
+idle_minutes = 10            # encerra se ficar parada
+code_minutes = 5             # validade da senha
+
 [dev]
 debug = false                # true = /api/docs e recarregamento automático
 app_port = 3000              # porta do app no "npm run dev"

@@ -27,6 +27,9 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 | `paradgma pair` | Same as `generate` |
 | `paradgma devices` | Lists the paired devices (ID, name, last access) |
 | `paradgma devices revoke <id>` | Removes a device; it goes back to the pairing screen |
+| `paradgma remote terminal` | Remote terminal: tells whether it is enabled and which devices asked for access |
+| `paradgma remote terminal authorize` | Generates the **password** that unlocks the terminal on the device that asked: 8 characters, 5 minutes, single use. With more than one request, give the ID: `authorize <id>` |
+| `paradgma remote terminal close` | Ends every open remote terminal and cancels pending requests and passwords |
 | `paradgma tailscale status` | Tells you whether access from the phone is ready and, if not, what is missing |
 | `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`); `http://` redirects to `https://`. Persists after restarting the PC |
 | `paradgma tailscale down` | Stops publishing (only removes the Paradgma publication) |
@@ -53,6 +56,30 @@ Paradgma 0.1.0
   Valid for 5 minutes and can only be used once.
   On the device, open https://meu-pc.tailXXXX.ts.net/pair/ and type the code.
 ```
+
+## Remote terminal
+
+Disabled by default. To enable it, in `api/config.toml`:
+
+```toml
+[terminal]
+enabled = true
+```
+
+Restart `paradgma start`. Then, every time:
+
+```text
+(phone)  Ferramentas > Terminal > Pedir acesso ao terminal   (Tools > Terminal > Request access)
+
+(PC)     > paradgma remote terminal authorize
+
+           Senha do terminal remoto para "Smartphone (Chrome Android)":  ABCD 1234
+           Vale por 5 minutos, só uma vez e só nesse aparelho.
+
+(phone)  type the password > Abrir terminal (Open terminal)
+```
+
+Security and limits in [security.md](security.md#remote-terminal).
 
 ## Automatic restart
 

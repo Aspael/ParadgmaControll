@@ -37,6 +37,23 @@ CREATE TABLE IF NOT EXISTS app_overrides (
     app_id   TEXT PRIMARY KEY,
     category TEXT NOT NULL
 );
+-- Terminal remoto: pedidos do celular, senhas geradas no PC (só o hash) e
+-- o pedido "encerrar todas as sessões" feito pelo comando do PC.
+CREATE TABLE IF NOT EXISTS terminal_requests (
+    device_id    TEXT PRIMARY KEY,
+    device_name  TEXT NOT NULL,
+    requested_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS terminal_codes (
+    code_hash  TEXT PRIMARY KEY,
+    device_id  TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used       INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS terminal_control (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 

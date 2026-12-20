@@ -13,8 +13,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, get_settings
 from app.core.security import OriginGuard
-from app.routers import auth, health, pc, screen, system, tasks
-from app.services import agents_service, metrics_service, screen_service, tailscale_service
+from app.routers import auth, health, pc, screen, system, tasks, terminal
+from app.services import agents_service, metrics_service, screen_service, tailscale_service, terminal_service
 
 
 def web_dir() -> Path:
@@ -84,6 +84,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     metrics_service.sampler.stop()
     screen_service.indicator.close()  # tira a faixa de aviso do PC ao encerrar
     screen_service.chat_window.close()
+    terminal_service.manager.close_all("O servidor do Paradgma foi encerrado.")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -105,7 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Todas as rotas ficam sob /api. Sem CORS: o front-end é servido na mesma origem.
     # Só /health e /pair funcionam sem sessão; o resto exige aparelho pareado.
-    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router):
+    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router):
         app.include_router(router, prefix="/api")
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

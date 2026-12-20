@@ -19,6 +19,7 @@ import sys
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -134,15 +135,24 @@ class ScreenIndicator:
     cair, a entrada padrão dela fecha e ela some sozinha.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        banner: Callable[[list[str]], str] = banner_text,
+        current_names: Callable[[], list[str]] | None = None,
+        on_empty: Callable[[], None] | None = None,
+    ) -> None:
         self._proc: subprocess.Popen[str] | None = None
         self._last = ""
         self._lock = threading.Lock()
+        # Também usada pelo terminal remoto (terminal_service), com outro texto.
+        self._banner = banner
+        self._current_names = current_names or (lambda: room.viewer_names())
+        self._on_empty = on_empty if on_empty is not None else (lambda: chat_window.close())
 
     def update(self, names: list[str]) -> None:
-        text = banner_text(names)
+        text = self._banner(names)
         if not text:
-            chat_window.close()  # ninguém vendo: a janela de chat do PC fecha junto
+            self._on_empty()  # tela: ninguém vendo, a janela de chat do PC fecha junto
         with self._lock:
             if not text:
                 self._stop()
@@ -177,7 +187,7 @@ class ScreenIndicator:
             time.sleep(2)
             if self._proc is not proc:
                 return
-            self.update(room.viewer_names())
+            self.update(self._current_names())
 
     def _stop(self) -> None:
         proc, self._proc, self._last = self._proc, None, ""

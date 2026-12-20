@@ -93,7 +93,7 @@ Regras dos controles de energia:
 - Antes de executar, o servidor grava o resultado da tarefa e envia o evento final ao smartphone, para que o usuário veja a confirmação antes da conexão cair.
 - `lock_pc` não interrompe o Paradgma: o servidor continua respondendo, mas `screenshot` passa a capturar a tela de bloqueio.
 
-O MVP **não** inclui ferramentas que modificam ou excluem arquivos, enviam arquivos ao smartphone, nem execução de comandos de shell.
+O MVP **não** inclui ferramentas que modificam ou excluem arquivos, enviam arquivos ao smartphone, nem execução de comandos de shell **pela IA**. O [terminal remoto](seguranca.md#terminal-remoto), usado pela pessoa, é opcional e vem desligado.
 
 ### 6. Confirmações
 
@@ -131,7 +131,7 @@ As proteções contra prompt injection dessa tela estão em [seguranca.md](segur
 | RAZIEL (Browser Agent) com automação (Playwright) | v0.3 |
 | Arquitetura multiagente | v0.3 |
 | Monitoramento ao vivo contínuo | v0.3 |
-| Execução de comandos de shell (lista permitida) | v0.3 |
+| Execução de comandos de shell pela IA (lista permitida) | v0.3 |
 | PC Memory (memória contextual) | v0.4 |
 | Workspaces | v0.4 |
 | Integração com Claude Code / OpenCode / MCP | v0.4 |

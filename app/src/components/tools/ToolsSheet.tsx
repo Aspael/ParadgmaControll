@@ -7,16 +7,18 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Spinner, cn } from "@/components/ui/primitives";
 import { RemoteScreenSheet } from "./RemoteScreenSheet";
+import { TerminalSheet } from "./TerminalSheet";
 import { VolumeSheet } from "./VolumeSheet";
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
-type ToolId = "volume" | "lock" | "screen" | "screenshot" | "suspend" | "shutdown";
+type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown";
 
 const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [
   { id: "volume", label: "Volume", icon: "volume" },
   { id: "lock", label: "Bloquear", icon: "lock" },
   { id: "screen", label: "Ver tela", icon: "monitor" },
   { id: "screenshot", label: "Captura", icon: "camera" },
+  { id: "terminal", label: "Terminal", icon: "terminal" },
   { id: "suspend", label: "Suspender", icon: "moon", danger: true },
   { id: "shutdown", label: "Desligar", icon: "power", danger: true },
 ];
@@ -29,6 +31,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [confirm, setConfirm] = useState<"suspend" | "shutdown" | "screenshot" | "screen" | null>(null);
   const [screenOpen, setScreenOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [busy, setBusy] = useState<ToolId | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [shot, setShot] = useState<Screenshot | null>(null);
@@ -59,6 +62,8 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
   function onTool(id: ToolId) {
     if (id === "volume") return setVolumeOpen(true);
+    // O próprio pop-up do terminal pede a permissão (senha gerada no PC).
+    if (id === "terminal") return setTerminalOpen(true);
     // Risco baixo: executa direto.
     if (id === "lock") return void run("lock", lockPc, "PC bloqueado.");
     // Risco médio/alto: pop-up de confirmação antes.
@@ -154,6 +159,8 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
       <VolumeSheet open={volumeOpen} onClose={() => setVolumeOpen(false)} />
 
       <RemoteScreenSheet open={screenOpen} onClose={() => setScreenOpen(false)} />
+
+      <TerminalSheet open={terminalOpen} onClose={() => setTerminalOpen(false)} />
 
       <ConfirmSheet
         open={confirm === "screen"}

@@ -181,6 +181,16 @@ class HistoryConfig(_Section):
     retention_days: int = Field(90, ge=1, le=3650)
 
 
+class TerminalConfig(_Section):
+    """Terminal remoto (docs/pt/seguranca.md, "Terminal remoto"). Desligado por padrão."""
+
+    enabled: bool = False
+    shell: Literal["cmd", "powershell"] = "cmd"
+    session_minutes: int = Field(30, ge=1, le=240)   # tempo máximo de uma sessão
+    idle_minutes: int = Field(10, ge=1, le=120)      # encerra se ficar parada
+    code_minutes: int = Field(5, ge=1, le=30)        # validade da senha gerada no PC
+
+
 class DevConfig(_Section):
     # Documentação em /api/docs e recarregamento automático. Nunca em uso normal.
     debug: bool = False
@@ -197,6 +207,7 @@ class Settings(BaseSettings):
     permissions: PermissionsConfig = PermissionsConfig()
     limits: LimitsConfig = LimitsConfig()
     history: HistoryConfig = HistoryConfig()
+    terminal: TerminalConfig = TerminalConfig()
     dev: DevConfig = DevConfig()
 
     @classmethod

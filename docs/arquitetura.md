@@ -157,7 +157,11 @@ Endpoints do MVP:
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Liga/desliga Claude Code, OpenCode, LangGraph ou agentes Python (v0.4) |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
-| `GET` | `/api/files/screenshots/{id}` | Baixa uma captura de tela gerada |
+| `GET` | `/api/screenshots/{id}.png` | Baixa uma captura de tela gerada (fica só na memória, 10 min, últimas 3); o app tem o botão **Baixar** |
+| `GET` | `/api/screen/frame.jpg` | Tela remota **somente visualização**: um quadro JPEG do monitor principal (até 1280 px) |
+| `GET` | `/api/screen/session?after={id}` | Quem está vendo a tela e as mensagens novas do chat |
+| `POST` | `/api/screen/chat` | Envia mensagem (texto puro, até 500 caracteres) aos aparelhos que estão vendo |
+| `POST` | `/api/screen/leave` | Sai da tela remota (o aviso no PC some quando ninguém mais está vendo) |
 
 Todas as rotas, exceto `/api/pair` e os arquivos estáticos, exigem sessão válida.
 
@@ -182,9 +186,12 @@ Responsável por montar a lista de programas exibida na tela inicial.
 
 | Grupo | Executáveis |
 |---|---|
-| Terminais e shells | `cmd.exe`, `powershell.exe`, `powershell_ise.exe`, `pwsh.exe`, `WindowsTerminal.exe`, `wt.exe`, `conhost.exe`, `bash.exe`, `wsl.exe`, `git-bash.exe`, `mintty.exe` |
-| Executores de script | `wscript.exe`, `cscript.exe`, `mshta.exe`, `rundll32.exe`, arquivos `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js` |
-| Administração do sistema | `regedit.exe`, `mmc.exe`, `gpedit.msc` e demais `.msc` |
+| Terminais e shells | `cmd.exe`, `powershell.exe`, `powershell_ise.exe`, `pwsh.exe`, `WindowsTerminal.exe`, `wt.exe`, `conhost.exe`, `bash.exe`, `wsl.exe`, `git-bash.exe`, `git-cmd.exe`, `mintty.exe`, distros WSL (`ubuntu.exe`...) |
+| Executores de script e interpretadores | `wscript.exe`, `cscript.exe`, `mshta.exe`, `rundll32.exe`, `python.exe`, `pythonw.exe`, `py.exe`, `node.exe`, `deno.exe`, `bun.exe`, `perl.exe`, `ruby.exe`, `php.exe`; arquivos `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js`, `.wsf`, `.hta`, `.cpl`, `.com`, `.reg`, `.msi` |
+| Administração do sistema | `regedit.exe`, `mmc.exe` e todos os `.msc`, `msconfig.exe`, `control.exe`, `taskmgr.exe`, `mdsched.exe`, `recoverydrive.exe`, `rstrui.exe`, `cleanmgr.exe`, `diskpart.exe`, `bcdedit.exe`, `msiexec.exe`, `psr.exe` e outros |
+| Binários do Windows usados em ataques | `regsvr32.exe`, `certutil.exe`, `bitsadmin.exe`, `msbuild.exe`, `wmic.exe`, `schtasks.exe`, `netsh.exe`, `reg.exe` e outros |
+
+Lista completa no código: `api/app/services/apps_service.py` (`BLOCKED_EXES`, `BLOCKED_EXTENSIONS`). Atalhos de desinstalação, ajuda e leia-me também ficam de fora.
 
 A lista só pode ser **ampliada**, e apenas no `config.toml` do próprio PC.
 

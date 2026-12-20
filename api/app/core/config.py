@@ -35,6 +35,12 @@ def config_dir() -> Path:
     return Path(base) / APP_DIR_NAME if base else Path.home() / ".config" / APP_DIR_NAME
 
 
+def data_dir() -> Path:
+    """Banco de dados e arquivos do servidor. PARADGMA_DATA_DIR muda o local (testes)."""
+    custom = os.environ.get("PARADGMA_DATA_DIR")
+    return Path(custom).expanduser() if custom else config_dir()
+
+
 def config_path() -> Path:
     custom = os.environ.get("PARADGMA_CONFIG")
     return Path(custom).expanduser() if custom else config_dir() / "config.toml"

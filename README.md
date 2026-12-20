@@ -72,6 +72,7 @@ Passo a passo e comandos: **[docs/tailscale.md](docs/tailscale.md)**. Sem Tailsc
 
 - O ParadgmaControll lê a lista de programas instalados (Menu Iniciar e registro do Windows).
 - **Terminais e ferramentas de execução ficam fora**: `cmd`, PowerShell, Windows Terminal, WSL/bash, Git Bash, editores de registro e executores de script. Eles não aparecem na lista e não podem ser abertos pela IA.
+- Cada programa aparece com o **ícone real**, extraído do próprio executável.
 - Cada programa recebe uma **categoria** (navegador, editor de código, música, vídeo, comunicação, jogos, escritório, outro).
 - Conforme a categoria, a interface mostra **sugestões**. Exemplo para navegador: "Pesquisar algo?", "Abrir um site?", "Abrir o YouTube?".
 - Tocar em uma sugestão preenche a mini conversa; o pedido só é enviado quando o usuário confirma.
@@ -84,7 +85,9 @@ Passo a passo e comandos: **[docs/tailscale.md](docs/tailscale.md)**. Sem Tailsc
 
 ### 4. Ferramentas
 
-Botões diretos, sem passar pela IA: **Volume** (controle deslizante 0–100%, mudo), **Bloquear**, **Captura de tela**, **Suspender** e **Desligar**. Suspender, desligar e captura pedem confirmação; desligar espera 60 segundos e pode ser cancelado.
+Botões diretos, sem passar pela IA: **Volume** (controle deslizante 0–100%, mudo), **Bloquear**, **Ver tela**, **Captura de tela** (com botão **Baixar**), **Suspender** e **Desligar**. Suspender, desligar, ver tela e captura pedem confirmação; desligar espera 60 segundos e pode ser cancelado.
+
+**Ver tela** mostra a tela do PC ao vivo, **somente para ver**: não dá para clicar nem digitar no PC. Enquanto alguém vê, o PC mostra uma faixa de aviso no topo da tela. Junto da tela há um **chat**: as mensagens abrem uma janela de chat no PC (com visual de terminal, mas que só mostra texto, nada é executado) onde quem está no PC pode responder, e também chegam aos outros aparelhos pareados que estão vendo. As mensagens não vão para a IA.
 
 ### 5. Agentes
 
@@ -128,6 +131,8 @@ Requer [Node.js](https://nodejs.org/) e [uv](https://docs.astral.sh/uv/). Na rai
 | `npm test` | Testes da API | — |
 
 Ctrl+C encerra tudo. Portas diferentes: `API_PORT=8001 APP_PORT=3001 npm run dev`.
+
+Na primeira vez, pareie o celular: rode `uv run python -m app pair` na pasta `api/`, abra o app no celular e digite o código de 8 caracteres.
 
 Para acessar pelo celular com HTTPS, publique a porta 8000 na tailnet (uma vez):
 

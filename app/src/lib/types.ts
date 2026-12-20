@@ -123,6 +123,27 @@ export interface VolumeState {
   muted: boolean;
 }
 
+export interface ScreenViewer {
+  id: string;
+  name: string;
+  /** true = este aparelho */
+  current: boolean;
+}
+
+export interface ScreenMessage {
+  id: number;
+  deviceName: string;
+  /** Texto puro (sempre exibido como texto, nunca como HTML). */
+  text: string;
+  sentAt: string;
+  mine: boolean;
+}
+
+export interface ScreenSession {
+  viewers: ScreenViewer[];
+  messages: ScreenMessage[];
+}
+
 export interface Screenshot {
   /** URL da imagem servida pela API (mesma origem). null na demonstração. */
   url: string | null;

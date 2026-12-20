@@ -51,14 +51,15 @@ function tiles(d: Dashboard): Tile[] {
 /** Carrega as métricas ao abrir a tela e quando o usuário pede (sem streaming contínuo). */
 export function useDashboard() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [insight, setInsight] = useState<Insight | null>(null);
+  // undefined = carregando; null = IA indisponível (o quadro some).
+  const [insight, setInsight] = useState<Insight | null | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setInsight(null);
+    setInsight(undefined);
     try {
       const d = await getDashboard();
       setDashboard(d);
@@ -155,6 +156,7 @@ export function MetricsView({
 
           <AlertList alerts={dashboard.alerts} onShowProcesses={onShowProcesses} />
 
+          {insight !== null && (
           <div className="rounded-xl border border-accent/30 bg-accent/5 p-3">
             <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-accent">
               <Icon name="sparkle" className="size-3.5" />
@@ -169,6 +171,7 @@ export function MetricsView({
               </p>
             )}
           </div>
+          )}
         </>
       )}
     </div>

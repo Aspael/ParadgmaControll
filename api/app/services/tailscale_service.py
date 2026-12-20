@@ -11,7 +11,9 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-from dataclasses import dataclass
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,8 @@ class TailscaleStatus:
     serving: bool = False
     # Outro destino já publicado na porta 443 (não é o Paradgma).
     other_target: str | None = None
+    # Outro servidor que responde em http:// (porta 80) no lugar do Paradgma, ex. IIS.
+    http_conflict: str | None = None
 
     @property
     def url(self) -> str | None:
@@ -59,6 +63,17 @@ class TailscaleStatus:
             out.append("O Paradgma ainda não está publicado na tailnet. Rode: paradgma tailscale up")
         return out
 
+    def warnings(self) -> list[str]:
+        """Não impedem o acesso por https://, mas confundem quem abre por http://."""
+        if not self.http_conflict or not self.dns_name:
+            return []
+        return [
+            f"http://{self.dns_name} abre outro servidor deste PC ({self.http_conflict}), não o Paradgma: "
+            f"use sempre {self.url}. Para http:// também funcionar, desative o servidor que ocupa a "
+            "porta 80 (IIS: Stop-Service W3SVC; Set-Service W3SVC -StartupType Disabled, como administrador) "
+            "e rode paradgma tailscale up."
+        ]
+
 
 def find_tailscale() -> str | None:
     found = shutil.which("tailscale")
@@ -84,11 +99,11 @@ def _target(port: int) -> str:
     return f"http://127.0.0.1:{port}"
 
 
-def _proxies_on_443(serve: dict[str, Any]) -> list[str]:
-    """Destinos publicados na porta HTTPS 443 (rota "/")."""
+def _proxies_on(serve: dict[str, Any], tcp_port: int = 443) -> list[str]:
+    """Destinos publicados na porta 443 (ou outra) do Tailscale (rota "/")."""
     targets = []
     for host_port, web in (serve.get("Web") or {}).items():
-        if not str(host_port).endswith(":443"):
+        if not str(host_port).endswith(f":{tcp_port}"):
             continue
         root = (web.get("Handlers") or {}).get("/") or {}
         if root.get("Proxy"):
@@ -103,7 +118,7 @@ def _is_ours(target: str, port: int) -> bool:
 def parse_status(status: dict[str, Any], serve: dict[str, Any], port: int) -> TailscaleStatus:
     running = status.get("BackendState") == "Running"
     dns = ((status.get("Self") or {}).get("DNSName") or "").rstrip(".") or None
-    targets = _proxies_on_443(serve)
+    targets = _proxies_on(serve)
     ours = any(_is_ours(t, port) for t in targets)
     other = next((t for t in targets if not _is_ours(t, port)), None)
     return TailscaleStatus(
@@ -114,6 +129,35 @@ def parse_status(status: dict[str, Any], serve: dict[str, Any], port: int) -> Ta
         serving=ours,
         other_target=None if ours else other,
     )
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+
+def probe_http(dns_name: str) -> str | None:
+    """Quem responde em http://<pc>.ts.net (porta 80), se não for o Paradgma.
+
+    O Paradgma ali redireciona para https:// (ver app.main.https_redirect_url).
+    Se nada responde, tudo bem: o navegador só mostra erro. Se outro servidor
+    responde (ex.: o IIS do Windows, que ocupa a porta 80 de todas as redes),
+    devolve o nome dele.
+    """
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        with opener.open(f"http://{dns_name}/api/health", timeout=3) as r:  # noqa: S310
+            headers, body = r.headers, r.read(2048)
+    except urllib.error.HTTPError as err:
+        headers, body = err.headers, b""
+        location = err.headers.get("Location", "")
+        if err.code in (301, 302, 307, 308) and location.startswith(f"https://{dns_name}"):
+            return None
+    except (OSError, ValueError):
+        return None
+    if b'"status"' in body and b'"version"' in body:
+        return None
+    return headers.get("Server") or "outro servidor"
 
 
 def get_status(port: int) -> TailscaleStatus:
@@ -127,7 +171,17 @@ def get_status(port: int) -> TailscaleStatus:
         serve = json.loads(_run(["serve", "status", "--json"]) or "{}")
     except (TailscaleError, json.JSONDecodeError):
         serve = {}
-    return parse_status(status, serve, port)
+    parsed = parse_status(status, serve, port)
+    if parsed.running and parsed.dns_name:
+        conflict = probe_http(parsed.dns_name)
+        if conflict:
+            parsed = replace(parsed, http_conflict=conflict)
+    return parsed
+
+
+def _serve_http(serve: dict[str, Any], port: int) -> bool:
+    """A porta 80 do Tailscale está livre ou já é do Paradgma?"""
+    return all(_is_ours(t, port) for t in _proxies_on(serve, 80))
 
 
 def enable_serve(port: int) -> TailscaleStatus:
@@ -147,6 +201,14 @@ def enable_serve(port: int) -> TailscaleStatus:
             "https://login.tailscale.com/admin/dns e rode de novo."
         )
     _run(["serve", "--bg", "--yes", _target(port)])
+    # http:// também chega ao Paradgma, que redireciona para https://. Se a porta 80
+    # do Tailscale já publica outra coisa, não mexe.
+    try:
+        serve = json.loads(_run(["serve", "status", "--json"]) or "{}")
+        if _serve_http(serve, port):
+            _run(["serve", "--bg", "--yes", "--http=80", _target(port)])
+    except (TailscaleError, json.JSONDecodeError):
+        pass
     return get_status(port)
 
 
@@ -154,4 +216,10 @@ def disable_serve(port: int) -> TailscaleStatus:
     """Para de publicar o Paradgma (só se for ele que estiver na porta 443)."""
     if get_status(port).serving:
         _run(["serve", "--https=443", "off"])
+        try:
+            serve = json.loads(_run(["serve", "status", "--json"]) or "{}")
+            if _proxies_on(serve, 80) and _serve_http(serve, port):
+                _run(["serve", "--http=80", "off"])
+        except (TailscaleError, json.JSONDecodeError):
+            pass
     return get_status(port)

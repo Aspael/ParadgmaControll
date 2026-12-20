@@ -62,10 +62,12 @@ def _load() -> Settings:
 def _print_tailscale(status: TailscaleStatus) -> None:
     if status.ready:
         print(f"  Tailscale:  pronto → {status.url}")
-        return
-    print("  Tailscale:  não está pronto")
-    for problem in status.problems():
-        print(f"    - {problem}")
+    else:
+        print("  Tailscale:  não está pronto")
+        for problem in status.problems():
+            print(f"    - {problem}")
+    for warning in status.warnings():
+        print(f"    ! {warning}")
 
 
 def _server_running(port: int) -> bool:

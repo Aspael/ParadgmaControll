@@ -42,3 +42,11 @@ def test_https_certificates_disabled() -> None:
 
 def test_not_installed() -> None:
     assert "não encontrado" in TailscaleStatus(installed=False).problems()[0]
+
+
+def test_http_conflict_is_a_warning_not_a_problem() -> None:
+    s = parse_status(STATUS, serve_to("http://127.0.0.1:8000"), 8000)
+    s = TailscaleStatus(**{**s.__dict__, "http_conflict": "Microsoft-IIS/10.0"})
+    assert s.ready and s.problems() == []
+    assert "Microsoft-IIS/10.0" in s.warnings()[0]
+    assert "https://meu-pc.tail1234.ts.net" in s.warnings()[0]

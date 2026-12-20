@@ -3,8 +3,10 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -42,6 +44,27 @@ def allowed_hosts(settings: Settings) -> list[str]:
     if settings.network.public_host:  # [network] public_url do config.toml
         hosts.add(settings.network.public_host)
     return sorted(hosts)
+
+
+def https_redirect_url(request: Request) -> str | None:
+    """Endereço https:// para quem abriu o app por http:// na tailnet.
+
+    O `tailscale serve` repassa as duas portas para cá: pela 443 (HTTPS) manda
+    `X-Forwarded-Proto: https`; pela 80 (HTTP) não manda esse cabeçalho. Sem
+    HTTPS o cookie de sessão (Secure) não é salvo, então redireciona.
+    Só vale para pedidos que vieram por proxy (X-Forwarded-For) com Host *.ts.net;
+    o acesso direto por 127.0.0.1 não muda.
+    """
+    if "x-forwarded-for" not in request.headers:
+        return None
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+    hostname = urlsplit(f"//{host}").hostname or ""
+    if not hostname.endswith(".ts.net"):
+        return None
+    if request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https":
+        return None
+    query = f"?{request.url.query}" if request.url.query else ""
+    return f"https://{hostname}{request.url.path}{query}"
 
 
 @asynccontextmanager
@@ -89,6 +112,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
         return response
+
+    @app.middleware("http")
+    async def tailnet_https_redirect(request: Request, call_next) -> Response:  # type: ignore[no-untyped-def]
+        target = https_redirect_url(request)
+        if target:
+            return RedirectResponse(target, status_code=308)
+        return await call_next(request)
 
     # Front-end na mesma origem: https://<pc>.ts.net/ abre o app, /api/... a API.
     web = web_dir()

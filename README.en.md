@@ -7,18 +7,22 @@
 </p>
 
 <p align="center">
-  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ea580c">
-  <img alt="Open source" src="https://img.shields.io/badge/open%20source-yes-ea580c">
-  <img alt="Status" src="https://img.shields.io/badge/status-MVP%20in%20development-c2410c">
+  <img src="docs/assets/readme/badge-windows.svg" alt="Windows 10 e 11" height="30">
+  <img src="docs/assets/readme/badge-opensource-en.svg" alt="open source" height="30">
+  <img src="docs/assets/readme/badge-mvp-en.svg" alt="MVP" height="30">
 </p>
 
-<h3 align="center">Your computer, in your pocket.</h3>
+<p align="center">
+  <img src="docs/assets/readme/tagline-en.svg" width="100%" alt="Your computer, in your pocket.">
+</p>
 
 <p align="center">
 <b>Paradgma</b> turns your smartphone into a smart remote control for your PC.<br>
 Keep an eye on the computer, fix problems and ask for tasks in plain language, from anywhere,<br>
 without exposing anything to the internet.
 </p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 <table>
 <tr>
@@ -27,17 +31,19 @@ without exposing anything to the internet.
 
 ### What you can do
 
-- 📊 **Check the PC's health**: CPU, memory, disk, battery and temperature, with alerts explained in plain language
-- 🧩 **Look after programs**: see what is open, launch programs and close the one that froze
-- 🔧 **Quick controls**: volume, lock, screenshot, sleep and shut down
-- 🖥️ **See the PC screen** live, with a chat between the phone and whoever is at the computer
-- 💬 **Ask the AI**: "open Chrome and search for cake recipes"
-- 🤖 **Follow AI agents** such as Claude Code and OpenCode running on the PC
-- ⌨️ **Remote terminal** (optional), unlocked by a password generated on the PC itself
+- **Check the PC's health**: CPU, memory, disk, battery and temperature, with alerts explained in plain language
+- **Look after programs**: see what is open, launch programs and close the one that froze
+- **Quick controls**: volume, lock, screenshot, sleep and shut down
+- **See the PC screen** live, with a chat between the phone and whoever is at the computer
+- **Ask the AI**: "open Chrome and search for cake recipes"
+- **Follow AI agents** such as Claude Code and OpenCode running on the PC
+- **Remote terminal** (optional), unlocked by a password generated on the PC itself
 
 </td>
 </tr>
 </table>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## What it is for
 
@@ -54,38 +60,55 @@ Your PC stays on doing important things while you are away from it. Paradgma let
 
 All of that **without opening router ports** and **without making the PC visible on the internet**.
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Who it is for
 
-- 🎓 **Students and developers** who leave builds, tests, downloads or training runs going on the PC.
-- 🤖 **People who use AI agents** (Claude Code, OpenCode, LangGraph) and want to follow their work away from the desk.
-- 🎮 **Gamers and content creators** who want to shut the PC down after a download or a render.
-- 🏠 **People who use their PC as a home server** and need a quick view of what is going on.
-- 🔐 **Privacy-minded people** who do not want their computer exposed to the internet.
+- **Students and developers** who leave builds, tests, downloads or training runs going on the PC.
+- **People who use AI agents** (Claude Code, OpenCode, LangGraph) and want to follow their work away from the desk.
+- **Gamers and content creators** who want to shut the PC down after a download or a render.
+- **People who use their PC as a home server** and need a quick view of what is going on.
+- **Privacy-minded people** who do not want their computer exposed to the internet.
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## How it works
 
-```text
-   📱 Smartphone   ──────  private, encrypted network  ──────   💻 PC
-   (the remote)              (Tailscale, only your devices)      (where everything happens)
-```
+<p align="center">
+  <img src="docs/assets/readme/how-it-works-en.svg" width="100%" alt="Phone, private Tailscale network and PC">
+</p>
 
 1. **Install it on the PC.** Paradgma runs on your Windows computer.
 2. **Connect your phone** to your private Tailscale network and open the PC's address in the browser. Paradgma runs in the browser: on the phone, only the Tailscale app is needed.
 3. **Pair once** by typing an 8-letter code shown on the PC, like a two-step verification code.
 4. **Done:** at home, at work or on mobile data, the phone becomes the computer's remote control.
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Security first
 
 A program that controls your computer has to be trustworthy. That is why Paradgma was designed this way from day one:
 
-- 🔒 **Nothing exposed to the internet.** Only your devices, on your private network, can reach the PC, always over HTTPS.
-- 🔑 **Paired devices only.** Each phone joins once, with a code that lasts 5 minutes and works only once.
-- 🧠 **The AI does not act on its own.** It only uses predefined actions checked by the code, and sensitive actions ask for your confirmation on the phone.
-- 🛡️ **Protected against AI tricks.** Program names and web pages are treated as data, never as orders.
-- 👀 **Never silent.** When the PC's screen or terminal is being used remotely, the PC shows a warning.
-- ⌨️ **Terminal only with authorization.** It is disabled by default and every access needs a password generated on the PC itself.
+- **Nothing exposed to the internet.** Only your devices, on your private network, can reach the PC, always over HTTPS.
+- **Paired devices only.** Each phone joins once, with a code that lasts 5 minutes and works only once.
+- **The AI does not act on its own.** It only uses predefined actions checked by the code, and sensitive actions ask for your confirmation on the phone.
+- **Protected against AI tricks.** Program names and web pages are treated as data, never as orders.
+- **Never silent.** When the PC's screen or terminal is being used remotely, the PC shows a warning.
+- **Terminal only with authorization.** It is disabled by default and every access needs a password generated on the PC itself.
 
 Want the details? See the [full security model](docs/en/security.md).
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
+## Tech stack
+
+Everything runs on your PC: a Python server serves the phone app and the API at the same address, and Tailscale carries that address, over HTTPS, only to your devices.
+
+<p align="center">
+  <img src="docs/assets/readme/stack-en.svg" width="100%" alt="Tech stack: Python, FastAPI, SQLite, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI and Anthropic">
+</p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Screens
 
@@ -112,6 +135,8 @@ Want the details? See the [full security model](docs/en/security.md).
 
 <sub>Demo-mode screens with simulated data; the interface is in Portuguese. There is also a pure-black AMOLED theme for OLED screens.</sub>
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Where we are going
 
 | Version | What is coming |
@@ -124,15 +149,19 @@ Want the details? See the [full security model](docs/en/security.md).
 
 The full vision is in [Idea](docs/en/idea.md).
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Get started
 
 You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](https://tailscale.com)** account. The AI works with **OpenAI** or **Anthropic**.
 
 <p>
-  <a href="docs/en/installation.md"><b>📦 Installation guide</b></a> ·
-  <a href="docs/en/features.md"><b>✨ Features in detail</b></a> ·
-  <a href="docs/en/README.md"><b>📚 All the documentation</b></a>
+  <a href="docs/en/installation.md"><b>Installation guide</b></a> ·
+  <a href="docs/en/features.md"><b>Features in detail</b></a> ·
+  <a href="docs/en/README.md"><b>All the documentation</b></a>
 </p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Documentation
 

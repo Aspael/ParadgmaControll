@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="150" viewBox="0 0 1280 150" role="img" aria-label="Your computer, in your pocket. Control your PC from your phone, with AI, safely.">
+  <defs>
+    <linearGradient id="ink" x1="0" x2="1">
+      <stop offset="0" stop-color="#2a1d14"/>
+      <stop offset=".55" stop-color="#c2410c"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <clipPath id="reveal">
+      <rect x="280.0" y="0" width="0" height="150">
+        <animate attributeName="width" values="0.0;24.0;48.0;72.0;96.0;120.0;144.0;168.0;192.0;216.0;240.0;264.0;288.0;312.0;336.0;360.0;384.0;408.0;432.0;456.0;480.0;504.0;528.0;552.0;576.0;600.0;624.0;648.0;672.0;696.0;720.0;720.0;0.0" keyTimes="0.0000;0.0133;0.0267;0.0400;0.0533;0.0667;0.0800;0.0933;0.1067;0.1200;0.1333;0.1467;0.1600;0.1733;0.1867;0.2000;0.2133;0.2267;0.2400;0.2533;0.2667;0.2800;0.2933;0.3067;0.3200;0.3333;0.3467;0.3600;0.3733;0.3867;0.4000;0.8800;1.0000" dur="7.0s" calcMode="discrete" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
+  <text clip-path="url(#reveal)" x="280.0" y="70" font-family="ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace" font-size="40" font-weight="700" fill="url(#ink)" textLength="720.0">Your computer, in your pocket.</text>
+  <rect x="282.0" y="38" width="4" height="42" rx="2" fill="#f97316">
+    <animate attributeName="x" values="282.0;306.0;330.0;354.0;378.0;402.0;426.0;450.0;474.0;498.0;522.0;546.0;570.0;594.0;618.0;642.0;666.0;690.0;714.0;738.0;762.0;786.0;810.0;834.0;858.0;882.0;906.0;930.0;954.0;978.0;1002.0;1002.0;282.0" keyTimes="0.0000;0.0133;0.0267;0.0400;0.0533;0.0667;0.0800;0.0933;0.1067;0.1200;0.1333;0.1467;0.1600;0.1733;0.1867;0.2000;0.2133;0.2267;0.2400;0.2533;0.2667;0.2800;0.2933;0.3067;0.3200;0.3333;0.3467;0.3600;0.3733;0.3867;0.4000;0.8800;1.0000" dur="7.0s" calcMode="discrete" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0" dur=".8s" calcMode="discrete" repeatCount="indefinite"/>
+  </rect>
+  <text x="640.0" y="118" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="18" fill="#8a6a55" opacity="0">Control your PC from your phone, with AI, safely.
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.38;0.48;0.88;1" dur="7.0s" repeatCount="indefinite"/>
+  </text>
+</svg>

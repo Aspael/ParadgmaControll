@@ -94,7 +94,7 @@ Tip: in the phone's browser, use **Add to Home Screen** to open it like an app.
 | Command | What it does |
 |---|---|
 | `paradgma tailscale status` | Says whether it is ready and, if not, what is missing |
-| `paradgma tailscale up` | Publishes `127.0.0.1:8000` over HTTPS on the tailnet |
+| `paradgma tailscale up` | Publishes `127.0.0.1:8000` over HTTPS on the tailnet (plus `http://`, which redirects to `https://`) |
 | `paradgma tailscale down` | Removes the publication (only if it is Paradgma's) |
 
 ### Tailscale
@@ -121,6 +121,7 @@ Tip: in the phone's browser, use **Add to Home Screen** to open it like an app.
 | "A porta 443 do Tailscale já publica …" (Tailscale port 443 already publishes …) | Another service is already using `tailscale serve` | Remove it with `tailscale serve --https=443 off` if you don't need it |
 | Error 400 "Invalid host header" | Access through an address that is not allowed | Use the `*.ts.net` address or `127.0.0.1` |
 | Error **502** or blank page at the `*.ts.net` address | Tailscale is ready, but Paradgma is not running on the PC (nothing on port 8000) | Run `paradgma start` and leave the terminal open |
+| The **IIS** (Windows) page or another site shows up instead of the app | The address was opened with `http://`. Paradgma is published on `https://`; port 80 (`http://`) is taken by IIS, which listens on every network of the PC | Always use `https://`. To make `http://` lead to the app too, disable IIS (PowerShell as administrator: `Stop-Service W3SVC; Set-Service W3SVC -StartupType Disabled`) and run `paradgma tailscale up`: `http://` then redirects to `https://` |
 | You land on the pairing screen | Device not paired yet or session expired | Run `paradgma generate` on the PC and enter the code |
 | The PC disappears from the tailnet | PC asleep or turned off | Turn on/wake the PC (Wake-on-LAN comes later) |
 

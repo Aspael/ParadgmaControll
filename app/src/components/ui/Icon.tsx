@@ -38,6 +38,7 @@ const PATHS = {
   game: "M6 9h12a3 3 0 0 1 3 3v2a3 3 0 0 1-5.2 2L14 14h-4l-1.8 2A3 3 0 0 1 3 14v-2a3 3 0 0 1 3-3ZM8 11v2M7 12h2M16 11.5v.01M18 12.5v.01",
   doc: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
   monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
+  terminal: "M3 5h18v14H3zM7 9l3 3-3 3M13 15h4",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",

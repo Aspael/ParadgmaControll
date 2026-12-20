@@ -13,6 +13,7 @@ dependencies = [
     "pycaw>=20260927",
     "mss>=10.2.0",
     "pillow>=13.0.0",
+    "pywinpty>=2.0 ; sys_platform == 'win32'",
 ]
 
 # Comando "paradgma" (paradgma start, paradgma pair, paradgma devices...).

@@ -93,7 +93,7 @@ Rules for the power controls:
 - Before running, the server saves the task result and sends the final event to the smartphone, so the user sees the confirmation before the connection drops.
 - `lock_pc` does not interrupt Paradgma: the server keeps responding, but `screenshot` starts capturing the lock screen.
 
-The MVP does **not** include tools that modify or delete files, send files to the smartphone, or run shell commands.
+The MVP does **not** include tools that modify or delete files, send files to the smartphone, or run shell commands **by the AI**. The [remote terminal](security.md#remote-terminal), used by the person, is optional and disabled by default.
 
 ### 6. Confirmations
 
@@ -131,7 +131,7 @@ The prompt injection protections for this screen are in [security.md](security.m
 | RAZIEL (Browser Agent) with automation (Playwright) | v0.3 |
 | Multi-agent architecture | v0.3 |
 | Continuous live monitoring | v0.3 |
-| Running shell commands (allowlist) | v0.3 |
+| Running shell commands by the AI (allowlist) | v0.3 |
 | PC Memory (contextual memory) | v0.4 |
 | Workspaces | v0.4 |
 | Integration with Claude Code / OpenCode / MCP | v0.4 |

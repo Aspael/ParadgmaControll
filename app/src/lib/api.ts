@@ -26,6 +26,9 @@ import type {
   ScreenSession,
   Screenshot,
   TaskEvent,
+  TerminalOpened,
+  TerminalOutput,
+  TerminalStatus,
   TaskSummary,
   VolumeState,
 } from "./types";
@@ -305,4 +308,135 @@ export async function sendScreenChat(text: string): Promise<ScreenMessage> {
 export async function leaveScreen(): Promise<void> {
   if (isDemoMode()) return;
   await request("/api/screen/leave", { method: "POST", keepalive: true }).catch(() => undefined);
+}
+
+// --- Terminal remoto ---
+// O celular pede acesso; no PC, `paradgma remote terminal authorize` mostra a senha.
+// As rotas usam o token da sessão (X-Terminal-Token), que só existe na memória da página.
+// Um 401 aqui quer dizer "sessão do terminal encerrada", não "aparelho não pareado":
+// por isso não usam request(), que leva ao pareamento.
+
+async function terminalRequest<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    ...init,
+    headers: { "Content-Type": "application/json", ...(token ? { "X-Terminal-Token": token } : {}) },
+  });
+  if (!res.ok) {
+    let message = `Erro ${res.status}`;
+    try {
+      const body = (await res.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") message = body.detail;
+    } catch {
+      // resposta sem JSON
+    }
+    throw new TerminalApiError(res.status, message);
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
+
+export class TerminalApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// Demonstração: um "cmd" de mentira que só repete o que é digitado. Nada é executado.
+const demoTerm = { buf: "", line: "", waiters: [] as (() => void)[], closed: null as string | null };
+const DEMO_PROMPT = "C:\\Users\\voce>";
+function demoEmit(text: string) {
+  demoTerm.buf += text;
+  demoTerm.waiters.splice(0).forEach((w) => w());
+}
+
+export async function getTerminalStatus(): Promise<TerminalStatus> {
+  if (isDemoMode()) {
+    await delay(200);
+    return { enabled: true, shell: "cmd", sessionMinutes: 30, idleMinutes: 10, codeMinutes: 5, pending: false };
+  }
+  return terminalRequest("/api/terminal/status");
+}
+
+export async function requestTerminal(): Promise<void> {
+  if (isDemoMode()) return delay(400);
+  return terminalRequest("/api/terminal/request", { method: "POST" });
+}
+
+export async function openTerminal(code: string, cols: number, rows: number): Promise<TerminalOpened> {
+  if (isDemoMode()) {
+    await delay(600);
+    if (code.replace(/[^a-z0-9]/gi, "").length !== 8) throw new TerminalApiError(403, "Senha inválida ou expirada. Gere outra no PC.");
+    demoTerm.buf = "";
+    demoTerm.line = "";
+    demoTerm.closed = null;
+    demoEmit(
+      "Microsoft Windows [versão 10.0]\r\n(c) Microsoft Corporation. Todos os direitos reservados.\r\n\r\n" +
+        "\x1b[33mModo demonstração: nada é executado no PC.\x1b[0m\r\n\r\n" +
+        DEMO_PROMPT,
+    );
+    return { token: "demo", shell: "cmd", sessionMinutes: 30, idleMinutes: 10 };
+  }
+  return terminalRequest("/api/terminal/open", { method: "POST", body: JSON.stringify({ code, cols, rows }) });
+}
+
+export async function readTerminal(token: string, after: number, signal?: AbortSignal): Promise<TerminalOutput> {
+  if (isDemoMode()) {
+    if (demoTerm.buf.length <= after && !demoTerm.closed) {
+      await new Promise<void>((resolve) => {
+        const t = setTimeout(resolve, 20000);
+        demoTerm.waiters.push(() => {
+          clearTimeout(t);
+          resolve();
+        });
+        signal?.addEventListener("abort", () => resolve());
+      });
+    }
+    return { data: demoTerm.buf.slice(after), next: demoTerm.buf.length, closed: !!demoTerm.closed, reason: demoTerm.closed };
+  }
+  return terminalRequest(`/api/terminal/output?after=${after}&wait=20`, { signal }, token);
+}
+
+export async function sendTerminalInput(token: string, data: string): Promise<void> {
+  if (isDemoMode()) {
+    for (const ch of data) {
+      if (ch === "\r") {
+        const cmd = demoTerm.line.trim();
+        demoTerm.line = "";
+        demoEmit("\r\n" + (cmd ? `'${cmd}' não foi executado (modo demonstração).\r\n` : "") + "\r\n" + DEMO_PROMPT);
+      } else if (ch === "\x7f") {
+        if (demoTerm.line) {
+          demoTerm.line = demoTerm.line.slice(0, -1);
+          demoEmit("\b \b");
+        }
+      } else if (ch === "\x03") {
+        demoTerm.line = "";
+        demoEmit("^C\r\n\r\n" + DEMO_PROMPT);
+      } else if (ch >= " ") {
+        demoTerm.line += ch;
+        demoEmit(ch);
+      }
+    }
+    return;
+  }
+  return terminalRequest("/api/terminal/input", { method: "POST", body: JSON.stringify({ data }) }, token);
+}
+
+export async function resizeTerminal(token: string, cols: number, rows: number): Promise<void> {
+  if (isDemoMode()) return;
+  await terminalRequest("/api/terminal/resize", { method: "POST", body: JSON.stringify({ cols, rows }) }, token).catch(
+    () => undefined,
+  );
+}
+
+/** Encerra a sessão (ao fechar a tela do terminal). */
+export async function closeTerminal(token: string): Promise<void> {
+  if (isDemoMode()) {
+    demoTerm.closed = "Sessão encerrada no celular.";
+    demoEmit("");
+    return;
+  }
+  await terminalRequest("/api/terminal/close", { method: "POST", keepalive: true }, token).catch(() => undefined);
 }

@@ -90,7 +90,7 @@ Fora do escopo: um atacante que já tem acesso físico ou de administrador ao co
 
 ### 4. Ferramentas
 
-- **Sem shell livre.** Não existe ferramenta `run_command(cmd: str)` no MVP. Se for adicionada no futuro (v0.3), será com lista de comandos permitidos, desabilitada por padrão e sempre com confirmação.
+- **Sem shell livre para a IA.** Não existe ferramenta `run_command(cmd: str)` no MVP: a IA nunca executa comandos de shell. Se for adicionada no futuro (v0.3), será com lista de comandos permitidos, desabilitada por padrão e sempre com confirmação. A única exceção é o [terminal remoto](#terminal-remoto), usado pela **pessoa**, nunca pela IA, desligado por padrão e liberado por senha gerada no PC.
 - **Argumentos validados** por esquema Pydantic antes da execução.
 - **Apps:** `open_app` aceita apenas identificadores da lista de apps conhecidos/permitidos, nunca um caminho de executável arbitrário.
 - **Parar processo pela interface:** é uma ação direta do usuário (sem IA), sempre precedida do pop-up "Deseja realmente parar?". O back-end só para processos **do próprio usuário logado**; recusa os de outros usuários e serviços (dono `SYSTEM` ou ilegível), os do sistema e do antivírus (`System`, `MemCompression`, `csrss.exe`, `wininit.exe`, `winlogon.exe`, `services.exe`, `lsass.exe`, `smss.exe`, `svchost.exe`, `explorer.exe`, `dwm.exe`, `MsMpEng.exe`...), o Tailscale e o próprio Paradgma (incluindo os processos que o iniciaram). Pela IA, parar um processo continua sendo `close_app` com confirmação (`MEDIUM`).
@@ -253,6 +253,24 @@ Por ser um projeto open source, deve existir um arquivo `SECURITY.md` na raiz do
 - **Chat:** entre os aparelhos pareados que estão vendo a tela **e quem está no PC**. No PC, as mensagens aparecem numa janela de chat com visual de terminal (`app/screen_chat_window.py`), que **não é o cmd**: só exibe texto e devolve o que a pessoa digita como mensagem; nada é executado. (Abrir o cmd de verdade foi descartado: o texto da mensagem viraria comando, ex. `oi & del arquivo`.) A janela abre assim que um aparelho começa a ver a tela (quem está no PC já pode escrever primeiro, no campo `PC >` com Enter ou o botão Enviar) e fecha quando ninguém mais está vendo.
 - Mensagens: Texto puro (até 500 caracteres, caracteres invisíveis e de inversão removidos), exibido como texto, nunca como HTML. Fica só na memória (últimas 100 mensagens) e **nunca é enviado à IA**.
 - Os quadros e capturas têm `Cache-Control: no-store` e exigem sessão válida.
+
+## Terminal remoto
+
+Abre o `cmd` (ou o PowerShell) do PC no celular. É uma exceção consciente à regra "sem shell livre": quem usa o terminal tem **controle total do PC**, com as permissões do usuário do Windows que roda o Paradgma. Por isso:
+
+- **Desligado por padrão.** Só funciona com `[terminal] enabled = true` no `api/config.toml` ([configuração](configuracao.md#terminal)). Desligado, as rotas respondem 403 e o celular explica como ativar.
+- **Só para a pessoa, nunca para a IA.** Não existe ferramenta de terminal para a IA; o terminal só é aberto pelo botão **Ferramentas > Terminal**.
+- **Cada acesso exige alguém no PC.** O fluxo é:
+  1. no celular (aparelho já pareado), **Pedir acesso ao terminal**;
+  2. no PC, `paradgma remote terminal` mostra quem pediu e `paradgma remote terminal authorize` gera a **senha**;
+  3. a pessoa digita a senha no celular e o terminal abre.
+- **Senha:** 8 caracteres (mesmo alfabeto do pareamento), vale 5 minutos (`code_minutes`), uso único e **só para o aparelho que pediu**: outro aparelho pareado não consegue usá-la. No banco fica só o hash SHA-256. Gerar outra senha invalida a anterior. 5 tentativas por minuto; 10 erros bloqueiam o aparelho por 15 minutos.
+- **Sessão curta e só na memória:** o celular recebe um token que fica só na memória da página (cabeçalho `X-Terminal-Token`), nunca em cookie ou `localStorage`. Fechar o pop-up, a aba ou o navegador encerra a sessão. Ela também termina depois de `session_minutes` (30 min), `idle_minutes` parada (10 min), quando o aparelho é removido, quando o terminal é desativado ou com `paradgma remote terminal close`. No máximo 3 terminais abertos ao mesmo tempo, um por aparelho.
+- **Nunca em silêncio:** enquanto houver terminal aberto, o PC mostra uma faixa vermelha ("Terminal deste PC aberto remotamente por ..."), igual à da tela remota. Cada abertura e fechamento vai para o Histórico (sem os comandos digitados).
+- **Proteções HTTP:** as rotas exigem aparelho pareado, e as que enviam algo (`request`, `open`, `input`, `resize`, `close`) passam pela verificação de origem (CSRF). O terminal não herda as variáveis `PARADGMA_*` do servidor (configuração e chaves de IA).
+- **Transporte:** a saída vem por long-polling (`GET /api/terminal/output`), e o que é digitado vai por `POST /api/terminal/input`, tudo dentro do HTTPS da tailnet.
+
+Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o com `paradgma devices revoke <id>`: o terminal aberto nele fecha em até 2 segundos.
 
 ## Detecção de agentes
 

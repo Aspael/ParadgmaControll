@@ -164,3 +164,31 @@ export interface Screenshot {
   url: string | null;
   takenAt: string;
 }
+
+// --- Terminal remoto (desligado por padrão; liberado por senha gerada no PC) ---
+
+export interface TerminalStatus {
+  /** false = o dono do PC não ativou [terminal] enabled no config.toml. */
+  enabled: boolean;
+  shell: "cmd" | "powershell";
+  sessionMinutes: number;
+  idleMinutes: number;
+  codeMinutes: number;
+  /** Este aparelho já pediu acesso e espera a senha. */
+  pending: boolean;
+}
+
+export interface TerminalOpened {
+  /** Token da sessão: só na memória da página, nunca salvo. */
+  token: string;
+  shell: string;
+  sessionMinutes: number;
+  idleMinutes: number;
+}
+
+export interface TerminalOutput {
+  data: string;
+  next: number;
+  closed: boolean;
+  reason?: string | null;
+}

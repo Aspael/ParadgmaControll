@@ -10,7 +10,7 @@ api/
 │   ├── main.py                 # cria o FastAPI, middlewares, rotas em /api, serve o app
 │   ├── screen_indicator.py     # faixa "sua tela está sendo vista" (processo separado)
 │   ├── screen_chat_window.py   # janela de chat no PC (só texto, não é o cmd)
-│   ├── __main__.py             # linha de comando: start, config, tailscale, pair, devices
+│   ├── __main__.py             # linha de comando: start, config, tailscale, pair, devices, remote terminal
 │   ├── core/
 │   │   ├── config.py           # lê e valida o config.toml
 │   │   ├── db.py               # SQLite (aparelhos, códigos, histórico, categorias)
@@ -21,6 +21,7 @@ api/
 │   │   ├── system.py           # /api/dashboard, /api/processes, /api/apps
 │   │   ├── pc.py               # /api/volume, /api/power/*, /api/screenshot
 │   │   ├── screen.py           # /api/screen/* (tela remota só para ver + chat)
+│   │   ├── terminal.py         # /api/terminal/* (terminal remoto, liberado por senha do PC)
 │   │   └── tasks.py            # /api/tasks (histórico), /api/integrations
 │   └── services/               # lógica da aplicação, sem nada de HTTP
 │       ├── auth_service.py     # pareamento e sessões (só hashes no banco)
@@ -28,6 +29,7 @@ api/
 │       ├── process_service.py  # lista e "Parar" (só processos do usuário)
 │       ├── apps_service.py     # Menu Iniciar, bloqueio de terminais, categorias
 │       ├── pc_service.py       # volume (pycaw), energia, captura (mss)
+│       ├── terminal_service.py # terminal remoto: pedidos, senhas, sessões do cmd (pywinpty)
 │       ├── screen_service.py   # quem está vendo, chat e a faixa de aviso no PC
 │       ├── history_service.py  # histórico de ações
 │       ├── winfiles.py         # atalhos .lnk e nome original do executável
@@ -53,6 +55,7 @@ Todas exigem um aparelho pareado, menos `/api/health` e `/api/pair`. Requisiçõ
 | `POST /api/power/lock` · `suspend` · `shutdown` · `shutdown/cancel` | Bloquear, suspender, desligar em 60 s e cancelar |
 | `POST /api/screenshot` · `GET /api/screenshots/{id}.png` | Captura de tela (só na memória, 10 min) |
 | `GET /api/screen/frame.jpg` · `GET /api/screen/session` · `POST /api/screen/chat` · `POST /api/screen/leave` | Tela remota **só para ver** + chat entre os aparelhos; o PC mostra um aviso enquanto alguém vê |
+| `GET /api/terminal/status` · `POST /api/terminal/request` · `open` · `input` · `resize` · `close` · `GET /api/terminal/output` | Terminal remoto (desligado por padrão): pedido de acesso, senha gerada no PC, saída por long-polling |
 | `GET /api/apps/{id}/icon` | Ícone real do programa (PNG extraído do .exe, em cache) |
 | `GET /api/tasks` | Histórico de ações |
 | `POST /api/tasks`, `GET /api/dashboard/insight` | **503** até a IA ser implementada |
@@ -81,6 +84,7 @@ Edite o `api/config.toml` e defina `[ai] provider = "openai"` ou `"anthropic"`.
 | `paradgma build` | Recompila o app do celular (`npm run build` em `app/`) |
 | `paradgma pair` / `generate` | Gera o código de pareamento |
 | `paradgma devices` · `devices revoke <id>` | Lista / remove aparelhos |
+| `paradgma remote terminal` · `authorize [id]` · `close` | Terminal remoto: pedidos · gera a senha · encerra tudo (desligado por padrão: `[terminal] enabled`) |
 | `paradgma config check` · `path` · `init --force` | Valida / mostra o caminho / recria o config.toml |
 | `paradgma tailscale status` · `up` · `down` | Acesso pela tailnet |
 

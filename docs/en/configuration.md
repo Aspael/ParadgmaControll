@@ -68,6 +68,20 @@ Agent servers, shown on the **Agentes** (Agents) screen. Only addresses on the P
 | `tasks_per_hour` | `20` | AI requests per hour |
 | `retention_days` | `90` | Days of history kept |
 
+### `[terminal]`
+
+Remote terminal: opens the PC's `cmd` on the phone. **Disabled by default**, because it gives full control of the PC. Security details in [security.md](security.md#remote-terminal).
+
+| Option | Default | Description |
+|---|---|---|
+| `enabled` | `false` | `true` makes the terminal work on the phone (every access still needs the password from `paradgma remote terminal authorize`) |
+| `shell` | `"cmd"` | `"cmd"` or `"powershell"` |
+| `session_minutes` | `30` | Maximum length of each session (1 to 240) |
+| `idle_minutes` | `10` | Ends a session idle for this long (1 to 120) |
+| `code_minutes` | `5` | How long the password generated on the PC is valid (1 to 30) |
+
+After changing it, restart `paradgma start`.
+
 ### `[dev]`
 
 | Option | Default | Description |

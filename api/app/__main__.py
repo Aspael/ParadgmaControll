@@ -6,6 +6,11 @@
     paradgma pair                gera o código de pareamento (apelido: generate)
     paradgma devices             lista os aparelhos pareados
     paradgma devices revoke ID   remove um aparelho
+    paradgma remote terminal     mostra se o terminal remoto está ativo e quem pediu acesso
+    paradgma remote terminal authorize [ID]
+                                 gera a senha que libera o terminal no aparelho que pediu
+    paradgma remote terminal close
+                                 encerra todos os terminais remotos abertos
     paradgma tailscale status    mostra se o acesso pela tailnet está pronto
     paradgma tailscale up        publica o servidor com HTTPS na tailnet
     paradgma tailscale down      para de publicar
@@ -36,7 +41,7 @@ from app.core.config import (
     load_settings,
 )
 from app.main import web_dir
-from app.services import auth_service, tailscale_service
+from app.services import auth_service, tailscale_service, terminal_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
 EXAMPLE = EXAMPLE_PATH
@@ -130,6 +135,8 @@ def cmd_start(args: argparse.Namespace) -> None:
         _print_tailscale(tailscale_service.get_status(net.port))
     if net.public_url:
         print(f"  Endereço:   {net.public_url}")
+    if settings.terminal.enabled:
+        print(f"  Terminal:   remoto ATIVO ({settings.terminal.shell}); cada acesso exige \"paradgma remote terminal authorize\"")
     if not settings.ai.provider:
         print('  Aviso:      provedor de IA vazio; defina [ai] provider no config.toml (openai ou anthropic).')
     elif not ai_key_configured(settings.ai.provider):
@@ -295,6 +302,72 @@ def cmd_devices(args: argparse.Namespace) -> None:
         print(f"  {d.id}  {d.name:<36}  visto em {d.last_seen_at}")
 
 
+TERMINAL_DISABLED = (
+    "O terminal remoto está desativado (padrão). Para ativar, coloque no api/config.toml:\n\n"
+    "    [terminal]\n    enabled = true\n\n"
+    "e reinicie o Paradgma (paradgma start). Atenção: quem tiver a senha controla o PC pelo terminal."
+)
+
+
+def _when(value: str) -> str:
+    from app.core.db import now, parse_iso
+
+    seconds = int((now() - parse_iso(value)).total_seconds())
+    return "agora" if seconds < 60 else f"há {seconds // 60} min"
+
+
+def cmd_remote_terminal(args: argparse.Namespace) -> None:
+    settings = _load()
+    cfg = settings.terminal
+    if args.action == "close":
+        terminal_service.request_close_all()
+        print("Todos os terminais remotos serão encerrados em até 2 segundos. Pedidos e senhas pendentes foram cancelados.")
+        return
+    if not cfg.enabled:
+        print(TERMINAL_DISABLED, file=sys.stderr if args.action == "authorize" else sys.stdout)
+        if args.action == "authorize":
+            sys.exit(1)
+        return
+
+    requests = terminal_service.pending_requests()
+    if args.action == "status":
+        print(f"  Terminal remoto: ativo ({cfg.shell}; até {cfg.session_minutes} min por sessão, {cfg.idle_minutes} min parado)")
+        if not requests:
+            print("  Nenhum pedido de acesso. No celular: Ferramentas > Terminal > Pedir acesso.")
+        for r in requests:
+            print(f"  Pedido: {r.device_id}  {r.device_name:<36}  {_when(r.requested_at)}")
+        if requests:
+            print("  Para liberar: paradgma remote terminal authorize")
+        return
+
+    # authorize
+    if args.id:
+        chosen = next((r for r in requests if r.device_id == args.id), None)
+        if chosen is None:
+            print(f"Nenhum pedido de acesso do aparelho {args.id}. Veja: paradgma remote terminal", file=sys.stderr)
+            sys.exit(1)
+    elif len(requests) == 1:
+        chosen = requests[0]
+    elif not requests:
+        print(
+            "Nenhum pedido de acesso pendente. Primeiro, no celular: Ferramentas > Terminal > Pedir acesso.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    else:
+        print("Mais de um aparelho pediu acesso. Escolha pelo ID:", file=sys.stderr)
+        for r in requests:
+            print(f"  paradgma remote terminal authorize {r.device_id}   ({r.device_name}, {_when(r.requested_at)})", file=sys.stderr)
+        sys.exit(1)
+
+    code, _expires = terminal_service.create_code(chosen.device_id, cfg.code_minutes)
+    print()
+    print(f'  Senha do terminal remoto para "{chosen.device_name}":  {code[:4]} {code[4:]}')
+    print(f"  Vale por {cfg.code_minutes} minutos, só uma vez e só nesse aparelho.")
+    print(f"  Ela abre o {cfg.shell} deste PC no celular: só autorize se foi você quem pediu.")
+    print()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="paradgma", description="Paradgma: controle o PC pelo celular")
     parser.add_argument("--version", action="version", version=__version__)
@@ -327,6 +400,15 @@ def build_parser() -> argparse.ArgumentParser:
     dev.add_argument("action", nargs="?", choices=["list", "revoke"], default="list")
     dev.add_argument("id", nargs="?")
     dev.set_defaults(func=cmd_devices)
+
+    remote = sub.add_parser("remote", help="acesso remoto ao PC").add_subparsers(dest="target", required=True)
+    term = remote.add_parser("terminal", help="terminal remoto (cmd) no celular, liberado por senha gerada no PC")
+    term.add_argument(
+        "action", nargs="?", choices=["status", "authorize", "close"], default="status",
+        help="status (padrão): pedidos de acesso · authorize: gera a senha · close: encerra os terminais abertos",
+    )
+    term.add_argument("id", nargs="?", help="ID do aparelho (só quando mais de um pediu acesso)")
+    term.set_defaults(func=cmd_remote_terminal)
     return parser
 
 

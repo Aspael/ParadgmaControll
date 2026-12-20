@@ -1,4 +1,4 @@
-"""Controles do PC: volume, energia e captura de tela (docs/mvp.md, "Controles básicos").
+"""Controles do PC: volume, energia e captura de tela (docs/pt/mvp.md, "Controles básicos").
 
 As chamadas ao Windows ficam em `WindowsBackend`. Os testes trocam `backend`
 por uma versão falsa: nada aqui pode bloquear ou desligar o PC durante testes.

@@ -1,0 +1,20 @@
+# ParadgmaControll documentation
+
+<sub>[Português](../pt/README.md) · English</sub>
+
+Start with the [project README](../../README.en.md). Then pick what you need:
+
+| I want to… | Read |
+|---|---|
+| Install and use the `paradgma` commands | [Commands](commands.md) |
+| Change port, AI, network or agents | [Configuration (`api/config.toml`)](configuration.md) |
+| Use it from my phone, anywhere | [Tailscale](tailscale.md) |
+| Understand what protects the PC | [Security](security.md) |
+| Understand how the code is organized | [Architecture](architecture.md) |
+| Know what is in the first version | [MVP](mvp.md) |
+| See the full product vision | [Idea](idea.md) |
+
+Also:
+
+- [API (FastAPI): routes, tests and layout](../../api/README.md) (Portuguese)
+- Screenshots: [`../assets/telas/`](../assets/telas/) (demo mode, simulated data; the app UI is in Portuguese)

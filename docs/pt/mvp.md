@@ -1,5 +1,7 @@
 # MVP — ParadgmaControll v0.1
 
+<sub>[Índice](README.md) · Português · [English](../en/mvp.md)</sub>
+
 > **Status:** escopo aprovado em 19/12/2026.
 
 Este documento define o escopo da primeira versão utilizável do ParadgmaControll. A visão completa do produto está em [ideia.md](ideia.md); a arquitetura técnica em [arquitetura.md](arquitetura.md); o modelo de segurança em [seguranca.md](seguranca.md).
@@ -30,7 +32,7 @@ O MVP não busca cobrir todas as funcionalidades previstas. Ele busca provar que
 
 - Aplicação Python executada no computador (`paradgma start`).
 - Interface web mobile-first servida pelo próprio servidor.
-- Configuração via arquivo `config.toml` (provedor de IA, chave de API, porta, modo de rede).
+- Configuração via arquivo `api/config.toml` (provedor de IA, porta, modo de rede, agentes). A chave de API fica em variável de ambiente do Windows, nunca no arquivo.
 
 ### 2. Conexão
 
@@ -48,7 +50,7 @@ O MVP não busca cobrir todas as funcionalidades previstas. Ele busca provar que
 
 - **Um único agente** com chamada de ferramentas (tool calling), executando um ciclo: interpretar → planejar → executar ferramenta → observar → responder.
 - O plano é exibido ao usuário antes da execução quando a tarefa envolver mais de uma etapa.
-- **Dois provedores de IA** no MVP: **OpenAI** e **Anthropic**, ambos com tool calling confiável. O usuário escolhe o provedor e o modelo no `config.toml` (`[ai] provider = "openai" | "anthropic"`) e informa a chave de API correspondente. A camada de provedor é abstraída para facilitar a inclusão de outros depois.
+- **Dois provedores de IA** no MVP: **OpenAI** e **Anthropic**, ambos com tool calling confiável. O usuário escolhe o provedor e o modelo no `api/config.toml` (`[ai] provider = "openai" | "anthropic"`) e define a chave de API na variável de ambiente correspondente (`PARADGMA_OPENAI_API_KEY` ou `PARADGMA_ANTHROPIC_API_KEY`). A camada de provedor é abstraída para facilitar a inclusão de outros depois.
 
 ### 5. Ferramentas (19)
 

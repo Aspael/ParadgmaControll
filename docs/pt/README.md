@@ -1,0 +1,20 @@
+# Documentação do ParadgmaControll
+
+<sub>Português · [English](../en/README.md)</sub>
+
+Comece pelo [README do projeto](../../README.md). Depois, conforme o que você precisa:
+
+| Quero… | Leia |
+|---|---|
+| Instalar e usar os comandos `paradgma` | [Comandos](comandos.md) |
+| Mudar porta, IA, rede ou agentes | [Configuração (`api/config.toml`)](configuracao.md) |
+| Acessar pelo celular, de qualquer lugar | [Tailscale](tailscale.md) |
+| Entender o que protege o PC | [Segurança](seguranca.md) |
+| Entender como o código é organizado | [Arquitetura](arquitetura.md) |
+| Saber o que entra na primeira versão | [MVP](mvp.md) |
+| Ver a visão completa do produto | [Ideia](ideia.md) |
+
+Outros:
+
+- [API (FastAPI): rotas, testes e estrutura](../../api/README.md)
+- Prints das telas: [`../assets/telas/`](../assets/telas/) (modo demonstração, dados simulados)

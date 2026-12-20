@@ -129,4 +129,4 @@ uv run pytest
 - Escuta só em `127.0.0.1` (modos `tailscale` e `local`); o modo `lan` exige IP específico e HTTPS.
 - Cabeçalho Host verificado (bloqueia DNS rebinding de sites abertos no navegador do PC).
 - `/api/docs` só com `[dev] debug = true`.
-- Chaves de API nunca no config.toml. Detalhes em [`docs/seguranca.md`](../docs/seguranca.md).
+- Chaves de API nunca no config.toml. Detalhes em [`docs/pt/seguranca.md`](../docs/pt/seguranca.md).

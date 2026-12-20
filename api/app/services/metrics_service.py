@@ -1,4 +1,4 @@
-"""Métricas do PC e alertas determinísticos (docs/arquitetura.md, "PC Insights").
+"""Métricas do PC e alertas determinísticos (docs/pt/arquitetura.md, "PC Insights").
 
 Os alertas são calculados SÓ pelo código, com limites fixos. A IA, quando
 existir, apenas explica o texto; nunca decide nem executa nada aqui.

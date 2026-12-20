@@ -79,7 +79,7 @@ class AiConfig(_Section):
     @model_validator(mode="before")
     @classmethod
     def _no_secrets(cls, data: Any) -> Any:
-        # As chaves de API nunca ficam no config.toml (docs/seguranca.md, "Credenciais").
+        # As chaves de API nunca ficam no config.toml (docs/pt/seguranca.md, "Credenciais").
         if isinstance(data, dict):
             for key in data:
                 if any(word in str(key).lower() for word in ("key", "token", "secret", "password")):

@@ -1,6 +1,6 @@
 """Histórico: tarefas da IA e ações diretas dos botões (bloquear, desligar, parar processo...).
 
-Toda ação é registrada ANTES de executar (docs/mvp.md, regras de energia).
+Toda ação é registrada ANTES de executar (docs/pt/mvp.md, regras de energia).
 """
 
 from __future__ import annotations

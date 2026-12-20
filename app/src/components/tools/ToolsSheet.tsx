@@ -9,7 +9,7 @@ import { Spinner, cn } from "@/components/ui/primitives";
 import { RemoteScreenSheet } from "./RemoteScreenSheet";
 import { VolumeSheet } from "./VolumeSheet";
 
-// Ferramentas de controle do PC (docs/mvp.md, "Controles básicos do PC").
+// Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
 type ToolId = "volume" | "lock" | "screen" | "screenshot" | "suspend" | "shutdown";
 
 const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [

@@ -1,4 +1,4 @@
-"""Catálogo de programas instalados (docs/arquitetura.md, "App Catalog").
+"""Catálogo de programas instalados (docs/pt/arquitetura.md, "App Catalog").
 
 Fonte: atalhos do Menu Iniciar (os mesmos que o usuário vê no Windows).
 Terminais e executores de script nunca entram nem podem ser abertos; a checagem
@@ -23,7 +23,7 @@ from app.services import winfiles
 
 CATEGORIES = ("browser", "code_editor", "music", "video", "communication", "game", "office", "other")
 
-# docs/arquitetura.md, "Programas bloqueados". A lista só pode ser ampliada.
+# docs/pt/arquitetura.md, "Programas bloqueados". A lista só pode ser ampliada.
 BLOCKED_EXES = {
     # Terminais e shells (inclui lançadores que abrem um terminal)
     "cmd.exe", "powershell.exe", "powershell_ise.exe", "pwsh.exe", "windowsterminal.exe", "wt.exe",

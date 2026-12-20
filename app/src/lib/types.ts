@@ -1,4 +1,4 @@
-// Tipos compartilhados com a API do ParadgmaControll (ver docs/arquitetura.md).
+// Tipos compartilhados com a API do ParadgmaControll (ver docs/pt/arquitetura.md).
 
 export type AlertLevel = "ok" | "warning" | "critical";
 

@@ -1,0 +1,85 @@
+# Configuração (`api/config.toml`)
+
+<sub>[Índice](README.md) · Português · [English](../en/configuration.md)</sub>
+
+A API é um projeto Python gerenciado pelo **uv**, então a configuração usa **TOML**, o mesmo formato do `pyproject.toml`.
+
+| Arquivo | O que é | Vai para o Git? |
+|---|---|---|
+| `api/config.example.toml` | Modelo com todas as opções comentadas | Sim |
+| `api/config.toml` | **A sua configuração.** Criado a partir do modelo na 1ª vez que o servidor inicia | Não (`.gitignore`) |
+
+- Valide com `paradgma config check`. Uma opção escrita errado é **erro**, não é ignorada.
+- Recrie a partir do modelo com `paradgma config init --force`.
+- Os dados (banco de aparelhos, histórico, ícones) ficam em `%APPDATA%\ParadgmaControll\`.
+
+## Opções
+
+### `[ai]`
+
+| Opção | Padrão | Valores |
+|---|---|---|
+| `provider` | `""` | `"openai"` ou `"anthropic"` |
+| `model` | `""` | Vazio = modelo padrão do provedor. Ex.: `"claude-sonnet-5-5"` |
+
+A chave **não** fica aqui (o servidor recusa o arquivo se encontrar `key`, `token`, `secret` ou `password`). Use a variável de ambiente `PARADGMA_OPENAI_API_KEY` ou `PARADGMA_ANTHROPIC_API_KEY`.
+
+### `[network]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `mode` | `"tailscale"` | `"tailscale"` (recomendado), `"local"` (só no PC) ou `"lan"` (rede local com HTTPS) |
+| `host` | `"127.0.0.1"` | Nos modos `tailscale` e `local` é sempre `127.0.0.1`. No `lan`, o IP do PC na rede (nunca `0.0.0.0`) |
+| `port` | `8000` | Porta da API, a que o `tailscale serve` publica |
+| `public_url` | `""` | Link do PC na tailnet, ex.: `"https://meu-pc.tailXXXX.ts.net"`. Vazio = detecta pelo Tailscale |
+| `tls_cert`, `tls_key` | — | Só no modo `lan`: certificado e chave HTTPS |
+
+### `[agents]`
+
+Servidores dos agentes, mostrados na tela **Agentes**. Só são aceitos endereços do próprio PC ou da tailnet.
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `opencode_url` | `""` | O mesmo endereço usado em `opencode --server <URL>` |
+| `langgraph_url` | `""` | Servidor do `langgraph dev`, ex.: `"http://127.0.0.1:2024"` |
+
+### `[auth]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `session_days` | `30` | A sessão do aparelho expira depois desses dias sem uso |
+| `pairing_code_minutes` | `5` | Validade do código de pareamento |
+
+### `[permissions]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `allowed_folders` | Área de Trabalho, Documentos, Downloads, Imagens | Pastas que a IA pode acessar |
+| `project_folders` | `[]` | Pastas de projeto extras |
+| `medium_risk` | `"confirm"` | `"confirm"` (pede no celular) ou `"allow"` |
+| `critical_risk` | `"deny"` | `"deny"` ou `"confirm"` |
+
+### `[limits]` e `[history]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `max_tool_calls` | `15` | Ferramentas por pedido da IA |
+| `task_timeout_seconds` | `300` | Tempo máximo de um pedido |
+| `tasks_per_hour` | `20` | Pedidos à IA por hora |
+| `retention_days` | `90` | Dias de histórico guardados |
+
+### `[dev]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `debug` | `false` | `true` = `/api/docs` e recarregamento automático. Nunca no uso real |
+| `app_port` | `3000` | Porta do app no `npm run dev` |
+
+## Variáveis de ambiente
+
+| Variável | Para quê |
+|---|---|
+| `PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY` | Chave da IA |
+| `PARADGMA_<SEÇÃO>__<OPÇÃO>` | Troca uma opção sem editar o arquivo, ex.: `PARADGMA_NETWORK__PORT=8001` |
+| `PARADGMA_CONFIG` | Usa outro arquivo de configuração (testes) |
+| `PARADGMA_DATA_DIR` | Usa outra pasta de dados (testes) |

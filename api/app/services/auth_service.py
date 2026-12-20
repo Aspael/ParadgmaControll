@@ -1,4 +1,4 @@
-"""Pareamento de aparelhos e sessões (docs/seguranca.md, "Autenticação e sessões").
+"""Pareamento de aparelhos e sessões (docs/pt/seguranca.md, "Autenticação e sessões").
 
 - Código de pareamento: 8 caracteres, vale 5 min (configurável), uso único.
 - Sessão: token aleatório de 256 bits; no banco fica só o hash SHA-256.

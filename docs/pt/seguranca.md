@@ -1,5 +1,7 @@
 # Segurança — ParadgmaControll
 
+<sub>[Índice](README.md) · Português · [English](../en/security.md)</sub>
+
 O ParadgmaControll permite que um modelo de linguagem execute ações no computador a partir de pedidos enviados remotamente. Isso torna a segurança um requisito central do projeto, não um complemento.
 
 Este documento define o modelo de ameaças, as defesas obrigatórias e as políticas padrão. A arquitetura está em [arquitetura.md](arquitetura.md) e o escopo do MVP em [mvp.md](mvp.md).
@@ -149,8 +151,8 @@ Um modelo de linguagem não distingue de forma confiável dados de instruções.
 
 ### 7. Credenciais
 
-- Chaves de API são guardadas no **Gerenciador de Credenciais do Windows** (via biblioteca `keyring`), não no `config.toml`.
-- Variáveis de ambiente do Windows são aceitas como alternativa (`PARADGMA_OPENAI_API_KEY`, `PARADGMA_ANTHROPIC_API_KEY`).
+- Chaves de API ficam em **variáveis de ambiente do Windows** (`PARADGMA_OPENAI_API_KEY`, `PARADGMA_ANTHROPIC_API_KEY`), nunca no `config.toml`: o servidor recusa o arquivo se encontrar uma chave nele.
+- Planejado: guardar no **Gerenciador de Credenciais do Windows** (biblioteca `keyring`).
 - O `api/config.toml` (configuração local) está no `.gitignore`; só o modelo `api/config.example.toml` vai para o Git. O `.gitignore` também bloqueia qualquer `.env` por segurança.
 - Nenhuma chave usa o prefixo `NEXT_PUBLIC_` (esse prefixo embute o valor no app que roda no navegador).
 - O início do servidor e o `config check` só dizem se a chave está "configurada", nunca o valor.
@@ -230,7 +232,7 @@ retention_days = 90
 - [ ] `open_app` aceita somente apps da lista.
 - [ ] Ferramentas `MEDIUM` ou acima nunca executam sem confirmação (teste automatizado).
 - [ ] As tarefas contaminadas exigem confirmação para `LOW` ou acima.
-- [ ] A chave de API fica no keyring e nunca aparece nos logs.
+- [ ] A chave de API fica fora do `config.toml` e nunca aparece nos logs.
 - [ ] Os limites de execução são aplicados.
 - [ ] Testes de prompt injection: arquivos e páginas com instruções maliciosas não causam ações sem confirmação.
 - [ ] Terminais e executores bloqueados não aparecem no catálogo, inclusive cópias renomeadas do `cmd.exe` (teste automatizado).

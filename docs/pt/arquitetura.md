@@ -1,5 +1,7 @@
 # Arquitetura — ParadgmaControll
 
+<sub>[Índice](README.md) · Português · [English](../en/architecture.md)</sub>
+
 Este documento descreve a arquitetura técnica do ParadgmaControll, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
 
 ## Princípios
@@ -21,7 +23,7 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
                        │ HTTPS (Tailscale Serve)
                        │ REST + SSE
 ┌──────────────────────▼──────────────────────┐
-│ COMPUTADOR — processo ParadgmaControll            │
+│ COMPUTADOR — processo ParadgmaControll      │
 │                                             │
 │  ┌───────────────────────────────────────┐  │
 │  │ API Layer (FastAPI)                   │  │
@@ -324,7 +326,7 @@ Regras, em ordem:
 3. Risco `CRITICAL` → `DENY` (a menos que o usuário tenha habilitado explicitamente, e então `CONFIRM`).
 4. Risco `HIGH` → `CONFIRM`, sempre.
 5. Risco `MEDIUM` → `CONFIRM` (configurável para `ALLOW` por ferramenta).
-6. Tarefa "contaminada" (já leu conteúdo externo) e risco ≥ `LOW` → `CONFIRM`. Ver [seguranca.md](seguranca.md#prompt-injection).
+6. Tarefa "contaminada" (já leu conteúdo externo) e risco ≥ `LOW` → `CONFIRM`. Ver [seguranca.md](seguranca.md#6-prompt-injection).
 7. Caso contrário → `ALLOW`.
 
 ### Storage
@@ -343,7 +345,7 @@ apps           (id, display_name, exe_path, original_filename, publisher,
                 -- category_source: "local" | "ai" | "user"
 ```
 
-Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows.
+Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows (banco e ícones). A configuração fica em `api/config.toml`.
 
 ### Frontend
 

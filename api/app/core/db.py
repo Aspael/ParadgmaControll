@@ -1,4 +1,4 @@
-"""SQLite local (%APPDATA%\\ParadgmaControll\\paradgma.db).
+"""SQLite local (%APPDATA%\\Paradgma\\paradgma.db).
 
 Uma conexão por operação: simples e seguro com as threads do FastAPI.
 """

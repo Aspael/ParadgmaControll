@@ -1,4 +1,4 @@
-# Configuração do ParadgmaControll (modelo).
+# Configuração do Paradgma (modelo).
 #
 # O servidor cria o api/config.toml a partir deste arquivo na primeira vez que
 # inicia. Edite o api/config.toml (ele não vai para o Git), não este modelo.

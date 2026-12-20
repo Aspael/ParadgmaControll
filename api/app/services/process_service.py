@@ -26,7 +26,7 @@ class ProcessError(Exception):
 
 
 def _own_pids() -> set[int]:
-    """O próprio ParadgmaControll e os processos que o iniciaram (uv, npm, node, terminal)."""
+    """O próprio Paradgma e os processos que o iniciaram (uv, npm, node, terminal)."""
     pids = {os.getpid()}
     try:
         for parent in psutil.Process().parents():
@@ -44,7 +44,7 @@ def current_user() -> str | None:
 
 
 def is_protected(pid: int, name: str, own: set[int] | None = None, owner: str | None = "", me: str | None = "") -> bool:
-    """Protegido = do sistema, do próprio ParadgmaControll, ou de OUTRO usuário/serviço.
+    """Protegido = do sistema, do próprio Paradgma, ou de OUTRO usuário/serviço.
 
     owner/me vazios ("") = não verificar dono (usado em testes de nome).
     owner None = dono ilegível (processo do sistema) → protegido.

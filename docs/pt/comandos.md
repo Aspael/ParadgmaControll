@@ -2,7 +2,7 @@
 
 <sub>[Índice](README.md) · Português · [English](../en/commands.md)</sub>
 
-Todos os comandos do ParadgmaControll, em um lugar só.
+Todos os comandos do Paradgma, em um lugar só.
 
 ## Instalação (uma vez)
 
@@ -29,7 +29,7 @@ Sem instalar: `uv run paradgma ...` dentro da pasta `api/`.
 | `paradgma devices revoke <id>` | Remove um aparelho; ele volta para a tela de pareamento |
 | `paradgma tailscale status` | Diz se o acesso pelo celular está pronto e, se não, o que falta |
 | `paradgma tailscale up` | Publica o servidor na tailnet com HTTPS (`tailscale serve`). Vale depois de reiniciar o PC |
-| `paradgma tailscale down` | Para de publicar (só remove a publicação do ParadgmaControll) |
+| `paradgma tailscale down` | Para de publicar (só remove a publicação do Paradgma) |
 | `paradgma config check` | Valida o `api/config.toml` e mostra o resumo |
 | `paradgma config path` | Mostra onde fica o `config.toml` |
 | `paradgma config init --force` | Recria o `api/config.toml` a partir do modelo |
@@ -40,8 +40,8 @@ Sem instalar: `uv run paradgma ...` dentro da pasta `api/`.
 
 ```text
 > paradgma start
-ParadgmaControll 0.1.0
-  Config:     C:\...\ParadgmaControll\api\config.toml
+Paradgma 0.1.0
+  Config:     C:\...\Paradgma\api\config.toml
   Modo:       tailscale
   Local:      http://127.0.0.1:8000
   App:        servido em /
@@ -65,7 +65,7 @@ O `paradgma start` (e também `npm start` / `npm run dev`) roda a API sob um **s
 | Não respondeu em 45 s ao iniciar | Encerra e inicia de novo |
 | **Ctrl+C** | Encerra de verdade, sem reiniciar |
 
-Entre tentativas a espera dobra (1 s, 2 s, 4 s… até 30 s) e volta a 1 s depois de 1 minuto estável. Os reinícios ficam registrados em `%APPDATA%\ParadgmaControll\logs\supervisor.log`. Com `[dev] debug = true` o supervisor fica desligado (o recarregamento do uvicorn já vigia o processo).
+Entre tentativas a espera dobra (1 s, 2 s, 4 s… até 30 s) e volta a 1 s depois de 1 minuto estável. Os reinícios ficam registrados em `%APPDATA%\Paradgma\logs\supervisor.log`. Com `[dev] debug = true` o supervisor fica desligado (o recarregamento do uvicorn já vigia o processo).
 
 ## Desenvolvimento (raiz do projeto)
 
@@ -87,7 +87,7 @@ As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`).
 | `tailscale status` | Lista os aparelhos da tailnet |
 | `tailscale serve status` | Mostra o que está publicado |
 
-Não confunda `tailscale up` (conecta o PC) com `paradgma tailscale up` (publica o ParadgmaControll). Guia completo: [tailscale.md](tailscale.md).
+Não confunda `tailscale up` (conecta o PC) com `paradgma tailscale up` (publica o Paradgma). Guia completo: [tailscale.md](tailscale.md).
 
 ## Chave da IA
 

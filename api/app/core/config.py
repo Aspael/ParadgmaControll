@@ -1,11 +1,11 @@
-"""Configuração do ParadgmaControll, lida do `config.toml`.
+"""Configuração do Paradgma, lida do `config.toml`.
 
 Onde fica o arquivo:
 - `api/config.toml` (padrão): criado a partir do `api/config.example.toml` na
   primeira vez que o servidor inicia. Fica fora do Git (.gitignore);
 - ou o caminho em `PARADGMA_CONFIG` (útil em testes).
 
-Os dados (banco, ícones) ficam em `%APPDATA%\\ParadgmaControll\\`.
+Os dados (banco, ícones) ficam em `%APPDATA%\\Paradgma\\`.
 
 Ordem de prioridade: variáveis de ambiente > config.toml > padrões seguros.
 Seções aninhadas via ambiente usam `__`, ex.: `PARADGMA_NETWORK__PORT=8001`.
@@ -30,7 +30,8 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
-APP_DIR_NAME = "ParadgmaControll"
+APP_DIR_NAME = "Paradgma"
+LEGACY_APP_DIR_NAME = "ParadgmaControll"  # nome antigo do projeto
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
@@ -40,7 +41,16 @@ EXAMPLE_PATH = API_DIR / "config.example.toml"
 
 def app_data_dir() -> Path:
     base = os.environ.get("APPDATA")
-    return Path(base) / APP_DIR_NAME if base else Path.home() / ".config" / APP_DIR_NAME
+    root = Path(base) if base else Path.home() / ".config"
+    folder = root / APP_DIR_NAME
+    legacy = root / LEGACY_APP_DIR_NAME
+    if not folder.exists() and legacy.is_dir():
+        # Migra os dados da pasta do nome antigo (aparelhos pareados, histórico, ícones).
+        try:
+            legacy.rename(folder)
+        except OSError:
+            return legacy
+    return folder
 
 
 def data_dir() -> Path:

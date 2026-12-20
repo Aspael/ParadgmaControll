@@ -17,7 +17,7 @@ const CATALOG: Record<
     mark: "C",
     color: "#d97757",
     description: "Agente de programação no terminal.",
-    how: "O Claude Code acessa as ferramentas do ParadgmaControll como um servidor MCP.",
+    how: "O Claude Code acessa as ferramentas do Paradgma como um servidor MCP.",
     setup: "Detectado pelo comando claude e pelas sessões ativas (claude agents).",
   },
   opencode: {
@@ -25,7 +25,7 @@ const CATALOG: Record<
     mark: "O",
     color: "#27272a",
     description: "Agente de programação open source no terminal.",
-    how: "O OpenCode acessa as ferramentas do ParadgmaControll como um servidor MCP.",
+    how: "O OpenCode acessa as ferramentas do Paradgma como um servidor MCP.",
     setup:
       "Servidor no PC: opencode service start. Servidor remoto: coloque o endereço de opencode --server em [agents] opencode_url no api/config.toml.",
   },
@@ -34,7 +34,7 @@ const CATALOG: Record<
     mark: "L",
     color: "#1f6f5c",
     description: "Framework para fluxos de agentes em grafo.",
-    how: "Seus grafos chamam as ferramentas do ParadgmaControll pelo servidor MCP.",
+    how: "Seus grafos chamam as ferramentas do Paradgma pelo servidor MCP.",
     setup: "Rode langgraph dev e coloque o endereço em [agents] langgraph_url no api/config.toml.",
   },
   python: {
@@ -42,7 +42,7 @@ const CATALOG: Record<
     mark: "Py",
     color: "#3776ab",
     description: "Seus próprios agentes personalizados.",
-    how: "Seu código chama as ferramentas do ParadgmaControll pelo servidor MCP.",
+    how: "Seu código chama as ferramentas do Paradgma pelo servidor MCP.",
     setup: "Não precisa de detecção: seu código se conecta pelo servidor MCP (v0.4).",
   },
 };
@@ -145,7 +145,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
         <div className="mb-4 flex items-start gap-3">
           <p className="flex-1 text-sm leading-relaxed text-muted">
             Agentes detectados automaticamente no seu PC. Eles usam as mesmas ferramentas e regras de permissão do
-            ParadgmaControll.
+            Paradgma.
           </p>
           <button
             type="button"
@@ -225,7 +225,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
             <ul className="space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
               <li className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Sem terminal livre: o agente só usa as ferramentas do ParadgmaControll.
+                Sem terminal livre: o agente só usa as ferramentas do Paradgma.
               </li>
               <li className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-3.5 shrink-0 text-accent" />

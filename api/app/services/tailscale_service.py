@@ -30,7 +30,7 @@ class TailscaleStatus:
     dns_name: str | None = None
     https_enabled: bool = False
     serving: bool = False
-    # Outro destino já publicado na porta 443 (não é o ParadgmaControll).
+    # Outro destino já publicado na porta 443 (não é o Paradgma).
     other_target: str | None = None
 
     @property
@@ -56,7 +56,7 @@ class TailscaleStatus:
         if self.other_target:
             out.append(f"A porta 443 do Tailscale já publica {self.other_target}. Remova com: tailscale serve --https=443 off")
         elif not self.serving:
-            out.append("O ParadgmaControll ainda não está publicado na tailnet. Rode: paradgma tailscale up")
+            out.append("O Paradgma ainda não está publicado na tailnet. Rode: paradgma tailscale up")
         return out
 
 
@@ -151,7 +151,7 @@ def enable_serve(port: int) -> TailscaleStatus:
 
 
 def disable_serve(port: int) -> TailscaleStatus:
-    """Para de publicar o ParadgmaControll (só se for ele que estiver na porta 443)."""
+    """Para de publicar o Paradgma (só se for ele que estiver na porta 443)."""
     if get_status(port).serving:
         _run(["serve", "--https=443", "off"])
     return get_status(port)

@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         lifespan=lifespan,
-        title="ParadgmaControll API",
+        title="Paradgma API",
         version=__version__,
         # Documentação só em modo debug.
         docs_url="/api/docs" if debug else None,

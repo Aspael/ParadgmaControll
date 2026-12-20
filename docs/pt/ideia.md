@@ -1,23 +1,23 @@
-# ParadgmaControll
+# Paradgma
 
 <sub>[Índice](README.md) · Português · [English](../en/idea.md)</sub>
 
 **Controle seu computador de qualquer lugar. Envie comandos pelo smartphone e deixe a inteligência artificial executar as tarefas e programe aonde quiser**
 
-O ParadgmaControll é um projeto open source de automação e gerenciamento de computadores utilizando inteligência artificial e arquitetura multiagente.
+O Paradgma é um projeto open source de automação e gerenciamento de computadores utilizando inteligência artificial e arquitetura multiagente.
 
-A proposta é transformar o smartphone em uma interface de controle inteligente para o computador. O usuário envia solicitações em linguagem natural, enquanto o ParadgmaControll interpreta os objetivos, planeja as operações e executa as tarefas diretamente na máquina.
+A proposta é transformar o smartphone em uma interface de controle inteligente para o computador. O usuário envia solicitações em linguagem natural, enquanto o Paradgma interpreta os objetivos, planeja as operações e executa as tarefas diretamente na máquina.
 
-Mais do que executar comandos individuais, o ParadgmaControll busca permitir a delegação de tarefas completas, utilizando agentes especializados, ferramentas locais e planejamento autônomo.
+Mais do que executar comandos individuais, o Paradgma busca permitir a delegação de tarefas completas, utilizando agentes especializados, ferramentas locais e planejamento autônomo.
 
 ## Visão geral
 
-O ParadgmaControll foi pensado para oferecer uma experiência simples:
+O Paradgma foi pensado para oferecer uma experiência simples:
 
-1. Instale o ParadgmaControll no computador.
+1. Instale o Paradgma no computador.
 2. Configure seu provedor de inteligência artificial.
 3. Escolha o método de conexão: Tailscale ou rede local.
-4. Inicie o ParadgmaControll no computador.
+4. Inicie o Paradgma no computador.
 5. Acesse a interface pelo navegador do smartphone.
 6. Envie solicitações em linguagem natural.
 7. Acompanhe o planejamento e a execução das tarefas.
@@ -26,7 +26,7 @@ O ParadgmaControll foi pensado para oferecer uma experiência simples:
 
 ## Como utilizar pelo smartphone?
 
-Depois de configurar a conexão, basta abrir o endereço do ParadgmaControll pelo navegador do celular.
+Depois de configurar a conexão, basta abrir o endereço do Paradgma pelo navegador do celular.
 
 Não é necessário instalar uma aplicação mobile dedicada.
 
@@ -77,13 +77,13 @@ O usuário poderá solicitar operações como:
 
 ## Métodos de conexão
 
-O ParadgmaControll oferece dois métodos de conexão entre o smartphone e o computador.
+O Paradgma oferece dois métodos de conexão entre o smartphone e o computador.
 
 ### 1. Tailscale — Conexão remota
 
 O Tailscale é o método recomendado para quem deseja controlar o computador de qualquer lugar.
 
-Ele cria uma rede privada entre os dispositivos, permitindo acessar o ParadgmaControll mesmo quando o smartphone e o computador estão conectados a redes diferentes.
+Ele cria uma rede privada entre os dispositivos, permitindo acessar o Paradgma mesmo quando o smartphone e o computador estão conectados a redes diferentes.
 
 **Configuração:**
 
@@ -92,7 +92,7 @@ Ele cria uma rede privada entre os dispositivos, permitindo acessar o ParadgmaCo
 3. Entre na mesma conta nos dois dispositivos.
 4. Inicie o Tailscale em ambos.
 5. Ative MagicDNS e certificados HTTPS no painel do Tailscale.
-6. Inicie o ParadgmaControll no computador e publique-o na tailnet com `tailscale serve --bg 8000`.
+6. Inicie o Paradgma no computador e publique-o na tailnet com `tailscale serve --bg 8000`.
 7. Abra o navegador do smartphone e acesse o endereço HTTPS do computador na tailnet.
 
 Exemplo:
@@ -101,19 +101,19 @@ Exemplo:
 https://meu-pc.minha-tailnet.ts.net
 ```
 
-O ParadgmaControll escuta apenas em `127.0.0.1`; quem o expõe, com HTTPS e somente dentro da tailnet, é o `tailscale serve`. Detalhes em [seguranca.md](seguranca.md#1-rede).
+O Paradgma escuta apenas em `127.0.0.1`; quem o expõe, com HTTPS e somente dentro da tailnet, é o `tailscale serve`. Detalhes em [seguranca.md](seguranca.md#1-rede).
 
 **Exemplo de utilização:**
 
 Você está fora de casa, utilizando os dados móveis do smartphone. Seu computador permanece ligado em casa e conectado à internet.
 
-Você acessa o ParadgmaControll pelo navegador, envia um comando e o computador executa a tarefa remotamente.
+Você acessa o Paradgma pelo navegador, envia um comando e o computador executa a tarefa remotamente.
 
 Não é necessário que os dispositivos estejam conectados à mesma rede Wi-Fi.
 
 ### 2. Rede local — Sem Tailscale
 
-Caso não queira utilizar o Tailscale, também será possível acessar o ParadgmaControll diretamente pela rede local.
+Caso não queira utilizar o Tailscale, também será possível acessar o Paradgma diretamente pela rede local.
 
 Nesse método, o computador e o smartphone precisam estar conectados à mesma rede Wi-Fi ou LAN.
 
@@ -121,7 +121,7 @@ Nesse método, o computador e o smartphone precisam estar conectados à mesma re
 
 1. Conecte o computador e o smartphone à mesma rede.
 2. Habilite o modo LAN na configuração (`network.mode = "lan"`) e configure um certificado HTTPS.
-3. Inicie o ParadgmaControll no computador.
+3. Inicie o Paradgma no computador.
 4. Acesse o endereço HTTPS do computador pelo navegador do smartphone.
 
 Exemplo:
@@ -147,7 +147,7 @@ O endereço IP e a porta são exemplos. O HTTPS é obrigatório porque o cookie 
 
 ## Autonomous PC — Delegação inteligente de tarefas
 
-Um dos principais objetivos do ParadgmaControll é permitir que o usuário delegue tarefas completas ao computador.
+Um dos principais objetivos do Paradgma é permitir que o usuário delegue tarefas completas ao computador.
 
 Em vez de executar comandos individuais, o sistema poderá interpretar objetivos, criar planos e coordenar agentes para realizar operações.
 
@@ -155,7 +155,7 @@ Em vez de executar comandos individuais, o sistema poderá interpretar objetivos
 
 > Encontre meu projeto Steam Agent, abra no Visual Studio Code, analise o código e identifique possíveis problemas.
 
-O ParadgmaControll poderá organizar a execução:
+O Paradgma poderá organizar a execução:
 
 1. Localizar o projeto.
 2. Analisar a estrutura dos arquivos.
@@ -185,7 +185,7 @@ Isso permite acompanhar o progresso e identificar em qual etapa ocorreu uma falh
 
 ## Arquitetura Multi-Agent
 
-O ParadgmaControll utiliza uma arquitetura multiagente com agentes especializados em diferentes responsabilidades.
+O Paradgma utiliza uma arquitetura multiagente com agentes especializados em diferentes responsabilidades.
 
 | Agente | Papel | Responsabilidade |
 |---|---|---|
@@ -203,7 +203,7 @@ Os agentes poderão colaborar, compartilhar resultados e delegar subtarefas conf
 
 ## Workspaces — Ambientes especializados
 
-O ParadgmaControll poderá disponibilizar ambientes organizados por finalidade.
+O Paradgma poderá disponibilizar ambientes organizados por finalidade.
 
 | Workspace | Responsabilidade |
 |---|---|
@@ -217,7 +217,7 @@ Cada workspace poderá possuir ferramentas, agentes, contexto e permissões espe
 
 ## PC Memory — Memória contextual
 
-A proposta de memória contextual permite que o ParadgmaControll mantenha informações relevantes sobre tarefas e projetos anteriores.
+A proposta de memória contextual permite que o Paradgma mantenha informações relevantes sobre tarefas e projetos anteriores.
 
 Exemplo:
 
@@ -245,7 +245,7 @@ O objetivo é oferecer visibilidade sobre o computador mesmo quando o usuário e
 
 ## Permission Center — Controle de permissões
 
-Como o ParadgmaControll executa operações diretamente no computador, o controle de permissões é fundamental.
+Como o Paradgma executa operações diretamente no computador, o controle de permissões é fundamental.
 
 O sistema deverá permitir definir quais operações podem ser executadas automaticamente e quais exigem autorização.
 
@@ -282,7 +282,7 @@ Também é desejável implementar mecanismos de recuperação e reversão para o
 
 ## Compatibilidade com provedores de IA
 
-O ParadgmaControll foi pensado para permitir integração com diferentes provedores de modelos de linguagem.
+O Paradgma foi pensado para permitir integração com diferentes provedores de modelos de linguagem.
 
 **Provedores previstos:**
 
@@ -308,13 +308,13 @@ OpenCode e Claude Code são integrações opcionais, não requisitos para as fun
 
 ## Arquitetura proposta
 
-A arquitetura do ParadgmaControll é organizada em camadas independentes.
+A arquitetura do Paradgma é organizada em camadas independentes.
 
 ```text
                  SMARTPHONE / BROWSER
                           |
                           v
-                 PARADGMACONTROLL INTERFACE (WEB MOBILE-FIRST)
+                 PARADGMA INTERFACE (WEB MOBILE-FIRST)
                           |
                           v
                     API LAYER
@@ -348,7 +348,7 @@ O mecanismo de execução local será responsável por disponibilizar ferramenta
 
 ## Segurança
 
-A segurança é um requisito importante porque o ParadgmaControll permite que agentes executem operações diretamente no computador.
+A segurança é um requisito importante porque o Paradgma permite que agentes executem operações diretamente no computador.
 
 Medidas previstas:
 
@@ -367,26 +367,26 @@ O acesso remoto não deve significar acesso irrestrito ao computador.
 
 ## Requisitos de funcionamento
 
-Para utilizar o ParadgmaControll:
+Para utilizar o Paradgma:
 
 - Computador com sistema operacional compatível.
-- ParadgmaControll instalado e em execução.
+- Paradgma instalado e em execução.
 - Smartphone ou navegador.
 - Conexão de rede entre os dispositivos.
 - Tailscale para acesso remoto ou rede local compartilhada.
 - Provedor de IA configurado para funcionalidades que dependem de modelos de linguagem.
 
-**Importante:** o computador precisa permanecer ligado, conectado à rede e com o ParadgmaControll em execução para receber solicitações.
+**Importante:** o computador precisa permanecer ligado, conectado à rede e com o Paradgma em execução para receber solicitações.
 
 ## Objetivo do projeto
 
-O ParadgmaControll busca transformar computadores em ambientes de execução controlados por inteligência artificial.
+O Paradgma busca transformar computadores em ambientes de execução controlados por inteligência artificial.
 
 A proposta é permitir que usuários deleguem tarefas, coordenem agentes especializados e acompanhem operações diretamente pelo smartphone, sem precisar interagir fisicamente com o computador.
 
 Mais do que um terminal remoto ou uma ferramenta de automação, o objetivo é construir uma plataforma de gerenciamento inteligente do computador.
 
-**Instale no PC. Conecte pelo smartphone. Envie comandos. O ParadgmaControll planeja e executa.**
+**Instale no PC. Conecte pelo smartphone. Envie comandos. O Paradgma planeja e executa.**
 
 ---
 

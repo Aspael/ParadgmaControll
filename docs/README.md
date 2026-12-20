@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner-pt.svg" alt="ParadgmaControll" width="100%"></p>
+<p align="center"><img src="assets/banner-pt.svg" alt="Paradgma" width="100%"></p>
 
 # Documentação · Documentation
 

@@ -1,8 +1,8 @@
-# Security — ParadgmaControll
+# Security — Paradgma
 
 <sub>[Index](README.md) · [Português](../pt/seguranca.md) · English</sub>
 
-ParadgmaControll lets a language model perform actions on the computer based on requests sent remotely. That makes security a core requirement of the project, not an add-on.
+Paradgma lets a language model perform actions on the computer based on requests sent remotely. That makes security a core requirement of the project, not an add-on.
 
 This document defines the threat model, the mandatory defenses and the default policies. The architecture is in [architecture.md](architecture.md) and the MVP scope in [mvp.md](mvp.md).
 
@@ -33,7 +33,7 @@ This document defines the threat model, the mandatory defenses and the default p
 | T8 | Path traversal | `search_files("C:\\Users\\..\\..\\Windows")` | Path normalization + allowed folders |
 | T9 | Data leaking to the provider | Sensitive content sent to the AI API | Summarized results, warnings, optional local provider |
 | T10 | Local credential leak | API key in plain text in a shared file | Secure system storage |
-| T11 | CSRF / browser-based attacks | Another site sends requests to the ParadgmaControll API | `SameSite=Strict` cookie, origin check |
+| T11 | CSRF / browser-based attacks | Another site sends requests to the Paradgma API | `SameSite=Strict` cookie, origin check |
 | T12 | Denial of service / cost | Many requests generate high API costs | Rate limiting, step limit per task |
 
 Out of scope: an attacker who already has physical or administrator access to the computer.
@@ -53,7 +53,7 @@ Out of scope: an attacker who already has physical or administrator access to th
 - **Local network:** requires an explicit `network.mode = "lan"` in the configuration. When started in this mode, the server:
   - requires a configured HTTPS certificate (without it the browser does not accept the `Secure` cookie, and the server refuses to start in LAN mode);
   - listens only on the IP of the chosen local interface, never implicitly on `0.0.0.0`.
-- Never expose ParadgmaControll directly on the internet (port forwarding on the router). The documentation must explicitly discourage this.
+- Never expose Paradgma directly on the internet (port forwarding on the router). The documentation must explicitly discourage this.
 
 ### 2. Authentication and sessions
 
@@ -93,13 +93,13 @@ Out of scope: an attacker who already has physical or administrator access to th
 - **No free shell.** There is no `run_command(cmd: str)` tool in the MVP. If one is added in the future (v0.3), it will have an allowed-commands list, be disabled by default and always require confirmation.
 - **Arguments validated** by a Pydantic schema before execution.
 - **Apps:** `open_app` only accepts identifiers from the list of known/allowed apps, never an arbitrary executable path.
-- **Stopping a process from the interface:** this is a direct user action (no AI), always preceded by the "Deseja realmente parar?" (Do you really want to stop it?) pop-up. The back end only stops processes **of the logged-in user**; it refuses those of other users and services (owner `SYSTEM` or unreadable), system and antivirus processes (`System`, `MemCompression`, `csrss.exe`, `wininit.exe`, `winlogon.exe`, `services.exe`, `lsass.exe`, `smss.exe`, `svchost.exe`, `explorer.exe`, `dwm.exe`, `MsMpEng.exe`...), Tailscale and ParadgmaControll itself (including the processes that started it). Through the AI, stopping a process is still `close_app` with confirmation (`MEDIUM`).
+- **Stopping a process from the interface:** this is a direct user action (no AI), always preceded by the "Deseja realmente parar?" (Do you really want to stop it?) pop-up. The back end only stops processes **of the logged-in user**; it refuses those of other users and services (owner `SYSTEM` or unreadable), system and antivirus processes (`System`, `MemCompression`, `csrss.exe`, `wininit.exe`, `winlogon.exe`, `services.exe`, `lsass.exe`, `smss.exe`, `svchost.exe`, `explorer.exe`, `dwm.exe`, `MsMpEng.exe`...), Tailscale and Paradgma itself (including the processes that started it). Through the AI, stopping a process is still `close_app` with confirmation (`MEDIUM`).
 - **Blocked terminals:** `cmd`, PowerShell, Windows Terminal, WSL/bash, Git Bash, script runners (`wscript`, `cscript`, `mshta`, `rundll32`, `.bat`, `.ps1`, `.vbs` ...) and administrative tools (`regedit`, `.msc`) never enter the catalog and cannot be opened. The check uses the real executable (the resolved shortcut target and the file's `OriginalFilename`), not the displayed name, to catch renamed copies. The list can only be extended, and only on the PC. Full list in [architecture.md](architecture.md#app-catalog--installed-programs).
 - **URLs:** `open_url` only accepts `http://` and `https://`. Blocked: `file://`, `javascript:`, `data:` and custom protocol schemes.
 - **Paths:**
   - resolved with `Path.resolve()` (following symbolic links) before the check;
   - must be inside the allowed folders (default: `Desktop`, `Documents`, `Downloads`, `Pictures`, and configured project folders);
-  - always-blocked folders: `C:\Windows`, `C:\Program Files*`, `%APPDATA%\ParadgmaControll`, `.ssh`, `.aws`, `.gnupg`, browser profiles and password vaults.
+  - always-blocked folders: `C:\Windows`, `C:\Program Files*`, `%APPDATA%\Paradgma`, `.ssh`, `.aws`, `.gnupg`, browser profiles and password vaults.
 - **Limits:** maximum time per tool, maximum result size and maximum number of returned items.
 
 ### 5. Permission Engine
@@ -159,7 +159,7 @@ A language model cannot reliably tell data from instructions. That is why the de
 - Server startup and `config check` only say whether the key is "configured", never its value.
 - LangSmith (v0.4): tracing must be off by default; when on, it sends conversations and tool results to an external service.
 - Keys and tokens never appear in logs, events or the history.
-- The database lives in `%APPDATA%\ParadgmaControll\`, with permissions restricted to the user; `config.toml` lives in `api/` and never stores keys.
+- The database lives in `%APPDATA%\Paradgma\`, with permissions restricted to the user; `config.toml` lives in `api/` and never stores keys.
 
 ### 8. Privacy and data sent to the AI
 

@@ -11,7 +11,7 @@ The API is a Python project managed by **uv**, so the configuration uses **TOML*
 
 - Validate it with `paradgma config check`. A misspelled option is an **error**, it is not ignored.
 - Recreate it from the template with `paradgma config init --force`.
-- The data (device database, history, icons) lives in `%APPDATA%\ParadgmaControll\`.
+- The data (device database, history, icons) lives in `%APPDATA%\Paradgma\`.
 
 ## Options
 

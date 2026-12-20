@@ -1,4 +1,4 @@
-// Cliente da API do ParadgmaControll.
+// Cliente da API do Paradgma.
 // Modo demonstração (Ajustes) usa dados simulados; desligado, chama o FastAPI na mesma origem.
 // O padrão vem de NEXT_PUBLIC_API_MODE (ver src/lib/mode.ts).
 
@@ -193,7 +193,7 @@ function startLiveTask(text: string, onEvent: (e: TaskEvent) => void): TaskHandl
 
 // ---------------------------------------------------------------------------
 // Integrações com ambientes de agentes (OpenCode, Claude Code, LangGraph, Python).
-// Previstas para a v0.4: o ParadgmaControll expõe suas ferramentas como servidor MCP
+// Previstas para a v0.4: o Paradgma expõe suas ferramentas como servidor MCP
 // e o Permission Engine continua valendo para qualquer agente conectado.
 
 /** Agentes detectados no PC. `refresh` ignora o cache de 15 s da API. */

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Como funciona: o celular controla o PC por uma rede privada e criptografada">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf5"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#c2410c" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="300" rx="28" fill="url(#bg)"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+
+  <!-- Celular -->
+  <g filter="url(#shadow)">
+    <rect x="150" y="50" width="118" height="200" rx="22" fill="#2a1d14"/>
+    <rect x="160" y="64" width="98" height="172" rx="14" fill="#fffaf5"/>
+  </g>
+  <rect x="172" y="80" width="34" height="34" rx="10" fill="url(#tile)"/>
+  <rect x="212" y="80" width="34" height="34" rx="10" fill="url(#tile)" opacity=".85"/>
+  <rect x="172" y="120" width="34" height="34" rx="10" fill="url(#tile)" opacity=".85"/>
+  <rect x="212" y="120" width="34" height="34" rx="10" fill="url(#tile)"/>
+  <g transform="translate(172 168)"><rect width="74" height="7" rx="3.5" fill="#f97316" transform="scale(.35 1)"><animateTransform attributeName="transform" type="scale" values="0.35 1;1 1;0.35 1" dur="2.2s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+  <g transform="translate(172 183)"><rect width="74" height="7" rx="3.5" fill="#fb923c" transform="scale(.35 1)"><animateTransform attributeName="transform" type="scale" values="0.35 1;1 1;0.35 1" dur="2.2s" begin="0.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+  <g transform="translate(172 198)"><rect width="74" height="7" rx="3.5" fill="#fdba74" transform="scale(.35 1)"><animateTransform attributeName="transform" type="scale" values="0.35 1;1 1;0.35 1" dur="2.2s" begin="1.0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>
+  <text x="209" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c" letter-spacing="1">SMARTPHONE</text>
+
+  <!-- Túnel -->
+  <path d="M300 140 H 960" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="8 12"><animate attributeName="stroke-dashoffset" values="0;-40" dur="1.1s" begin="0s" repeatCount="indefinite"/></path>
+  <path d="M300 168 H 960" stroke="#fdba74" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="8 12"><animate attributeName="stroke-dashoffset" values="0;40" dur="1.1s" begin="0s" repeatCount="indefinite"/></path>
+  <g transform="translate(330 140)"><circle r="7" fill="#ea580c" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;560 0" dur="2.8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="2.8s" begin="0s" repeatCount="indefinite"/></circle></g>
+  <g transform="translate(930 168)"><circle r="7" fill="#fb923c" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;-560 0" dur="2.8s" begin="1.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="2.8s" begin="1.4s" repeatCount="indefinite"/></circle></g>
+
+  <g transform="translate(630 154)">
+    <circle r="34" fill="#f97316" opacity="0">
+      <animateTransform attributeName="transform" type="scale" values="0.8;1.7" dur="2.4s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".5;0" dur="2.4s" begin="0s" repeatCount="indefinite"/>
+    </circle>
+    <g>
+      <animateTransform attributeName="transform" type="scale" values="1;1.12;1" dur="2.4s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <circle r="34" fill="#fff" stroke="#fed7aa" stroke-width="2"/>
+      <rect x="-14" y="-2" width="28" height="22" rx="5" fill="url(#tile)"/>
+      <path d="M-9 -2v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+    </g>
+  </g>
+  <text x="630" y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#2a1d14">Rede privada e criptografada</text>
+  <text x="630" y="104" text-anchor="middle" font-size="14" fill="#8a6a55">Tailscale: só os seus aparelhos, sempre com HTTPS</text>
+  <text x="630" y="224" text-anchor="middle" font-size="14" fill="#8a6a55">nada exposto na internet · nenhuma porta aberta no roteador</text>
+
+  <!-- PC -->
+  <g filter="url(#shadow)">
+    <rect x="990" y="62" width="200" height="132" rx="14" fill="#2a1d14"/>
+    <rect x="1000" y="72" width="180" height="112" rx="8" fill="#0c0c0c"/>
+  </g>
+  <rect x="1070" y="194" width="40" height="18" fill="#2a1d14"/>
+  <rect x="1046" y="212" width="88" height="10" rx="5" fill="#2a1d14"/>
+  <text x="1012" y="98" font-family="ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace" font-size="13" fill="#fdba74">paradgma start</text>
+  <text x="1012" y="120" font-family="ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace" font-size="13" fill="#e6e6e6">pronto ✓</text>
+  <rect x="1012" y="132" width="9" height="15" fill="#f97316">
+    <animate attributeName="opacity" values="1;0" dur="1s" begin="0s" repeatCount="indefinite" calcMode="discrete"/>
+  </rect>
+  <text x="1090" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c" letter-spacing="1">PC COM WINDOWS</text>
+  </g>
+</svg>

@@ -7,18 +7,22 @@
 </p>
 
 <p align="center">
-  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ea580c">
-  <img alt="Open source" src="https://img.shields.io/badge/open%20source-sim-ea580c">
-  <img alt="Status" src="https://img.shields.io/badge/status-MVP%20em%20desenvolvimento-c2410c">
+  <img src="docs/assets/readme/badge-windows.svg" alt="Windows 10 e 11" height="30">
+  <img src="docs/assets/readme/badge-opensource-pt.svg" alt="open source" height="30">
+  <img src="docs/assets/readme/badge-mvp-pt.svg" alt="MVP" height="30">
 </p>
 
-<h3 align="center">O seu computador, no bolso.</h3>
+<p align="center">
+  <img src="docs/assets/readme/tagline-pt.svg" width="100%" alt="O seu computador, no bolso.">
+</p>
 
 <p align="center">
 O <b>Paradgma</b> transforma o smartphone num controle remoto inteligente para o PC.<br>
 Acompanhe o computador, resolva problemas e peça tarefas em linguagem natural, de onde estiver,<br>
 sem expor nada na internet.
 </p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 <table>
 <tr>
@@ -27,17 +31,19 @@ sem expor nada na internet.
 
 ### O que dá para fazer
 
-- 📊 **Ver a saúde do PC**: CPU, memória, disco, bateria e temperatura, com alertas explicados em linguagem simples
-- 🧩 **Cuidar dos programas**: ver o que está aberto, abrir programas e fechar o que travou
-- 🔧 **Comandos rápidos**: volume, bloquear, capturar a tela, suspender e desligar
-- 🖥️ **Ver a tela do PC** ao vivo, com chat entre o celular e quem está no computador
-- 💬 **Pedir para a IA**: "abra o Chrome e pesquise receitas de bolo"
-- 🤖 **Acompanhar agentes de IA** como Claude Code e OpenCode rodando no PC
-- ⌨️ **Terminal remoto** (opcional), liberado por uma senha gerada no próprio PC
+- **Ver a saúde do PC**: CPU, memória, disco, bateria e temperatura, com alertas explicados em linguagem simples
+- **Cuidar dos programas**: ver o que está aberto, abrir programas e fechar o que travou
+- **Comandos rápidos**: volume, bloquear, capturar a tela, suspender e desligar
+- **Ver a tela do PC** ao vivo, com chat entre o celular e quem está no computador
+- **Pedir para a IA**: "abra o Chrome e pesquise receitas de bolo"
+- **Acompanhar agentes de IA** como Claude Code e OpenCode rodando no PC
+- **Terminal remoto** (opcional), liberado por uma senha gerada no próprio PC
 
 </td>
 </tr>
 </table>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Para que serve
 
@@ -54,38 +60,55 @@ O PC fica ligado fazendo coisas importantes enquanto você está longe dele. O P
 
 E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na internet**.
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Para quem é
 
-- 🎓 **Estudantes e desenvolvedores** que deixam builds, testes, downloads ou treinos rodando no PC.
-- 🤖 **Quem usa agentes de IA** (Claude Code, OpenCode, LangGraph) e quer acompanhar o trabalho longe da mesa.
-- 🎮 **Gamers e criadores de conteúdo** que querem desligar o PC depois de um download ou de uma renderização.
-- 🏠 **Quem usa o PC como servidor em casa** e precisa de uma visão rápida do que está acontecendo.
-- 🔐 **Quem se preocupa com privacidade** e não quer o computador exposto na internet.
+- **Estudantes e desenvolvedores** que deixam builds, testes, downloads ou treinos rodando no PC.
+- **Quem usa agentes de IA** (Claude Code, OpenCode, LangGraph) e quer acompanhar o trabalho longe da mesa.
+- **Gamers e criadores de conteúdo** que querem desligar o PC depois de um download ou de uma renderização.
+- **Quem usa o PC como servidor em casa** e precisa de uma visão rápida do que está acontecendo.
+- **Quem se preocupa com privacidade** e não quer o computador exposto na internet.
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Como funciona
 
-```text
-   📱 Smartphone   ──────  rede privada e criptografada  ──────   💻 PC
-   (o controle)              (Tailscale, só os seus aparelhos)      (onde tudo acontece)
-```
+<p align="center">
+  <img src="docs/assets/readme/how-it-works-pt.svg" width="100%" alt="Celular, rede privada do Tailscale e PC">
+</p>
 
 1. **Instale no PC.** O Paradgma roda no seu computador com Windows.
 2. **Conecte o celular** à sua rede privada do Tailscale e abra o endereço do PC no navegador. O Paradgma roda no navegador: no celular, só o app do Tailscale é necessário.
 3. **Pareie uma vez** digitando um código de 8 letras que aparece no PC, como um código de verificação em duas etapas.
 4. **Pronto:** de casa, do trabalho ou no 4G, o celular vira o controle do computador.
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Segurança em primeiro lugar
 
 Um programa que controla o computador precisa ser confiável. Por isso o Paradgma foi pensado assim desde o início:
 
-- 🔒 **Nada exposto na internet.** Só os seus aparelhos, na sua rede privada, chegam ao PC, sempre com HTTPS.
-- 🔑 **Só aparelhos pareados.** Cada celular entra uma vez, com um código que vale 5 minutos e só pode ser usado uma vez.
-- 🧠 **A IA não age sozinha.** Ela só usa ações pré-definidas e verificadas pelo código, e as ações sensíveis pedem a sua confirmação no celular.
-- 🛡️ **Protegido contra truques na IA.** Nomes de programas e páginas são tratados como dados, nunca como ordens.
-- 👀 **Nunca em silêncio.** Quando a tela ou o terminal do PC estão sendo usados de longe, o PC mostra um aviso.
-- ⌨️ **Terminal só com autorização.** Vem desligado e cada acesso exige uma senha gerada no próprio PC.
+- **Nada exposto na internet.** Só os seus aparelhos, na sua rede privada, chegam ao PC, sempre com HTTPS.
+- **Só aparelhos pareados.** Cada celular entra uma vez, com um código que vale 5 minutos e só pode ser usado uma vez.
+- **A IA não age sozinha.** Ela só usa ações pré-definidas e verificadas pelo código, e as ações sensíveis pedem a sua confirmação no celular.
+- **Protegido contra truques na IA.** Nomes de programas e páginas são tratados como dados, nunca como ordens.
+- **Nunca em silêncio.** Quando a tela ou o terminal do PC estão sendo usados de longe, o PC mostra um aviso.
+- **Terminal só com autorização.** Vem desligado e cada acesso exige uma senha gerada no próprio PC.
 
 Quer os detalhes? Veja o [modelo de segurança completo](docs/pt/seguranca.md).
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
+## Stack de tecnologia
+
+Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mesmo endereço, e o Tailscale leva esse endereço, com HTTPS, só até os seus aparelhos.
+
+<p align="center">
+  <img src="docs/assets/readme/stack-pt.svg" width="100%" alt="Stack de tecnologia: Python, FastAPI, SQLite, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI e Anthropic">
+</p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Telas
 
@@ -112,6 +135,8 @@ Quer os detalhes? Veja o [modelo de segurança completo](docs/pt/seguranca.md).
 
 <sub>Telas do modo demonstração, com dados simulados. Também há o tema AMOLED, preto puro, para telas OLED.</sub>
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Para onde vamos
 
 | Versão | O que chega |
@@ -124,15 +149,19 @@ Quer os detalhes? Veja o [modelo de segurança completo](docs/pt/seguranca.md).
 
 A visão completa está em [Ideia](docs/pt/ideia.md).
 
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
+
 ## Comece agora
 
 Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta gratuita do **[Tailscale](https://tailscale.com)**. A IA funciona com **OpenAI** ou **Anthropic**.
 
 <p>
-  <a href="docs/pt/instalacao.md"><b>📦 Guia de instalação</b></a> ·
-  <a href="docs/pt/funcionalidades.md"><b>✨ Funcionalidades em detalhe</b></a> ·
-  <a href="docs/pt/README.md"><b>📚 Toda a documentação</b></a>
+  <a href="docs/pt/instalacao.md"><b>Guia de instalação</b></a> ·
+  <a href="docs/pt/funcionalidades.md"><b>Funcionalidades em detalhe</b></a> ·
+  <a href="docs/pt/README.md"><b>Toda a documentação</b></a>
 </p>
+
+<p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Documentação
 

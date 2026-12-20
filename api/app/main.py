@@ -1,4 +1,5 @@
 import os
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,7 +12,7 @@ from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, get_settings
 from app.core.security import OriginGuard
 from app.routers import auth, health, pc, screen, system, tasks
-from app.services import metrics_service, screen_service
+from app.services import agents_service, metrics_service, screen_service
 
 
 def web_dir() -> Path:
@@ -38,6 +39,8 @@ def allowed_hosts(settings: Settings) -> list[str]:
         hosts.add("*.ts.net")  # https://<pc>.<tailnet>.ts.net, via tailscale serve
     elif settings.network.mode == "lan":
         hosts.add(settings.network.host)
+    if settings.network.public_host:  # [network] public_url do config.toml
+        hosts.add(settings.network.public_host)
     return sorted(hosts)
 
 
@@ -45,6 +48,8 @@ def allowed_hosts(settings: Settings) -> list[str]:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Amostra a CPU em segundo plano (regra "CPU alta por 5 minutos").
     metrics_service.sampler.start()
+    # Detecta os agentes já no início: a tela "Agentes" abre sem esperar.
+    threading.Thread(target=agents_service.detect_all, name="agents-warmup", daemon=True).start()
     yield
     metrics_service.sampler.stop()
     screen_service.indicator.close()  # tira a faixa de aviso do PC ao encerrar

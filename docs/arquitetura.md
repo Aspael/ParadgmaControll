@@ -79,7 +79,7 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
 ```text
 paradgma/
 ├── pyproject.toml
-├── api/config.example.toml   # modelo do config.toml (python -m app config init)
+├── api/config.example.toml   # modelo do api/config.toml (criado na 1ª execução, fora do Git)
 ├── README.md
 ├── docs/                    # Documentação do projeto
 ├── app/                     # Frontend Next.js + Tailwind CSS
@@ -153,7 +153,7 @@ Endpoints do MVP:
 | `GET` · `PUT` | `/api/volume` | Lê ou define o volume (`level` 0–100, `muted`) — botão direto da ferramenta `set_volume` |
 | `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Bloquear, suspender, desligar (60 s) e cancelar — suspender/desligar só após confirmação no pop-up |
 | `POST` | `/api/screenshot` | Captura a tela e devolve a URL da imagem (confirmação antes) |
-| `GET` | `/api/integrations` | Integrações com ambientes de agentes e se estão conectadas (v0.4) |
+| `GET` | `/api/integrations?refresh=` | Agentes **detectados automaticamente** no PC (só leitura, cache de 15 s): Claude Code (`claude --version`, sessões de `claude agents --json`), OpenCode (`opencode --version`, `opencode service status`, servidor remoto em `[agents] opencode_url` = endereço do `opencode --server`), LangGraph (CLI e `[agents] langgraph_url` + `/ok`). Conectar é da v0.4 |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Liga/desliga Claude Code, OpenCode, LangGraph ou agentes Python (v0.4) |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |

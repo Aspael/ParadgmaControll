@@ -196,18 +196,20 @@ function startLiveTask(text: string, onEvent: (e: TaskEvent) => void): TaskHandl
 // Previstas para a v0.4: o ParadgmaControll expõe suas ferramentas como servidor MCP
 // e o Permission Engine continua valendo para qualquer agente conectado.
 
-export async function getIntegrations(): Promise<Integration[]> {
+/** Agentes detectados no PC. `refresh` ignora o cache de 15 s da API. */
+export async function getIntegrations(refresh = false): Promise<Integration[]> {
   if (isDemoMode()) {
     await delay();
-    return Object.entries(mockIntegrations).map(([id, connected]) => ({ id: id as IntegrationId, connected }));
+    return mockIntegrations.map((i) => ({ ...i }));
   }
-  return request("/api/integrations");
+  return request(`/api/integrations${refresh ? "?refresh=true" : ""}`);
 }
 
 export async function setIntegrationConnected(id: IntegrationId, connected: boolean): Promise<void> {
   if (isDemoMode()) {
     await delay(700);
-    mockIntegrations[id] = connected;
+    const item = mockIntegrations.find((i) => i.id === id);
+    if (item) item.connected = connected;
     return;
   }
   return request(`/api/integrations/${id}/${connected ? "connect" : "disconnect"}`, { method: "POST" });

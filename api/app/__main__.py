@@ -1,7 +1,7 @@
 """Linha de comando do ParadgmaControll.
 
     uv run python -m app                  inicia o servidor (igual a "start")
-    uv run python -m app config init      cria o config.toml a partir do exemplo
+    uv run python -m app config init      recria o api/config.toml a partir do exemplo (--force)
     uv run python -m app config check     valida o config.toml e mostra o resumo
     uv run python -m app config path      mostra onde fica o config.toml
     uv run python -m app tailscale status mostra se o acesso pela tailnet está pronto
@@ -20,12 +20,29 @@ import sys
 from pathlib import Path
 
 from app import __version__
-from app.core.config import ConfigError, Settings, config_path, load_settings
+from app.core.config import (
+    AI_KEY_VARS,
+    EXAMPLE_PATH,
+    ConfigError,
+    Settings,
+    ai_key_configured,
+    config_path,
+    load_settings,
+)
 from app.main import web_dir
 from app.services import auth_service, tailscale_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
+EXAMPLE = EXAMPLE_PATH
+
+
+def ensure_config() -> None:
+    """Na primeira vez, cria o config.toml a partir do config.example.toml."""
+    target = config_path()
+    if not target.exists() and EXAMPLE.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(EXAMPLE, target)
+        print(f"Criado {target} a partir do config.example.toml.")
 
 
 def _load() -> Settings:
@@ -58,12 +75,13 @@ def _server_running(port: int) -> bool:
 def cmd_start(_: argparse.Namespace) -> None:
     import uvicorn
 
+    ensure_config()
     settings = _load()
     net = settings.network
     scheme = "https" if net.mode == "lan" else "http"
 
     print(f"ParadgmaControll {__version__}")
-    print(f"  Config:     {config_path()}" + ("" if config_path().is_file() else " (não existe; usando padrões)"))
+    print(f"  Config:     {config_path()}")
     print(f"  Modo:       {net.mode}")
     print(f"  Local:      {scheme}://{net.host}:{net.port}")
     if (web_dir() / "index.html").is_file():
@@ -72,8 +90,14 @@ def cmd_start(_: argparse.Namespace) -> None:
         print("  App:        não compilado; só a API responde. Use \"npm start\" na raiz do projeto.")
     if net.mode == "tailscale":
         _print_tailscale(tailscale_service.get_status(net.port))
+    if net.public_url:
+        print(f"  Endereço:   {net.public_url}")
     if not settings.ai.provider:
-        print('  Aviso:      [ai] provider vazio; escolha "openai" ou "anthropic" no config.toml.')
+        print('  Aviso:      provedor de IA vazio; defina [ai] provider no config.toml (openai ou anthropic).')
+    elif not ai_key_configured(settings.ai.provider):
+        print(f"  Aviso:      falta a chave da IA na variável de ambiente {AI_KEY_VARS[settings.ai.provider]}.")
+    else:
+        print(f"  IA:         {settings.ai.provider} (chave configurada)")  # nunca mostra a chave
     print()
 
     ssl = {"ssl_certfile": str(net.tls_cert), "ssl_keyfile": str(net.tls_key)} if net.mode == "lan" else {}
@@ -101,11 +125,20 @@ def cmd_config_init(args: argparse.Namespace) -> None:
     print('Agora defina [ai] provider = "openai" ou "anthropic".')
 
 
+def cmd_config_ports(_: argparse.Namespace) -> None:
+    """Usado pelo scripts/run.mjs: "porta_da_api porta_do_app"."""
+    ensure_config()
+    settings = _load()
+    print(settings.network.port, settings.dev.app_port)
+
+
 def cmd_config_check(_: argparse.Namespace) -> None:
     settings = _load()
     exists = config_path().is_file()
     print(f"OK: {config_path()}" + ("" if exists else " (não existe; usando padrões)"))
     print(f"  ai.provider = {settings.ai.provider or '(vazio)'}")
+    if settings.ai.provider:
+        print(f"  chave da IA = {'configurada' if ai_key_configured(settings.ai.provider) else 'FALTANDO'}")
     print(f"  network     = {settings.network.mode} em {settings.network.host}:{settings.network.port}")
     print(f"  dev.debug   = {settings.dev.debug}")
 
@@ -148,7 +181,9 @@ def cmd_pair(_: argparse.Namespace) -> None:
     minutes = settings.auth.pairing_code_minutes
     code, _expires = auth_service.create_pairing_code(minutes)
     port = settings.network.port
-    if settings.network.mode == "tailscale":
+    if settings.network.public_url:
+        url = settings.network.public_url
+    elif settings.network.mode == "tailscale":
         status = tailscale_service.get_status(port)
         url = status.url if status.ready else None
     elif settings.network.mode == "lan":
@@ -196,6 +231,7 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--force", action="store_true", help="substitui o arquivo existente")
     init.set_defaults(func=cmd_config_init)
     config.add_parser("check", help="valida o config.toml").set_defaults(func=cmd_config_check)
+    config.add_parser("ports", help="mostra as portas da API e do app").set_defaults(func=cmd_config_ports)
     config.add_parser("path", help="mostra o caminho do config.toml").set_defaults(func=cmd_config_path)
 
     ts = sub.add_parser("tailscale", help="acesso pela tailnet (tailscale serve)")

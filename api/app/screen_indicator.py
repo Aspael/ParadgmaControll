@@ -10,6 +10,8 @@ import queue
 import sys
 import threading
 
+from app._pipes import private_stdin
+
 RED = "#b91c1c"
 
 
@@ -21,11 +23,11 @@ def main() -> None:
 
     import tkinter as tk
 
-    sys.stdin.reconfigure(encoding="utf-8")
+    channel = private_stdin()  # antes do Tk: o Tcl leria a entrada padrão
     lines: queue.Queue[str | None] = queue.Queue()
 
     def reader() -> None:
-        for line in sys.stdin:
+        for line in channel:
             lines.put(line.rstrip("\r\n"))
         lines.put(None)
 

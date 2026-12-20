@@ -65,7 +65,7 @@ Requer o [uv](https://docs.astral.sh/uv/).
 ```bash
 cd api
 uv sync
-uv run python -m app config init     # cria %APPDATA%\ParadgmaControll\config.toml
+uv run python -m app config check    # cria o api/config.toml (na 1ª vez) e valida
 ```
 
 Depois, pareie o celular:
@@ -100,11 +100,12 @@ Ao iniciar, ele mostra o config usado, o modo de rede e se o Tailscale está pro
 
 ## Configuração (config.toml)
 
-Ordem de prioridade: **variáveis de ambiente > config.toml > padrões seguros**.
-Sem config.toml, valem os padrões (modo `tailscale`, `127.0.0.1:8000`).
-
-- `PARADGMA_CONFIG` — usa outro arquivo (ex.: em desenvolvimento).
-- Seções pelo ambiente com `__`: `PARADGMA_NETWORK__PORT=8001`, `PARADGMA_DEV__DEBUG=true`.
+- **`config.example.toml`**: o modelo, vai para o Git.
+- **`config.toml`**: a sua configuração, nesta pasta. O servidor cria a partir do modelo na primeira vez; não vai para o Git.
+  `uv run python -m app config init --force` recria a partir do modelo.
+- Dados (banco e ícones) ficam em `%APPDATA%\ParadgmaControll\`.
+- Chaves de API só em variável de ambiente do Windows: `PARADGMA_OPENAI_API_KEY` ou `PARADGMA_ANTHROPIC_API_KEY`.
+- `PARADGMA_CONFIG` usa outro arquivo (testes).
 - Opção desconhecida (erro de digitação) é erro, não é ignorada.
 
 Veja todas as opções em [`config.example.toml`](config.example.toml).

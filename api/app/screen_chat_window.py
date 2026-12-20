@@ -17,6 +17,8 @@ import queue
 import sys
 import threading
 
+from app._pipes import private_stdin
+
 BG, FG, DIM, ACCENT, MINE = "#0c0c0c", "#e5e5e5", "#8a8a8a", "#f97316", "#4ade80"
 FONT = ("Consolas", 11)
 
@@ -29,12 +31,12 @@ def main() -> None:
 
     import tkinter as tk
 
-    sys.stdin.reconfigure(encoding="utf-8")
+    channel = private_stdin()  # antes do Tk: o Tcl leria a entrada padrão
     sys.stdout.reconfigure(encoding="utf-8")
     incoming: queue.Queue[dict | None] = queue.Queue()
 
     def reader() -> None:
-        for line in sys.stdin:
+        for line in channel:
             line = line.strip()
             if not line:
                 break
@@ -53,17 +55,24 @@ def main() -> None:
     root.minsize(320, 200)
     root.attributes("-topmost", True)
 
-    log = tk.Text(root, bg=BG, fg=FG, font=FONT, wrap="word", bd=0, padx=10, pady=8, state="disabled")
+    # Barra de digitar PRIMEIRO e presa embaixo: senão a área de mensagens
+    # ocupa a janela toda e o campo some.
+    bar = tk.Frame(root, bg="#1a1a1a")
+    bar.pack(side="bottom", fill="x")
+    tk.Label(bar, text="PC >", bg="#1a1a1a", fg=MINE, font=FONT).pack(side="left", padx=(10, 0))
+    entry = tk.Entry(bar, bg="#1a1a1a", fg=FG, insertbackground=FG, font=FONT, bd=0, relief="flat")
+    entry.pack(side="left", fill="x", expand=True, ipady=8, padx=6)
+    button = tk.Button(
+        bar, text="Enviar", bg=ACCENT, fg="white", activebackground=ACCENT, activeforeground="white",
+        font=("Segoe UI", 10, "bold"), bd=0, relief="flat", padx=14, cursor="hand2",
+    )
+    button.pack(side="right", fill="y")
+
+    log = tk.Text(root, bg=BG, fg=FG, font=FONT, wrap="word", bd=0, padx=10, pady=8, height=10, state="disabled")
     log.tag_config("name", foreground=ACCENT)
     log.tag_config("mine", foreground=MINE)
     log.tag_config("time", foreground=DIM)
-    log.pack(fill="both", expand=True)
-
-    bar = tk.Frame(root, bg=BG)
-    bar.pack(fill="x", padx=8, pady=(0, 8))
-    tk.Label(bar, text=">", bg=BG, fg=MINE, font=FONT).pack(side="left")
-    entry = tk.Entry(bar, bg="#1a1a1a", fg=FG, insertbackground=FG, font=FONT, bd=0, relief="flat")
-    entry.pack(side="left", fill="x", expand=True, ipady=4, padx=(6, 0))
+    log.pack(side="top", fill="both", expand=True)
 
     def write(parts: list[tuple[str, str]]) -> None:
         log.config(state="normal")
@@ -73,7 +82,8 @@ def main() -> None:
         log.see("end")
         log.config(state="disabled")
 
-    write([("Chat da tela remota. Somente texto: nada digitado aqui é executado.", "time")])
+    write([("Chat da tela remota. Digite abaixo e aperte Enter para enviar.", "time")])
+    write([("Somente texto: nada digitado aqui é executado.", "time")])
 
     def send(_: object = None) -> None:
         text = entry.get().strip()[:500]
@@ -87,6 +97,7 @@ def main() -> None:
             root.destroy()
 
     entry.bind("<Return>", send)
+    button.config(command=send)
 
     def tick() -> None:
         arrived = False
@@ -98,6 +109,10 @@ def main() -> None:
             if msg is None:
                 root.destroy()
                 return
+            if msg.get("system"):
+                write([(f"* {msg.get('text', '')}", "time")])
+                arrived = True
+                continue
             tag = "mine" if msg.get("pc") else "name"
             write([(f"[{msg.get('time', '')}] ", "time"), (f"{msg.get('name', '?')}: ", tag), (str(msg.get("text", "")), "")])
             arrived = arrived or not msg.get("pc")
@@ -105,6 +120,7 @@ def main() -> None:
             root.deiconify()
             root.lift()
             root.attributes("-topmost", True)
+            entry.focus_force()  # já pronto para digitar
         root.after(250, tick)
 
     tick()

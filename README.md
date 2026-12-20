@@ -87,11 +87,11 @@ Passo a passo e comandos: **[docs/tailscale.md](docs/tailscale.md)**. Sem Tailsc
 
 Botões diretos, sem passar pela IA: **Volume** (controle deslizante 0–100%, mudo), **Bloquear**, **Ver tela**, **Captura de tela** (com botão **Baixar**), **Suspender** e **Desligar**. Suspender, desligar, ver tela e captura pedem confirmação; desligar espera 60 segundos e pode ser cancelado.
 
-**Ver tela** mostra a tela do PC ao vivo, **somente para ver**: não dá para clicar nem digitar no PC. Enquanto alguém vê, o PC mostra uma faixa de aviso no topo da tela. Junto da tela há um **chat**: as mensagens abrem uma janela de chat no PC (com visual de terminal, mas que só mostra texto, nada é executado) onde quem está no PC pode responder, e também chegam aos outros aparelhos pareados que estão vendo. As mensagens não vão para a IA.
+**Ver tela** mostra a tela do PC ao vivo, **somente para ver**: não dá para clicar nem digitar no PC. Enquanto alguém vê, o PC mostra uma faixa de aviso no topo da tela. Junto da tela há um **chat**: as mensagens abrem uma janela de chat no PC (com visual de terminal, mas que só mostra texto, nada é executado) onde quem está no PC também escreve (campo `PC >`, Enter ou botão Enviar), mesmo antes de o celular mandar algo, e também chegam aos outros aparelhos pareados que estão vendo. As mensagens não vão para a IA.
 
 ### 5. Agentes
 
-Integração opcional (v0.4) com Claude Code, OpenCode, LangGraph e agentes próprios em Python, usando as mesmas ferramentas e regras de permissão.
+A tela **Agentes detecta automaticamente** o que está no PC: Claude Code (versão e sessões ativas), OpenCode (versão, servidor em segundo plano ou servidor remoto do `opencode --server`, em `[agents] opencode_url` no `api/config.toml`) e LangGraph (`[agents] langgraph_url`). A detecção só lê: não inicia nem altera nada, e só testa endereços do próprio PC ou da tailnet. A conexão (agentes usando as ferramentas do ParadgmaControll com as mesmas regras de permissão) é da v0.4.
 
 ## Proteção contra prompt injection
 
@@ -130,7 +130,7 @@ Requer [Node.js](https://nodejs.org/) e [uv](https://docs.astral.sh/uv/). Na rai
 | `npm start` | Uso real: compila o app e a API serve tudo numa porta só | http://127.0.0.1:8000 |
 | `npm test` | Testes da API | — |
 
-Ctrl+C encerra tudo. Portas diferentes: `API_PORT=8001 APP_PORT=3001 npm run dev`.
+Ctrl+C encerra tudo. As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`).
 
 Na primeira vez, pareie o celular: rode `uv run python -m app pair` na pasta `api/`, abra o app no celular e digite o código de 8 caracteres.
 
@@ -142,6 +142,41 @@ uv run python -m app tailscale up
 ```
 
 Configuração (`config.toml`) e detalhes do servidor: [`api/README.md`](api/README.md).
+
+## Configuração (config.toml)
+
+A API é um projeto Python gerenciado pelo **uv**, e a configuração segue o padrão desse ecossistema: um arquivo **TOML** (o mesmo formato do `pyproject.toml`), sem `.env`.
+
+| Arquivo | O que é | Vai para o Git? |
+|---|---|---|
+| `api/config.example.toml` | Modelo com todas as opções comentadas | Sim |
+| `api/config.toml` | **A sua configuração.** Criado automaticamente a partir do modelo na primeira vez que o servidor inicia (`npm run dev`, `npm start` ou `uv run python -m app`) | Não (`.gitignore`) |
+
+Principais opções do `api/config.toml`:
+
+```toml
+[ai]
+provider = "anthropic"      # "openai" | "anthropic"
+
+[network]
+port = 8000                  # porta da API (a que o tailscale serve publica)
+public_url = ""              # link do PC na tailnet (vazio = detecta sozinho)
+
+[agents]
+opencode_url = ""            # endereço do "opencode --server"
+langgraph_url = ""           # ex.: "http://127.0.0.1:2024"
+
+[dev]
+app_port = 3000              # porta do app no npm run dev
+```
+
+Confira com `uv run python -m app config check` (na pasta `api/`). Uma opção escrita errado é erro, não é ignorada.
+
+**Chaves de API não ficam no `config.toml`** (a API recusa, para não vazar por engano). Defina a do provedor escolhido como variável de ambiente do Windows e abra um terminal novo:
+
+```bash
+setx PARADGMA_ANTHROPIC_API_KEY "sua-chave"     # ou PARADGMA_OPENAI_API_KEY
+```
 
 ## Provedores de IA
 

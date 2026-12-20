@@ -71,6 +71,8 @@ class ScreenRoom:
             new = device_id not in self._viewers
             self._viewers[device_id] = Viewer(device_id, name, t)
         self._notify()
+        if new:
+            chat_window.joined(name)  # abre o chat no PC: quem está nele já pode escrever
         return new
 
     def leave(self, device_id: str) -> None:
@@ -204,32 +206,44 @@ class PcChatWindow:
     """Janela de chat no PC (app/screen_chat_window.py), com visual de terminal.
 
     NÃO é o cmd: só exibe texto e devolve o que a pessoa no PC digita, que vira
-    mensagem do chat (nada é executado). Abre na primeira mensagem de um
-    aparelho e fecha quando ninguém mais está vendo a tela.
+    mensagem do chat (nada é executado). Abre assim que um aparelho começa a
+    ver a tela (o PC pode escrever primeiro) e fecha quando ninguém mais vê.
     """
 
     def __init__(self) -> None:
         self._proc: subprocess.Popen[str] | None = None
         self._lock = threading.Lock()
 
-    def show(self, msg: Message) -> None:
-        from_pc = msg.device_id == PC_DEVICE_ID
-        with self._lock:
-            if self._proc is None or self._proc.poll() is not None:
-                if from_pc:
-                    return
-                if not self._start():
-                    return
-                history = [m for m in room.recent() if m.id < msg.id]
-            else:
-                history = []
-            for m in [*history, msg]:
+    def _running(self) -> bool:
+        return self._proc is not None and self._proc.poll() is None
+
+    def _ensure(self, before_id: int | None = None) -> bool:
+        """Abre a janela se preciso, já com as mensagens anteriores."""
+        if self._running():
+            return True
+        if not self._start():
+            return False
+        for m in room.recent():
+            if before_id is None or m.id < before_id:
                 self._write(m)
+        return True
+
+    def joined(self, name: str) -> None:
+        with self._lock:
+            if self._ensure():
+                self._send({"system": True, "text": f"{name} começou a ver a tela. Escreva abaixo para conversar."})
+
+    def show(self, msg: Message) -> None:
+        with self._lock:
+            if self._ensure(before_id=msg.id):
+                self._write(msg)
 
     def _write(self, m: Message) -> None:
+        self._send({"name": m.device_name, "text": m.text, "time": _local_time(m.sent_at), "pc": m.device_id == PC_DEVICE_ID})
+
+    def _send(self, line: dict) -> None:
         if not self._proc or not self._proc.stdin:
             return
-        line = {"name": m.device_name, "text": m.text, "time": _local_time(m.sent_at), "pc": m.device_id == PC_DEVICE_ID}
         try:
             self._proc.stdin.write(json.dumps(line, ensure_ascii=False) + "\n")
             self._proc.stdin.flush()

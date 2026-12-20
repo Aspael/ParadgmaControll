@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.core import security
 from app.core.config import get_settings
 from app.main import create_app
-from app.services import auth_service, pc_service, screen_service
+from app.services import agents_service, auth_service, pc_service, screen_service
 
 ORIGIN = {"Origin": "http://127.0.0.1"}
 
@@ -73,6 +73,9 @@ class FakeChatWindow:
     def show(self, msg: screen_service.Message) -> None:
         self.shown.append(f"{msg.device_name}: {msg.text}")
 
+    def joined(self, name: str) -> None:
+        self.shown.append(f"* {name} entrou")
+
     def close(self) -> None:
         self.closed += 1
 
@@ -83,6 +86,9 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     path = tmp_path / "config.toml"
     monkeypatch.setenv("PARADGMA_CONFIG", str(path))
     monkeypatch.setenv("PARADGMA_DATA_DIR", str(tmp_path / "data"))
+    # Detecção de agentes: nada de rodar claude/opencode reais nos testes.
+    monkeypatch.setattr(agents_service, "which", lambda name: None)
+    agents_service.clear_cache()
     for var in ("PARADGMA_NETWORK__PORT", "PARADGMA_DEV__DEBUG", "PARADGMA_AI__PROVIDER"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(pc_service, "backend", FakeBackend())

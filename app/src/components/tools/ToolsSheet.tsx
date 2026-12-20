@@ -6,14 +6,16 @@ import type { Screenshot } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Spinner, cn } from "@/components/ui/primitives";
+import { RemoteScreenSheet } from "./RemoteScreenSheet";
 import { VolumeSheet } from "./VolumeSheet";
 
 // Ferramentas de controle do PC (docs/mvp.md, "Controles básicos do PC").
-type ToolId = "volume" | "lock" | "screenshot" | "suspend" | "shutdown";
+type ToolId = "volume" | "lock" | "screen" | "screenshot" | "suspend" | "shutdown";
 
 const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [
   { id: "volume", label: "Volume", icon: "volume" },
   { id: "lock", label: "Bloquear", icon: "lock" },
+  { id: "screen", label: "Ver tela", icon: "monitor" },
   { id: "screenshot", label: "Captura", icon: "camera" },
   { id: "suspend", label: "Suspender", icon: "moon", danger: true },
   { id: "shutdown", label: "Desligar", icon: "power", danger: true },
@@ -25,7 +27,8 @@ type Notice = { text: string; ok: boolean } | null;
 
 export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [volumeOpen, setVolumeOpen] = useState(false);
-  const [confirm, setConfirm] = useState<"suspend" | "shutdown" | "screenshot" | null>(null);
+  const [confirm, setConfirm] = useState<"suspend" | "shutdown" | "screenshot" | "screen" | null>(null);
+  const [screenOpen, setScreenOpen] = useState(false);
   const [busy, setBusy] = useState<ToolId | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [shot, setShot] = useState<Screenshot | null>(null);
@@ -65,7 +68,9 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   async function onConfirm() {
     const id = confirm;
     setConfirm(null);
-    if (id === "suspend") {
+    if (id === "screen") {
+      setScreenOpen(true);
+    } else if (id === "suspend") {
       await run("suspend", suspendPc, "PC suspenso. O acesso remoto foi encerrado.");
     } else if (id === "shutdown") {
       await run(
@@ -148,6 +153,22 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
       <VolumeSheet open={volumeOpen} onClose={() => setVolumeOpen(false)} />
 
+      <RemoteScreenSheet open={screenOpen} onClose={() => setScreenOpen(false)} />
+
+      <ConfirmSheet
+        open={confirm === "screen"}
+        title="Ver a tela do PC?"
+        confirmLabel="Sim, ver a tela"
+        onCancel={() => setConfirm(null)}
+        onConfirm={onConfirm}
+        message={
+          <>
+            Você vai <span className="font-medium">apenas visualizar</span> a tela remotamente: não dá para clicar nem
+            digitar no PC. Enquanto você estiver vendo, o PC mostra um aviso na tela. Pelo chat você conversa com quem está
+            no PC (abre uma janela de chat nele) e com outros aparelhos que estiverem vendo.
+          </>
+        }
+      />
       <ConfirmSheet
         open={confirm === "screenshot"}
         title="Capturar a tela?"
@@ -197,12 +218,29 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 Captura simulada (modo demonstração)
               </div>
             )}
-            <p className="text-center text-[11px] text-muted">
-              {new Date(shot.takenAt).toLocaleString("pt-BR")}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[11px] text-muted">{new Date(shot.takenAt).toLocaleString("pt-BR")}</p>
+              {shot.url && (
+                <a
+                  href={shot.url}
+                  download={screenshotFileName(shot.takenAt)}
+                  className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95"
+                >
+                  <Icon name="download" className="size-4" /> Baixar
+                </a>
+              )}
+            </div>
+            <p className="text-[11px] text-muted">A captura fica disponível por 10 minutos.</p>
           </div>
         )}
       </Sheet>
     </>
   );
+}
+
+/** paradgma-captura-2026-12-19-14-30-05.png */
+function screenshotFileName(takenAt: string): string {
+  const d = new Date(takenAt);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `paradgma-captura-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.png`;
 }

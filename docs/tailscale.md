@@ -121,7 +121,8 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 | Primeiro acesso demora alguns segundos | O certificado está sendo emitido | Aguarde e recarregue |
 | "A porta 443 do Tailscale já publica …" | Outro serviço já usa o `tailscale serve` | Remova com `tailscale serve --https=443 off` se não precisar dele |
 | Erro 400 "Invalid host header" | Acesso por um endereço não permitido | Use o endereço `*.ts.net` ou `127.0.0.1` |
-| Página abre, mas sem dados | O ParadgmaControll não está rodando no PC | `npm start` no PC |
+| Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o ParadgmaControll não está rodando no PC (nada na porta 8000) | `npm start` na raiz do projeto e deixe o terminal aberto |
+| Cai na tela de pareamento | Aparelho ainda não pareado ou sessão expirada | `npm run pair` no PC e digite o código |
 | O PC some da tailnet | PC suspenso ou desligado | Ligue/acorde o PC (Wake-on-LAN fica para depois) |
 
 ## Dúvidas

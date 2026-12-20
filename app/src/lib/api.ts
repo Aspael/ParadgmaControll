@@ -22,6 +22,8 @@ import type {
   Integration,
   IntegrationId,
   ProcessInfo,
+  ScreenMessage,
+  ScreenSession,
   Screenshot,
   TaskEvent,
   TaskSummary,
@@ -37,7 +39,23 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json" },
     ...init,
   });
-  if (!res.ok) throw new Error(`Erro ${res.status} em ${path}`);
+  if (res.status === 401 && typeof window !== "undefined" && !window.location.pathname.startsWith("/pair")) {
+    // Aparelho ainda não pareado (ou sessão expirada): vai para o pareamento.
+    // Navegação completa de propósito: fora de componente (sem useRouter) e limpa o estado.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/pair/");
+  }
+  if (!res.ok) {
+    // A API responde {"detail": "mensagem em português"}; mostra como texto puro.
+    let message = `Erro ${res.status}`;
+    try {
+      const body = (await res.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") message = body.detail;
+    } catch {
+      // resposta sem JSON
+    }
+    throw new Error(message);
+  }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
@@ -239,4 +257,50 @@ export async function cancelShutdown(): Promise<void> {
 export async function takeScreenshot(): Promise<Screenshot> {
   if (isDemoMode()) return delay(900).then(() => ({ url: null, takenAt: new Date().toISOString() }));
   return request("/api/screenshot", { method: "POST" });
+}
+
+// --- Tela remota (somente visualização) + chat entre os aparelhos que estão vendo ---
+
+/** URL do próximo quadro da tela; null na demonstração. `n` evita o cache. */
+export function screenFrameUrl(n: number): string | null {
+  return isDemoMode() ? null : `/api/screen/frame.jpg?n=${n}`;
+}
+
+// Demonstração: um "notebook" também está vendo e responde.
+const demoChat: ScreenMessage[] = [];
+let demoId = 0;
+function demoMessage(deviceName: string, text: string, mine: boolean): ScreenMessage {
+  const m = { id: ++demoId, deviceName, text, sentAt: new Date().toISOString(), mine };
+  demoChat.push(m);
+  return m;
+}
+
+export async function getScreenSession(after: number): Promise<ScreenSession> {
+  if (isDemoMode()) {
+    await delay(150);
+    return {
+      viewers: [
+        { id: "me", name: "Este aparelho", current: true },
+        { id: "nb", name: "Notebook (Firefox Windows)", current: false },
+      ],
+      messages: demoChat.filter((m) => m.id > after),
+    };
+  }
+  return request(`/api/screen/session?after=${after}`);
+}
+
+export async function sendScreenChat(text: string): Promise<ScreenMessage> {
+  if (isDemoMode()) {
+    await delay(200);
+    const mine = demoMessage("Este aparelho", text.trim(), true);
+    setTimeout(() => demoMessage("PC (MEU-PC)", "Recebido aqui no PC!", false), 1500);
+    return mine;
+  }
+  return request("/api/screen/chat", { method: "POST", body: JSON.stringify({ text }) });
+}
+
+/** Avisa que este aparelho saiu (o aviso no PC some quando ninguém mais está vendo). */
+export async function leaveScreen(): Promise<void> {
+  if (isDemoMode()) return;
+  await request("/api/screen/leave", { method: "POST", keepalive: true }).catch(() => undefined);
 }

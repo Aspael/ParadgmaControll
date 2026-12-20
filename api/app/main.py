@@ -1,4 +1,6 @@
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -7,7 +9,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, get_settings
-from app.routers import health
+from app.core.security import OriginGuard
+from app.routers import auth, health, pc, screen, system, tasks
+from app.services import metrics_service, screen_service
 
 
 def web_dir() -> Path:
@@ -37,11 +41,22 @@ def allowed_hosts(settings: Settings) -> list[str]:
     return sorted(hosts)
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Amostra a CPU em segundo plano (regra "CPU alta por 5 minutos").
+    metrics_service.sampler.start()
+    yield
+    metrics_service.sampler.stop()
+    screen_service.indicator.close()  # tira a faixa de aviso do PC ao encerrar
+    screen_service.chat_window.close()
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     debug = settings.dev.debug
 
     app = FastAPI(
+        lifespan=lifespan,
         title="ParadgmaControll API",
         version=__version__,
         # Documentação só em modo debug.
@@ -49,10 +64,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json" if debug else None,
     )
+    # A ordem importa: o último adicionado roda primeiro (Host → Origin → rota).
+    app.add_middleware(OriginGuard)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts(settings))
 
     # Todas as rotas ficam sob /api. Sem CORS: o front-end é servido na mesma origem.
-    app.include_router(health.router, prefix="/api")
+    # Só /health e /pair funcionam sem sessão; o resto exige aparelho pareado.
+    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router):
+        app.include_router(router, prefix="/api")
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(path: str) -> None:

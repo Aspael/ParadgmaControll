@@ -90,7 +90,7 @@ Fora do escopo: um atacante que já tem acesso físico ou de administrador ao co
 - **Sem shell livre.** Não existe ferramenta `run_command(cmd: str)` no MVP. Se for adicionada no futuro (v0.3), será com lista de comandos permitidos, desabilitada por padrão e sempre com confirmação.
 - **Argumentos validados** por esquema Pydantic antes da execução.
 - **Apps:** `open_app` aceita apenas identificadores da lista de apps conhecidos/permitidos, nunca um caminho de executável arbitrário.
-- **Parar processo pela interface:** é uma ação direta do usuário (sem IA), sempre precedida do pop-up "Deseja realmente parar?". O back-end recusa processos protegidos: processos do sistema (`System`, `csrss.exe`, `wininit.exe`, `winlogon.exe`, `services.exe`, `lsass.exe`, `smss.exe`, `svchost.exe`, `explorer.exe`, `dwm.exe`) e o próprio ParadgmaControll. Pela IA, parar um processo continua sendo `close_app` com confirmação (`MEDIUM`).
+- **Parar processo pela interface:** é uma ação direta do usuário (sem IA), sempre precedida do pop-up "Deseja realmente parar?". O back-end só para processos **do próprio usuário logado**; recusa os de outros usuários e serviços (dono `SYSTEM` ou ilegível), os do sistema e do antivírus (`System`, `MemCompression`, `csrss.exe`, `wininit.exe`, `winlogon.exe`, `services.exe`, `lsass.exe`, `smss.exe`, `svchost.exe`, `explorer.exe`, `dwm.exe`, `MsMpEng.exe`...), o Tailscale e o próprio ParadgmaControll (incluindo os processos que o iniciaram). Pela IA, parar um processo continua sendo `close_app` com confirmação (`MEDIUM`).
 - **Terminais bloqueados:** `cmd`, PowerShell, Windows Terminal, WSL/bash, Git Bash, executores de script (`wscript`, `cscript`, `mshta`, `rundll32`, `.bat`, `.ps1`, `.vbs` ...) e ferramentas administrativas (`regedit`, `.msc`) nunca entram no catálogo nem podem ser abertos. A verificação usa o executável real (destino resolvido do atalho e `OriginalFilename` do arquivo), não o nome exibido, para pegar cópias renomeadas. A lista só pode ser ampliada, e só no PC. Lista completa em [arquitetura.md](arquitetura.md#app-catalog--programas-instalados).
 - **URLs:** `open_url` aceita apenas `http://` e `https://`. Bloqueados: `file://`, `javascript:`, `data:` e esquemas de protocolo personalizados.
 - **Caminhos:**
@@ -237,3 +237,12 @@ retention_days = 90
 ## Divulgação de vulnerabilidades
 
 Por ser um projeto open source, deve existir um arquivo `SECURITY.md` na raiz do repositório indicando como relatar vulnerabilidades de forma privada (por exemplo, pelo GitHub Security Advisories), em vez de abrir issues públicas.
+
+## Tela remota (somente visualização)
+
+- **Não controla o PC:** não existe rota de mouse, toque ou teclado. Os testes garantem que `/api/screen/click`, `input`, `keyboard` e `mouse` não existem.
+- **Nunca em silêncio:** enquanto algum aparelho vê a tela, o PC mostra uma faixa vermelha fixa no topo ("Sua tela está sendo vista remotamente por ..."). Ela é um processo separado (`app/screen_indicator.py`): some quando o último aparelho sai, quando o aparelho para de pedir quadros por 6 segundos e até quando o servidor é encerrado à força.
+- **Fica registrado:** cada entrada na tela remota vai para o Histórico.
+- **Chat:** entre os aparelhos pareados que estão vendo a tela **e quem está no PC**. No PC, as mensagens aparecem numa janela de chat com visual de terminal (`app/screen_chat_window.py`), que **não é o cmd**: só exibe texto e devolve o que a pessoa digita como mensagem; nada é executado. (Abrir o cmd de verdade foi descartado: o texto da mensagem viraria comando, ex. `oi & del arquivo`.) A janela abre na primeira mensagem de um aparelho e fecha quando ninguém mais está vendo.
+- Mensagens: Texto puro (até 500 caracteres, caracteres invisíveis e de inversão removidos), exibido como texto, nunca como HTML. Fica só na memória (últimas 100 mensagens) e **nunca é enviado à IA**.
+- Os quadros e capturas têm `Cache-Control: no-store` e exigem sessão válida.

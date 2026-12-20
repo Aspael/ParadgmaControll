@@ -7,6 +7,9 @@
     uv run python -m app tailscale status mostra se o acesso pela tailnet está pronto
     uv run python -m app tailscale up     publica o servidor com HTTPS na tailnet
     uv run python -m app tailscale down   para de publicar
+    uv run python -m app pair             gera o código para parear um aparelho
+    uv run python -m app devices          lista os aparelhos pareados
+    uv run python -m app devices revoke ID  remove um aparelho
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ from pathlib import Path
 from app import __version__
 from app.core.config import ConfigError, Settings, config_path, load_settings
 from app.main import web_dir
-from app.services import tailscale_service
+from app.services import auth_service, tailscale_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
@@ -40,6 +43,16 @@ def _print_tailscale(status: TailscaleStatus) -> None:
     print("  Tailscale:  não está pronto")
     for problem in status.problems():
         print(f"    - {problem}")
+
+
+def _server_running(port: int) -> bool:
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=3) as r:  # noqa: S310
+            return r.status == 200
+    except OSError:
+        return False
 
 
 def cmd_start(_: argparse.Namespace) -> None:
@@ -120,8 +133,55 @@ def cmd_tailscale(args: argparse.Namespace) -> None:
         print(f"Erro: {err}", file=sys.stderr)
         sys.exit(1)
     _print_tailscale(status)
-    if status.ready:
+    if not status.ready:
+        return
+    if _server_running(port):
+        print("  Servidor:   rodando")
         print("  Abra esse endereço no celular (com o Tailscale ligado nele também).")
+    else:
+        print(f"  Servidor:   NÃO está rodando na porta {port} — o endereço vai dar erro 502.")
+        print("              Inicie com \"npm start\" na raiz do projeto.")
+
+
+def cmd_pair(_: argparse.Namespace) -> None:
+    settings = _load()
+    minutes = settings.auth.pairing_code_minutes
+    code, _expires = auth_service.create_pairing_code(minutes)
+    port = settings.network.port
+    if settings.network.mode == "tailscale":
+        status = tailscale_service.get_status(port)
+        url = status.url if status.ready else None
+    elif settings.network.mode == "lan":
+        url = f"https://{settings.network.host}:{port}"
+    else:
+        url = f"http://127.0.0.1:{port}"
+    print()
+    print(f"  Código de pareamento:  {code[:4]} {code[4:]}")
+    print(f"  Vale por {minutes} minutos e só pode ser usado uma vez.")
+    print()
+    if url:
+        print(f"  No aparelho, abra {url}/pair/ e digite o código.")
+    else:
+        print("  O acesso pela tailnet ainda não está pronto: rode \"python -m app tailscale status\".")
+    print()
+
+
+def cmd_devices(args: argparse.Namespace) -> None:
+    if args.action == "revoke":
+        if not args.id:
+            print("Informe o ID: python -m app devices revoke <id>", file=sys.stderr)
+            sys.exit(1)
+        if not auth_service.revoke(args.id):
+            print(f"Aparelho {args.id} não encontrado.", file=sys.stderr)
+            sys.exit(1)
+        print(f"Aparelho {args.id} removido. Ele precisará parear de novo.")
+        return
+    devices = auth_service.list_devices()
+    if not devices:
+        print("Nenhum aparelho pareado. Use: python -m app pair")
+        return
+    for d in devices:
+        print(f"  {d.id}  {d.name:<36}  visto em {d.last_seen_at}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -141,6 +201,12 @@ def build_parser() -> argparse.ArgumentParser:
     ts = sub.add_parser("tailscale", help="acesso pela tailnet (tailscale serve)")
     ts.add_argument("action", choices=["status", "up", "down"])
     ts.set_defaults(func=cmd_tailscale)
+
+    sub.add_parser("pair", help="gera o código para parear um aparelho").set_defaults(func=cmd_pair)
+    dev = sub.add_parser("devices", help="aparelhos pareados")
+    dev.add_argument("action", nargs="?", choices=["list", "revoke"], default="list")
+    dev.add_argument("id", nargs="?")
+    dev.set_defaults(func=cmd_devices)
     return parser
 
 

@@ -101,11 +101,18 @@ if (mode === "dev") {
   start("api", "uv", ["run", "python", "-m", "app"], API_DIR, apiEnv);
   start("app", "npm", ["run", "dev", "--", "-p", APP_PORT], APP_DIR, {
     PARADGMA_API_URL: `http://127.0.0.1:${API_PORT}`,
+    // Com a API rodando, o app começa no modo real (o modo demonstração segue em Ajustes).
+    NEXT_PUBLIC_API_MODE: "live",
   });
 } else if (mode === "start") {
   ensureAppDeps();
   log("run", "Compilando o app (npm run build)...");
-  const build = spawnSync("npm run build", { cwd: APP_DIR, shell: true, stdio: "inherit" });
+  const build = spawnSync("npm run build", {
+    cwd: APP_DIR,
+    shell: true,
+    stdio: "inherit",
+    env: { ...process.env, NEXT_PUBLIC_API_MODE: "live" },
+  });
   if (build.status !== 0) {
     log("run", "O build do app falhou.");
     process.exit(build.status ?? 1);

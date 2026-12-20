@@ -120,7 +120,10 @@ def test_chat_goes_to_pc_window_and_pc_can_reply(paired: TestClient, fake_chat_w
     paired.get("/api/screen/session")
     paired.post("/api/screen/chat", json={"text": "dir & del C:\\x"}, headers=ORIGIN)
     # Vai para a janela do PC como TEXTO (a janela só exibe, não executa).
-    assert fake_chat_window.shown == ["Smartphone (Chrome Android): dir & del C:\\x"]
+    assert fake_chat_window.shown == [
+        "* Smartphone (Chrome Android) entrou",  # a janela do PC abre logo que alguém começa a ver
+        "Smartphone (Chrome Android): dir & del C:\\x",
+    ]
 
     # Resposta digitada no PC vira mensagem para os aparelhos.
     screen_service.room.post(screen_service.PC_DEVICE_ID, "PC (MEU-PC)", "Oi, estou aqui!")

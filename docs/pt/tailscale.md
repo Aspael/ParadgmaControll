@@ -1,5 +1,7 @@
 # Tailscale — acesso pelo smartphone
 
+<sub>[Índice](README.md) · Português · [English](../en/tailscale.md)</sub>
+
 Guia para deixar o ParadgmaControll acessível pelo celular, de qualquer lugar, com HTTPS e **sem abrir portas** no roteador.
 
 ## Como funciona
@@ -39,7 +41,7 @@ Ou baixe em https://tailscale.com/download. Depois, faça login (abre o navegado
 tailscale up
 ```
 
-> Este é o `tailscale up` **do próprio Tailscale** (conecta o PC à tailnet). Não confunda com o `python -m app tailscale up` do passo 5.
+> Este é o `tailscale up` **do próprio Tailscale** (conecta o PC à tailnet). Não confunda com o `paradgma tailscale up` do passo 5.
 
 ### 2. Instalar o Tailscale no smartphone
 
@@ -59,21 +61,18 @@ Sem o passo 2, o `tailscale serve` não consegue oferecer HTTPS.
 
 ### 4. Iniciar o ParadgmaControll no PC
 
-Na raiz do projeto:
-
 ```powershell
-npm start
+paradgma start
 ```
 
-Ele compila o app e sobe tudo em `http://127.0.0.1:8000`. Na inicialização, mostra se o Tailscale está pronto e o que falta.
+Ele compila o app (na 1ª vez) e sobe tudo em `http://127.0.0.1:8000`. O comando `paradgma` é instalado uma vez com `uv tool install --editable .` na pasta `api/` ([comandos](comandos.md)). Na inicialização, mostra se o Tailscale está pronto e o que falta.
 
 ### 5. Publicar na tailnet (uma vez)
 
 Em outro terminal:
 
 ```powershell
-cd api
-uv run python -m app tailscale up
+paradgma tailscale up
 ```
 
 Isso executa, por baixo, `tailscale serve --bg --yes http://127.0.0.1:8000`. A publicação **continua valendo** depois de reiniciar o PC; não precisa repetir.
@@ -90,13 +89,13 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 
 ## Comandos
 
-### Do ParadgmaControll (na pasta `api/`)
+### Do ParadgmaControll
 
 | Comando | O que faz |
 |---|---|
-| `uv run python -m app tailscale status` | Diz se está pronto e, se não, o que falta |
-| `uv run python -m app tailscale up` | Publica `127.0.0.1:8000` com HTTPS na tailnet |
-| `uv run python -m app tailscale down` | Remove a publicação (só se for a do ParadgmaControll) |
+| `paradgma tailscale status` | Diz se está pronto e, se não, o que falta |
+| `paradgma tailscale up` | Publica `127.0.0.1:8000` com HTTPS na tailnet |
+| `paradgma tailscale down` | Remove a publicação (só se for a do ParadgmaControll) |
 
 ### Do Tailscale
 
@@ -121,8 +120,8 @@ Dica: no navegador do celular, use **Adicionar à tela inicial** para abrir como
 | Primeiro acesso demora alguns segundos | O certificado está sendo emitido | Aguarde e recarregue |
 | "A porta 443 do Tailscale já publica …" | Outro serviço já usa o `tailscale serve` | Remova com `tailscale serve --https=443 off` se não precisar dele |
 | Erro 400 "Invalid host header" | Acesso por um endereço não permitido | Use o endereço `*.ts.net` ou `127.0.0.1` |
-| Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o ParadgmaControll não está rodando no PC (nada na porta 8000) | `npm start` na raiz do projeto e deixe o terminal aberto |
-| Cai na tela de pareamento | Aparelho ainda não pareado ou sessão expirada | `npm run pair` no PC e digite o código |
+| Erro **502** ou página em branco no endereço `*.ts.net` | O Tailscale está pronto, mas o ParadgmaControll não está rodando no PC (nada na porta 8000) | Rode `paradgma start` e deixe o terminal aberto |
+| Cai na tela de pareamento | Aparelho ainda não pareado ou sessão expirada | `paradgma generate` no PC e digite o código |
 | O PC some da tailnet | PC suspenso ou desligado | Ligue/acorde o PC (Wake-on-LAN fica para depois) |
 
 ## Dúvidas

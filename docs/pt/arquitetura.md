@@ -1,5 +1,7 @@
 # Arquitetura — ParadgmaControll
 
+<sub>[Índice](README.md) · Português · [English](../en/architecture.md)</sub>
+
 Este documento descreve a arquitetura técnica do ParadgmaControll, começando pelo MVP (ver [mvp.md](mvp.md)) e indicando como ela evolui para a visão completa (ver [ideia.md](ideia.md)). O modelo de segurança está detalhado em [seguranca.md](seguranca.md).
 
 ## Princípios
@@ -21,7 +23,7 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
                        │ HTTPS (Tailscale Serve)
                        │ REST + SSE
 ┌──────────────────────▼──────────────────────┐
-│ COMPUTADOR — processo ParadgmaControll            │
+│ COMPUTADOR — processo ParadgmaControll      │
 │                                             │
 │  ┌───────────────────────────────────────┐  │
 │  │ API Layer (FastAPI)                   │  │
@@ -79,7 +81,7 @@ Este documento descreve a arquitetura técnica do ParadgmaControll, começando p
 ```text
 paradgma/
 ├── pyproject.toml
-├── api/config.example.toml   # modelo do config.toml (python -m app config init)
+├── api/config.example.toml   # modelo do api/config.toml (criado na 1ª execução, fora do Git)
 ├── README.md
 ├── docs/                    # Documentação do projeto
 ├── app/                     # Frontend Next.js + Tailwind CSS
@@ -153,7 +155,7 @@ Endpoints do MVP:
 | `GET` · `PUT` | `/api/volume` | Lê ou define o volume (`level` 0–100, `muted`) — botão direto da ferramenta `set_volume` |
 | `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Bloquear, suspender, desligar (60 s) e cancelar — suspender/desligar só após confirmação no pop-up |
 | `POST` | `/api/screenshot` | Captura a tela e devolve a URL da imagem (confirmação antes) |
-| `GET` | `/api/integrations` | Integrações com ambientes de agentes e se estão conectadas (v0.4) |
+| `GET` | `/api/integrations?refresh=` | Agentes **detectados automaticamente** no PC (só leitura, cache de 15 s): Claude Code (`claude --version`, sessões de `claude agents --json`), OpenCode (`opencode --version`, `opencode service status`, servidor remoto em `[agents] opencode_url` = endereço do `opencode --server`), LangGraph (CLI e `[agents] langgraph_url` + `/ok`). Conectar é da v0.4 |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Liga/desliga Claude Code, OpenCode, LangGraph ou agentes Python (v0.4) |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
@@ -324,7 +326,7 @@ Regras, em ordem:
 3. Risco `CRITICAL` → `DENY` (a menos que o usuário tenha habilitado explicitamente, e então `CONFIRM`).
 4. Risco `HIGH` → `CONFIRM`, sempre.
 5. Risco `MEDIUM` → `CONFIRM` (configurável para `ALLOW` por ferramenta).
-6. Tarefa "contaminada" (já leu conteúdo externo) e risco ≥ `LOW` → `CONFIRM`. Ver [seguranca.md](seguranca.md#prompt-injection).
+6. Tarefa "contaminada" (já leu conteúdo externo) e risco ≥ `LOW` → `CONFIRM`. Ver [seguranca.md](seguranca.md#6-prompt-injection).
 7. Caso contrário → `ALLOW`.
 
 ### Storage
@@ -343,7 +345,7 @@ apps           (id, display_name, exe_path, original_filename, publisher,
                 -- category_source: "local" | "ai" | "user"
 ```
 
-Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows.
+Local dos dados: `%APPDATA%\ParadgmaControll\` no Windows (banco e ícones). A configuração fica em `api/config.toml`.
 
 ### Frontend
 

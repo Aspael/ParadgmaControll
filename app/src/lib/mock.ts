@@ -7,6 +7,7 @@ import type {
   Device,
   InstalledApp,
   Insight,
+  Integration,
   MetricAlert,
   ProcessInfo,
   TaskEvent,
@@ -174,13 +175,21 @@ export async function runMockTask(
   }
 }
 
-// Integrações com ambientes de agentes (ver docs/ideia.md). Estado só da demonstração.
-export const mockIntegrations: Record<string, boolean> = {
-  claude_code: false,
-  opencode: false,
-  langgraph: false,
-  python: false,
-};
+// Integrações com ambientes de agentes (ver docs/pt/ideia.md). Estado só da demonstração.
+const noAgent = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null };
+export const mockIntegrations: Integration[] = [
+  { ...noAgent, id: "claude_code", installed: true, version: "2.1.353", running: true, sessions: 2, busySessions: 1 },
+  {
+    ...noAgent,
+    id: "opencode",
+    installed: true,
+    version: "2.6.4",
+    running: true,
+    server: { url: "http://127.0.0.1:4096", online: true, error: null },
+  },
+  { ...noAgent, id: "langgraph" },
+  { ...noAgent, id: "python" },
+];
 
-// Ferramentas de controle do PC (docs/mvp.md, "Controles básicos do PC").
+// Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
 export const mockVolume = { level: 40, muted: false };

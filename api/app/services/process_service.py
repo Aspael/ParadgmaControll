@@ -1,4 +1,4 @@
-"""Processos em execução e "Parar" (docs/seguranca.md, "Parar processo pela interface")."""
+"""Processos em execução e "Parar" (docs/pt/seguranca.md, "Parar processo pela interface")."""
 
 from __future__ import annotations
 

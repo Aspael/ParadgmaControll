@@ -1,4 +1,4 @@
-// Tipos compartilhados com a API do ParadgmaControll (ver docs/arquitetura.md).
+// Tipos compartilhados com a API do ParadgmaControll (ver docs/pt/arquitetura.md).
 
 export type AlertLevel = "ok" | "warning" | "critical";
 
@@ -112,9 +112,24 @@ export interface Device {
 
 export type IntegrationId = "claude_code" | "opencode" | "langgraph" | "python";
 
+export interface AgentServer {
+  url: string;
+  online: boolean;
+  /** Ex.: endereço fora do PC/tailnet (não é testado). */
+  error: string | null;
+}
+
+/** Detectado automaticamente no PC (só leitura). */
 export interface Integration {
   id: IntegrationId;
   connected: boolean;
+  installed: boolean;
+  version: string | null;
+  /** Claude Code: há sessões ativas. OpenCode/LangGraph: servidor rodando. */
+  running: boolean;
+  sessions: number;
+  busySessions: number;
+  server: AgentServer | null;
 }
 
 export interface VolumeState {

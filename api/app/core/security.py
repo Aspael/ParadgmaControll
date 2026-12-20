@@ -1,4 +1,4 @@
-"""Proteções HTTP (docs/seguranca.md, seções 2 e 3).
+"""Proteções HTTP (docs/pt/seguranca.md, seções 2 e 3).
 
 - `require_device`: toda rota da API (menos /health e /pair) exige sessão válida.
 - `origin_guard`: requisições que alteram estado precisam de `Origin` igual ao do

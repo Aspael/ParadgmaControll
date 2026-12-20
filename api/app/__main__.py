@@ -1,15 +1,19 @@
-"""Linha de comando do ParadgmaControll.
+"""Linha de comando do ParadgmaControll: o comando `paradgma`.
 
-    uv run python -m app                  inicia o servidor (igual a "start")
-    uv run python -m app config init      cria o config.toml a partir do exemplo
-    uv run python -m app config check     valida o config.toml e mostra o resumo
-    uv run python -m app config path      mostra onde fica o config.toml
-    uv run python -m app tailscale status mostra se o acesso pela tailnet está pronto
-    uv run python -m app tailscale up     publica o servidor com HTTPS na tailnet
-    uv run python -m app tailscale down   para de publicar
-    uv run python -m app pair             gera o código para parear um aparelho
-    uv run python -m app devices          lista os aparelhos pareados
-    uv run python -m app devices revoke ID  remove um aparelho
+    paradgma start               inicia o servidor (compila o app na 1ª vez)
+    paradgma build               recompila o app do celular (precisa do Node.js)
+    paradgma pair                gera o código de pareamento (apelido: generate)
+    paradgma devices             lista os aparelhos pareados
+    paradgma devices revoke ID   remove um aparelho
+    paradgma tailscale status    mostra se o acesso pela tailnet está pronto
+    paradgma tailscale up        publica o servidor com HTTPS na tailnet
+    paradgma tailscale down      para de publicar
+    paradgma config check        valida o api/config.toml
+    paradgma config init --force recria o api/config.toml a partir do modelo
+    paradgma config path         mostra onde fica o config.toml
+
+Instalação do comando (uma vez, na pasta api/):  uv tool install --editable .
+Sem instalar: uv run paradgma ...  (ou uv run python -m app ...)
 """
 
 from __future__ import annotations
@@ -20,12 +24,29 @@ import sys
 from pathlib import Path
 
 from app import __version__
-from app.core.config import ConfigError, Settings, config_path, load_settings
+from app.core.config import (
+    AI_KEY_VARS,
+    EXAMPLE_PATH,
+    ConfigError,
+    Settings,
+    ai_key_configured,
+    config_path,
+    load_settings,
+)
 from app.main import web_dir
 from app.services import auth_service, tailscale_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
+EXAMPLE = EXAMPLE_PATH
+
+
+def ensure_config() -> None:
+    """Na primeira vez, cria o config.toml a partir do config.example.toml."""
+    target = config_path()
+    if not target.exists() and EXAMPLE.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(EXAMPLE, target)
+        print(f"Criado {target} a partir do config.example.toml.")
 
 
 def _load() -> Settings:
@@ -55,25 +76,64 @@ def _server_running(port: int) -> bool:
         return False
 
 
+APP_DIR = Path(__file__).resolve().parents[2] / "app"
+
+
+def build_app() -> bool:
+    """Compila o app do celular (Next.js) com o Node.js. True se deu certo."""
+    import os
+    import subprocess
+
+    npm = shutil.which("npm")
+    if not npm:
+        print("O Node.js é necessário para compilar o app do celular: instale em https://nodejs.org/", file=sys.stderr)
+        return False
+    if not APP_DIR.is_dir():
+        print(f"Pasta do app não encontrada: {APP_DIR}", file=sys.stderr)
+        return False
+    if not (APP_DIR / "node_modules").is_dir():
+        print("Instalando as dependências do app (npm install)...")
+        if subprocess.run([npm, "install"], cwd=APP_DIR).returncode != 0:
+            return False
+    print("Compilando o app do celular (npm run build)...")
+    env = {**os.environ, "NEXT_PUBLIC_API_MODE": "live"}
+    return subprocess.run([npm, "run", "build"], cwd=APP_DIR, env=env).returncode == 0
+
+
+def cmd_build(_: argparse.Namespace) -> None:
+    if not build_app():
+        sys.exit(1)
+    print("App compilado. Inicie com: paradgma start")
+
+
 def cmd_start(_: argparse.Namespace) -> None:
     import uvicorn
 
+    if not (web_dir() / "index.html").is_file() and not build_app():
+        print("Continuando só com a API (o app do celular não foi compilado).", file=sys.stderr)
+    ensure_config()
     settings = _load()
     net = settings.network
     scheme = "https" if net.mode == "lan" else "http"
 
     print(f"ParadgmaControll {__version__}")
-    print(f"  Config:     {config_path()}" + ("" if config_path().is_file() else " (não existe; usando padrões)"))
+    print(f"  Config:     {config_path()}")
     print(f"  Modo:       {net.mode}")
     print(f"  Local:      {scheme}://{net.host}:{net.port}")
     if (web_dir() / "index.html").is_file():
         print(f"  App:        servido em / (de {web_dir()})")
     else:
-        print("  App:        não compilado; só a API responde. Use \"npm start\" na raiz do projeto.")
+        print("  App:        não compilado; só a API responde. Rode \"paradgma build\" (precisa do Node.js).")
     if net.mode == "tailscale":
         _print_tailscale(tailscale_service.get_status(net.port))
+    if net.public_url:
+        print(f"  Endereço:   {net.public_url}")
     if not settings.ai.provider:
-        print('  Aviso:      [ai] provider vazio; escolha "openai" ou "anthropic" no config.toml.')
+        print('  Aviso:      provedor de IA vazio; defina [ai] provider no config.toml (openai ou anthropic).')
+    elif not ai_key_configured(settings.ai.provider):
+        print(f"  Aviso:      falta a chave da IA na variável de ambiente {AI_KEY_VARS[settings.ai.provider]}.")
+    else:
+        print(f"  IA:         {settings.ai.provider} (chave configurada)")  # nunca mostra a chave
     print()
 
     ssl = {"ssl_certfile": str(net.tls_cert), "ssl_keyfile": str(net.tls_key)} if net.mode == "lan" else {}
@@ -101,11 +161,20 @@ def cmd_config_init(args: argparse.Namespace) -> None:
     print('Agora defina [ai] provider = "openai" ou "anthropic".')
 
 
+def cmd_config_ports(_: argparse.Namespace) -> None:
+    """Usado pelo scripts/run.mjs: "porta_da_api porta_do_app"."""
+    ensure_config()
+    settings = _load()
+    print(settings.network.port, settings.dev.app_port)
+
+
 def cmd_config_check(_: argparse.Namespace) -> None:
     settings = _load()
     exists = config_path().is_file()
     print(f"OK: {config_path()}" + ("" if exists else " (não existe; usando padrões)"))
     print(f"  ai.provider = {settings.ai.provider or '(vazio)'}")
+    if settings.ai.provider:
+        print(f"  chave da IA = {'configurada' if ai_key_configured(settings.ai.provider) else 'FALTANDO'}")
     print(f"  network     = {settings.network.mode} em {settings.network.host}:{settings.network.port}")
     print(f"  dev.debug   = {settings.dev.debug}")
 
@@ -140,7 +209,7 @@ def cmd_tailscale(args: argparse.Namespace) -> None:
         print("  Abra esse endereço no celular (com o Tailscale ligado nele também).")
     else:
         print(f"  Servidor:   NÃO está rodando na porta {port} — o endereço vai dar erro 502.")
-        print("              Inicie com \"npm start\" na raiz do projeto.")
+        print("              Inicie com \"paradgma start\".")
 
 
 def cmd_pair(_: argparse.Namespace) -> None:
@@ -148,7 +217,9 @@ def cmd_pair(_: argparse.Namespace) -> None:
     minutes = settings.auth.pairing_code_minutes
     code, _expires = auth_service.create_pairing_code(minutes)
     port = settings.network.port
-    if settings.network.mode == "tailscale":
+    if settings.network.public_url:
+        url = settings.network.public_url
+    elif settings.network.mode == "tailscale":
         status = tailscale_service.get_status(port)
         url = status.url if status.ready else None
     elif settings.network.mode == "lan":
@@ -162,14 +233,14 @@ def cmd_pair(_: argparse.Namespace) -> None:
     if url:
         print(f"  No aparelho, abra {url}/pair/ e digite o código.")
     else:
-        print("  O acesso pela tailnet ainda não está pronto: rode \"python -m app tailscale status\".")
+        print("  O acesso pela tailnet ainda não está pronto: rode \"paradgma tailscale status\".")
     print()
 
 
 def cmd_devices(args: argparse.Namespace) -> None:
     if args.action == "revoke":
         if not args.id:
-            print("Informe o ID: python -m app devices revoke <id>", file=sys.stderr)
+            print("Informe o ID: paradgma devices revoke <id>", file=sys.stderr)
             sys.exit(1)
         if not auth_service.revoke(args.id):
             print(f"Aparelho {args.id} não encontrado.", file=sys.stderr)
@@ -178,31 +249,36 @@ def cmd_devices(args: argparse.Namespace) -> None:
         return
     devices = auth_service.list_devices()
     if not devices:
-        print("Nenhum aparelho pareado. Use: python -m app pair")
+        print("Nenhum aparelho pareado. Use: paradgma pair")
         return
     for d in devices:
         print(f"  {d.id}  {d.name:<36}  visto em {d.last_seen_at}")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m app", description="ParadgmaControll")
+    parser = argparse.ArgumentParser(prog="paradgma", description="ParadgmaControll: controle o PC pelo celular")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command")
 
-    sub.add_parser("start", help="inicia o servidor").set_defaults(func=cmd_start)
+    sub.add_parser("start", help="inicia o servidor (compila o app na 1ª vez)").set_defaults(func=cmd_start)
+    sub.add_parser("build", help="recompila o app do celular (precisa do Node.js)").set_defaults(func=cmd_build)
 
     config = sub.add_parser("config", help="config.toml").add_subparsers(dest="action", required=True)
     init = config.add_parser("init", help="cria o config.toml a partir do exemplo")
     init.add_argument("--force", action="store_true", help="substitui o arquivo existente")
     init.set_defaults(func=cmd_config_init)
     config.add_parser("check", help="valida o config.toml").set_defaults(func=cmd_config_check)
+    config.add_parser("ports", help="mostra as portas da API e do app").set_defaults(func=cmd_config_ports)
     config.add_parser("path", help="mostra o caminho do config.toml").set_defaults(func=cmd_config_path)
 
     ts = sub.add_parser("tailscale", help="acesso pela tailnet (tailscale serve)")
     ts.add_argument("action", choices=["status", "up", "down"])
     ts.set_defaults(func=cmd_tailscale)
 
-    sub.add_parser("pair", help="gera o código para parear um aparelho").set_defaults(func=cmd_pair)
+    sub.add_parser(
+        "pair", aliases=["generate"],
+        help="gera o código de pareamento: 8 caracteres, 5 min, uso único (como um 2FA)",
+    ).set_defaults(func=cmd_pair)
     dev = sub.add_parser("devices", help="aparelhos pareados")
     dev.add_argument("action", nargs="?", choices=["list", "revoke"], default="list")
     dev.add_argument("id", nargs="?")

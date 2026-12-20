@@ -1,5 +1,7 @@
 # Segurança — ParadgmaControll
 
+<sub>[Índice](README.md) · Português · [English](../en/security.md)</sub>
+
 O ParadgmaControll permite que um modelo de linguagem execute ações no computador a partir de pedidos enviados remotamente. Isso torna a segurança um requisito central do projeto, não um complemento.
 
 Este documento define o modelo de ameaças, as defesas obrigatórias e as políticas padrão. A arquitetura está em [arquitetura.md](arquitetura.md) e o escopo do MVP em [mvp.md](mvp.md).
@@ -149,10 +151,14 @@ Um modelo de linguagem não distingue de forma confiável dados de instruções.
 
 ### 7. Credenciais
 
-- Chaves de API são guardadas no **Gerenciador de Credenciais do Windows** (via biblioteca `keyring`), não no `config.toml`.
-- Variáveis de ambiente são aceitas como alternativa (`PARADGMA_OPENAI_API_KEY`, `PARADGMA_ANTHROPIC_API_KEY`).
+- Chaves de API ficam em **variáveis de ambiente do Windows** (`PARADGMA_OPENAI_API_KEY`, `PARADGMA_ANTHROPIC_API_KEY`), nunca no `config.toml`: o servidor recusa o arquivo se encontrar uma chave nele.
+- Planejado: guardar no **Gerenciador de Credenciais do Windows** (biblioteca `keyring`).
+- O `api/config.toml` (configuração local) está no `.gitignore`; só o modelo `api/config.example.toml` vai para o Git. O `.gitignore` também bloqueia qualquer `.env` por segurança.
+- Nenhuma chave usa o prefixo `NEXT_PUBLIC_` (esse prefixo embute o valor no app que roda no navegador).
+- O início do servidor e o `config check` só dizem se a chave está "configurada", nunca o valor.
+- LangSmith (v0.4): o rastreamento deve ficar desligado por padrão; ligado, envia conversas e resultados de ferramentas a um serviço externo.
 - Chaves e tokens nunca aparecem em logs, eventos ou no histórico.
-- O `config.toml` e o banco ficam em `%APPDATA%\ParadgmaControll\`, com permissões restritas ao usuário.
+- O banco fica em `%APPDATA%\ParadgmaControll\`, com permissões restritas ao usuário; o `config.toml` fica em `api/` e nunca guarda chaves.
 
 ### 8. Privacidade e dados enviados à IA
 
@@ -226,7 +232,7 @@ retention_days = 90
 - [ ] `open_app` aceita somente apps da lista.
 - [ ] Ferramentas `MEDIUM` ou acima nunca executam sem confirmação (teste automatizado).
 - [ ] As tarefas contaminadas exigem confirmação para `LOW` ou acima.
-- [ ] A chave de API fica no keyring e nunca aparece nos logs.
+- [ ] A chave de API fica fora do `config.toml` e nunca aparece nos logs.
 - [ ] Os limites de execução são aplicados.
 - [ ] Testes de prompt injection: arquivos e páginas com instruções maliciosas não causam ações sem confirmação.
 - [ ] Terminais e executores bloqueados não aparecem no catálogo, inclusive cópias renomeadas do `cmd.exe` (teste automatizado).
@@ -243,6 +249,12 @@ Por ser um projeto open source, deve existir um arquivo `SECURITY.md` na raiz do
 - **Não controla o PC:** não existe rota de mouse, toque ou teclado. Os testes garantem que `/api/screen/click`, `input`, `keyboard` e `mouse` não existem.
 - **Nunca em silêncio:** enquanto algum aparelho vê a tela, o PC mostra uma faixa vermelha fixa no topo ("Sua tela está sendo vista remotamente por ..."). Ela é um processo separado (`app/screen_indicator.py`): some quando o último aparelho sai, quando o aparelho para de pedir quadros por 6 segundos e até quando o servidor é encerrado à força.
 - **Fica registrado:** cada entrada na tela remota vai para o Histórico.
-- **Chat:** entre os aparelhos pareados que estão vendo a tela **e quem está no PC**. No PC, as mensagens aparecem numa janela de chat com visual de terminal (`app/screen_chat_window.py`), que **não é o cmd**: só exibe texto e devolve o que a pessoa digita como mensagem; nada é executado. (Abrir o cmd de verdade foi descartado: o texto da mensagem viraria comando, ex. `oi & del arquivo`.) A janela abre na primeira mensagem de um aparelho e fecha quando ninguém mais está vendo.
+- **Chat:** entre os aparelhos pareados que estão vendo a tela **e quem está no PC**. No PC, as mensagens aparecem numa janela de chat com visual de terminal (`app/screen_chat_window.py`), que **não é o cmd**: só exibe texto e devolve o que a pessoa digita como mensagem; nada é executado. (Abrir o cmd de verdade foi descartado: o texto da mensagem viraria comando, ex. `oi & del arquivo`.) A janela abre assim que um aparelho começa a ver a tela (quem está no PC já pode escrever primeiro, no campo `PC >` com Enter ou o botão Enviar) e fecha quando ninguém mais está vendo.
 - Mensagens: Texto puro (até 500 caracteres, caracteres invisíveis e de inversão removidos), exibido como texto, nunca como HTML. Fica só na memória (últimas 100 mensagens) e **nunca é enviado à IA**.
 - Os quadros e capturas têm `Cache-Control: no-store` e exigem sessão válida.
+
+## Detecção de agentes
+
+- Só leitura: roda apenas comandos fixos que não mudam nada (`claude --version`, `claude agents --json`, `opencode --version`, `opencode service status`, `langgraph --version`), sem shell e com tempo limite.
+- Das sessões do Claude Code só sai a **contagem** (total e trabalhando); nomes e pastas das sessões não saem do PC.
+- Servidores (`[agents] opencode_url` e `langgraph_url` do `config.toml`) só são testados se forem do próprio PC (`127.0.0.1`, `localhost`) ou da tailnet (`*.ts.net`, `100.64.0.0/10`); outros endereços são recusados sem nenhuma requisição.

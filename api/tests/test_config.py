@@ -74,3 +74,36 @@ def test_example_file_is_valid(isolated_config: Path) -> None:
     example = Path(__file__).resolve().parents[1] / "config.example.toml"
     write(isolated_config, example.read_text(encoding="utf-8"))
     assert load_settings().network.mode == "tailscale"
+
+
+def test_public_url(isolated_config: Path) -> None:
+    from app.main import allowed_hosts
+
+    isolated_config.write_text('[network]\npublic_url = "https://meu-pc.tailXXXX.ts.net/"\n', encoding="utf-8")
+    s = load_settings()
+    assert s.network.public_url == "https://meu-pc.tailXXXX.ts.net"
+    assert "meu-pc.tailxxxx.ts.net" in allowed_hosts(s)
+
+
+@pytest.mark.parametrize("bad", ["meu-pc.ts.net", "ftp://x.ts.net", "https://x.ts.net/pagina", "https://x.ts.net?a=1"])
+def test_public_url_rejects(isolated_config: Path, bad: str) -> None:
+    isolated_config.write_text(f'[network]\npublic_url = "{bad}"\n', encoding="utf-8")
+    with pytest.raises(ConfigError, match="public_url"):
+        load_settings()
+
+
+def test_ai_key_only_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import ai_key_configured
+
+    monkeypatch.delenv("PARADGMA_ANTHROPIC_API_KEY", raising=False)
+    assert not ai_key_configured("anthropic")
+    monkeypatch.setenv("PARADGMA_ANTHROPIC_API_KEY", "sk-ant-teste")
+    assert ai_key_configured("anthropic")
+
+
+def test_config_lives_in_api_folder(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import API_DIR, config_path
+
+    monkeypatch.delenv("PARADGMA_CONFIG")
+    assert config_path() == API_DIR / "config.toml"
+    assert (API_DIR / "config.example.toml").is_file()

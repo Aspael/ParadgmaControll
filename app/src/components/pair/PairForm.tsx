@@ -33,8 +33,8 @@ export function PairForm() {
       </span>
       <h1 className="text-2xl font-semibold tracking-tight">Parear este aparelho</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        No computador, na pasta <code className="font-mono text-text">api</code>, rode{" "}
-        <code className="font-mono text-text">uv run python -m app pair</code> e digite o código de 8 caracteres. O código vale por 5 minutos e só pode ser usado uma vez.
+        No computador, rode <code className="font-mono text-text">paradgma generate</code> e digite o código de 8
+        caracteres. O código vale por 5 minutos e só pode ser usado uma vez.
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-3">

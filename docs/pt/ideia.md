@@ -1,5 +1,7 @@
 # ParadgmaControll
 
+<sub>[Índice](README.md) · Português · [English](../en/idea.md)</sub>
+
 **Controle seu computador de qualquer lugar. Envie comandos pelo smartphone e deixe a inteligência artificial executar as tarefas e programe aonde quiser**
 
 O ParadgmaControll é um projeto open source de automação e gerenciamento de computadores utilizando inteligência artificial e arquitetura multiagente.

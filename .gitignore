@@ -1,0 +1,8 @@
+# Segredos e configuração local: nunca vão para o Git
+.env
+.env.*
+api/config.toml
+
+# Python / Node (cada pasta também tem o seu .gitignore)
+__pycache__/
+node_modules/

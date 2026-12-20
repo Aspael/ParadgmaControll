@@ -6,7 +6,8 @@
 //   npm start     uso real: compila o app e a API serve tudo em 127.0.0.1:8000
 //                 (é essa porta que o `tailscale serve` publica).
 //
-// Portas: API_PORT (padrão 8000) e APP_PORT (padrão 3000, só no dev).
+// Portas: [network] port e [dev] app_port do api/config.toml (criado a partir do
+// api/config.example.toml na primeira vez).
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -16,16 +17,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const API_DIR = join(ROOT, "api");
 const APP_DIR = join(ROOT, "app");
-const API_PORT = process.env.API_PORT ?? "8000";
-const APP_PORT = process.env.APP_PORT ?? "3000";
 const WIN = process.platform === "win32";
-
-for (const [name, value] of [["API_PORT", API_PORT], ["APP_PORT", APP_PORT]]) {
-  if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 65535) {
-    console.error(`${name} inválida: "${value}"`);
-    process.exit(1);
-  }
-}
 
 // Os comandos são fixos e as portas já foram validadas; com shell: true (npm é
 // um .cmd no Windows) a linha é montada aqui, sem repassar argumentos ao spawn.
@@ -90,10 +82,24 @@ function stopAll(code = 0) {
 process.on("SIGINT", () => stopAll(0));
 process.on("SIGTERM", () => stopAll(0));
 
-const apiEnv = { PARADGMA_NETWORK__PORT: API_PORT, PYTHONUNBUFFERED: "1" };
+const apiEnv = { PYTHONUNBUFFERED: "1" };
 const mode = process.argv[2];
 
 requireTool("uv", "Instale em https://docs.astral.sh/uv/");
+
+// Portas vindas do config.toml (a API valida o arquivo e mostra o erro, se houver).
+const ports = spawnSync(line("uv", ["run", "python", "-m", "app", "config", "ports"]), {
+  cwd: API_DIR,
+  shell: true,
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "inherit"],
+});
+const found = ports.status === 0 ? ports.stdout.trim().split(/\s+/).slice(-2) : [];
+if (found.length !== 2 || !found.every((p) => /^\d{1,5}$/.test(p))) {
+  log("run", "Não foi possível ler as portas do api/config.toml (veja o erro acima).");
+  process.exit(1);
+}
+const [API_PORT, APP_PORT] = found;
 
 if (mode === "dev") {
   ensureAppDeps();

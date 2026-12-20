@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core.security import CurrentDevice
-from app.services import history_service
+from app.services import agents_service, history_service
 
 router = APIRouter()
 
@@ -28,8 +28,9 @@ def create_task(body: TaskIn, _: CurrentDevice) -> dict:
 
 
 @router.get("/integrations", tags=["integrations"])
-def integrations(_: CurrentDevice) -> list[dict]:
-    return [{"id": i, "connected": False} for i in INTEGRATIONS]
+def integrations(_: CurrentDevice, refresh: bool = False) -> list[dict]:
+    """Detecta Claude Code, OpenCode e LangGraph no PC (só leitura; cache de 15 s)."""
+    return agents_service.detect_all(refresh=refresh)
 
 
 @router.post("/integrations/{integration_id}/{action}", tags=["integrations"])

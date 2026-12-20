@@ -1,8 +1,11 @@
 """Configuração do ParadgmaControll, lida do `config.toml`.
 
 Onde fica o arquivo:
-- `%APPDATA%\\ParadgmaControll\\config.toml` (padrão, ver docs/seguranca.md);
-- ou o caminho em `PARADGMA_CONFIG` (útil em desenvolvimento e testes).
+- `api/config.toml` (padrão): criado a partir do `api/config.example.toml` na
+  primeira vez que o servidor inicia. Fica fora do Git (.gitignore);
+- ou o caminho em `PARADGMA_CONFIG` (útil em testes).
+
+Os dados (banco, ícones) ficam em `%APPDATA%\\ParadgmaControll\\`.
 
 Ordem de prioridade: variáveis de ambiente > config.toml > padrões seguros.
 Seções aninhadas via ambiente usam `__`, ex.: `PARADGMA_NETWORK__PORT=8001`.
@@ -13,12 +16,13 @@ Sem config.toml, valem os padrões seguros (modo tailscale, 127.0.0.1:8000).
 from __future__ import annotations
 
 import ipaddress
+from urllib.parse import urlsplit
 import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import field_validator, BaseModel, ConfigDict, Field, ValidationError, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -30,7 +34,11 @@ APP_DIR_NAME = "ParadgmaControll"
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
-def config_dir() -> Path:
+API_DIR = Path(__file__).resolve().parents[2]  # pasta api/
+EXAMPLE_PATH = API_DIR / "config.example.toml"
+
+
+def app_data_dir() -> Path:
     base = os.environ.get("APPDATA")
     return Path(base) / APP_DIR_NAME if base else Path.home() / ".config" / APP_DIR_NAME
 
@@ -38,12 +46,21 @@ def config_dir() -> Path:
 def data_dir() -> Path:
     """Banco de dados e arquivos do servidor. PARADGMA_DATA_DIR muda o local (testes)."""
     custom = os.environ.get("PARADGMA_DATA_DIR")
-    return Path(custom).expanduser() if custom else config_dir()
+    return Path(custom).expanduser() if custom else app_data_dir()
 
 
 def config_path() -> Path:
     custom = os.environ.get("PARADGMA_CONFIG")
-    return Path(custom).expanduser() if custom else config_dir() / "config.toml"
+    return Path(custom).expanduser() if custom else API_DIR / "config.toml"
+
+
+AI_KEY_VARS = {"openai": "PARADGMA_OPENAI_API_KEY", "anthropic": "PARADGMA_ANTHROPIC_API_KEY"}
+
+
+def ai_key_configured(provider: str) -> bool:
+    """Chave da IA na variável de ambiente do Windows (nunca no config.toml)."""
+    var = AI_KEY_VARS.get(provider)
+    return bool(var and os.environ.get(var))
 
 
 class ConfigError(Exception):
@@ -62,7 +79,7 @@ class AiConfig(_Section):
     @model_validator(mode="before")
     @classmethod
     def _no_secrets(cls, data: Any) -> Any:
-        # As chaves de API nunca ficam no config.toml (docs/seguranca.md, "Credenciais").
+        # As chaves de API nunca ficam no config.toml (docs/pt/seguranca.md, "Credenciais").
         if isinstance(data, dict):
             for key in data:
                 if any(word in str(key).lower() for word in ("key", "token", "secret", "password")):
@@ -80,6 +97,23 @@ class NetworkConfig(_Section):
     # Só no modo "lan": certificado HTTPS (obrigatório, o cookie de sessão é Secure).
     tls_cert: Path | None = None
     tls_key: Path | None = None
+    # Endereço público do PC (ex.: https://meu-pc.tailXXXX.ts.net). Vazio = detecta pelo Tailscale.
+    public_url: str = ""
+
+    @field_validator("public_url")
+    @classmethod
+    def _check_public_url(cls, v: str) -> str:
+        v = v.strip().rstrip("/")
+        if not v:
+            return ""
+        parsed = urlsplit(v)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.path or parsed.query:
+            raise ValueError(f'public_url deve ser só o endereço, ex.: "https://meu-pc.tailXXXX.ts.net" (recebido "{v}").')
+        return v
+
+    @property
+    def public_host(self) -> str | None:
+        return urlsplit(self.public_url).hostname if self.public_url else None
 
     @model_validator(mode="after")
     def _check_mode(self) -> NetworkConfig:
@@ -108,6 +142,13 @@ class NetworkConfig(_Section):
         return self
 
 
+class AgentsConfig(_Section):
+    """Servidores dos agentes (tela "Agentes"). Só do próprio PC ou da tailnet."""
+
+    opencode_url: str = ""   # endereço do "opencode --server"
+    langgraph_url: str = ""  # ex.: http://127.0.0.1:2024 ("langgraph dev")
+
+
 class AuthConfig(_Section):
     session_days: int = Field(30, ge=1, le=365)
     pairing_code_minutes: int = Field(5, ge=1, le=30)
@@ -133,6 +174,7 @@ class HistoryConfig(_Section):
 class DevConfig(_Section):
     # Documentação em /api/docs e recarregamento automático. Nunca em uso normal.
     debug: bool = False
+    app_port: int = Field(3000, ge=1, le=65535)  # porta do app no "npm run dev"
 
 
 class Settings(BaseSettings):
@@ -140,6 +182,7 @@ class Settings(BaseSettings):
 
     ai: AiConfig = AiConfig()
     network: NetworkConfig = NetworkConfig()
+    agents: AgentsConfig = AgentsConfig()
     auth: AuthConfig = AuthConfig()
     permissions: PermissionsConfig = PermissionsConfig()
     limits: LimitsConfig = LimitsConfig()

@@ -1,0 +1,84 @@
+# Commands
+
+<sub>[Index](README.md) · [Português](../pt/comandos.md) · English</sub>
+
+All ParadgmaControll commands, in one place.
+
+## Installation (once)
+
+```bash
+cd api
+uv tool install --editable .   # installs the "paradgma" command (works from any folder)
+paradgma build                 # builds the phone app (requires Node.js)
+paradgma tailscale up          # publishes the server on the tailnet with HTTPS
+```
+
+Uninstall the command: `uv tool uninstall paradgma-api`.
+Without installing: `uv run paradgma ...` inside the `api/` folder.
+
+## `paradgma`
+
+| Command | What it does |
+|---|---|
+| `paradgma start` | Starts the server at `http://127.0.0.1:8000`. On the first run it creates `api/config.toml` and builds the app. Ctrl+C stops it |
+| `paradgma build` | Rebuilds the phone app. Use it after updating the project (`git pull`) |
+| `paradgma generate` | Generates the **pairing code**: 8 characters, valid for 5 minutes, single use (like a 2FA code) |
+| `paradgma pair` | Same as `generate` |
+| `paradgma devices` | Lists the paired devices (ID, name, last access) |
+| `paradgma devices revoke <id>` | Removes a device; it goes back to the pairing screen |
+| `paradgma tailscale status` | Tells you whether access from the phone is ready and, if not, what is missing |
+| `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`). Persists after restarting the PC |
+| `paradgma tailscale down` | Stops publishing (only removes the ParadgmaControll publication) |
+| `paradgma config check` | Validates `api/config.toml` and shows a summary |
+| `paradgma config path` | Shows where `config.toml` is |
+| `paradgma config init --force` | Recreates `api/config.toml` from the template |
+| `paradgma --version` | Version |
+| `paradgma --help` | Help |
+
+### Example: first use
+
+```text
+> paradgma start
+ParadgmaControll 0.1.0
+  Config:     C:\...\ParadgmaControll\api\config.toml
+  Mode:       tailscale
+  Local:      http://127.0.0.1:8000
+  App:        served at /
+  Tailscale:  ready → https://meu-pc.tailXXXX.ts.net
+  Server:     running
+
+> paradgma generate
+  Pairing code:  K7QM 2XWP
+  Valid for 5 minutes and can only be used once.
+  On the device, open https://meu-pc.tailXXXX.ts.net/pair/ and type the code.
+```
+
+## Development (project root)
+
+| Command | What it does | Address |
+|---|---|---|
+| `npm run dev` | API + app with automatic reload. The app forwards `/api/*` to the API | http://localhost:3000 |
+| `npm start` | Builds the app and starts the server (`paradgma build` + `paradgma start`) | http://127.0.0.1:8000 |
+| `npm test` | API tests (pytest) | — |
+| `npm run pair` · `npm run devices` · `npm run tailscale -- status` | Shortcuts for the `paradgma` commands | — |
+
+The ports come from `api/config.toml` (`[network] port` and `[dev] app_port`).
+
+## Tailscale (Tailscale's own commands)
+
+| Command | What it does |
+|---|---|
+| `winget install --id Tailscale.Tailscale` | Installs Tailscale on Windows |
+| `tailscale up` | Connects the PC to the tailnet (login in the browser) |
+| `tailscale status` | Lists the devices on the tailnet |
+| `tailscale serve status` | Shows what is published |
+
+Don't confuse `tailscale up` (connects the PC) with `paradgma tailscale up` (publishes ParadgmaControll). Full guide: [tailscale.md](tailscale.md).
+
+## AI key
+
+The key never goes in `config.toml`. Set it as a Windows environment variable and open a new terminal:
+
+```bash
+setx PARADGMA_ANTHROPIC_API_KEY "your-key"     # or PARADGMA_OPENAI_API_KEY
+```

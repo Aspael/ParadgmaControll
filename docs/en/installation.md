@@ -42,6 +42,8 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
 
 > [!IMPORTANT]
 > Node.js **does not keep running** in daily use (the Python API serves the phone), but it **is required**: without it the phone app is never built. After updating the project (`git pull`), rebuild with `paradgma build`.
+>
+> The **Neurix** tab also uses Node.js (22.12 or newer). In the project, the package comes with the app's `npm install`; with `Paradgma.exe`, run `npm install -g aspael-neurix` once.
 
 ## Installation
 

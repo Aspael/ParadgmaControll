@@ -283,6 +283,12 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - O servidor escuta só em `127.0.0.1`. Se o serviço do OpenCode estiver configurado para a rede, o início é recusado.
 - O servidor iniciado não recebe as variáveis `PARADGMA_*` (chaves de IA), e o Paradgma só para o que ele mesmo iniciou.
 
+## Neurix
+
+- O celular só alcança quatro consultas fixas do Neurix; nenhuma aceita caminho de arquivo, e as pastas do PC não aparecem na resposta.
+- O texto vai pela entrada padrão do processo, nunca na linha de comando, e é calculado no PC. O Neurix usa a internet só para atualizar a tabela de preços e a cotação do dólar.
+- Roda um processo por vez, com tempo limite e sem as variáveis `PARADGMA_*`.
+
 ## Painel do PC (Paradgma.exe)
 
 - **Nada de administração pela rede.** As ações do painel (gerar código de pareamento, remover aparelho, gerar a senha do terminal, mudar o `config.toml`, gravar a chave da IA) são funções Python chamadas pela janela do painel por uma ponte local do WebView2 (`window.pywebview.api`). **Não existe rota HTTP para elas**: nem pela tailnet nem por `127.0.0.1`. Quem está no celular continua só com o que a API do app oferece.

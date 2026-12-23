@@ -65,6 +65,11 @@ CREATE TABLE IF NOT EXISTS access_grants (
     device_id  TEXT PRIMARY KEY,
     expires_at TEXT NOT NULL
 );
+-- Celular principal: liberado sem código e sem prazo, no máximo um. Só o painel do PC escolhe.
+CREATE TABLE IF NOT EXISTS primary_device (
+    id        INTEGER PRIMARY KEY CHECK (id = 1),
+    device_id TEXT NOT NULL
+);
 -- Desligamento agendado: no máximo um.
 CREATE TABLE IF NOT EXISTS shutdown_schedule (
     id        INTEGER PRIMARY KEY CHECK (id = 1),

@@ -30,7 +30,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 **Ligar computador** abre, pelo Tailscale, o endereço de um equipamento seu (Arduino, ESP32, Raspberry Pi) que liga o PC. A montagem do equipamento é sua: veja [o que ele precisa fazer](ligar-computador.md).
 
-**Pareamento extra**: Ver tela, Captura, Desligar, Agendar desligamento e o chat das integrações exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas.
+**Pareamento extra**: Ver tela, Captura, Desligar, Agendar desligamento e o chat das integrações exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas. O **celular principal**, escolhido no painel, não precisa do código.
 
 **Terminal** abre o `cmd` do PC no celular. Vem **desligado** (ative com `[terminal] enabled = true` no `api/config.toml`) e cada acesso exige uma senha gerada no PC com `paradgma remote terminal authorize`, válida só para o aparelho que pediu. A sessão fecha junto com o pop-up (ou em 30 min), o PC mostra um aviso enquanto o terminal está aberto e a IA nunca usa o terminal. Detalhes em [seguranca.md](seguranca.md#terminal-remoto).
 
@@ -48,9 +48,10 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 O Paradgma no PC fica no **ícone da bandeja**, com o servidor rodando (e reiniciando sozinho se cair). Clicar no ícone abre o painel, com o mesmo visual e os mesmos temas do app do celular:
 
-- **Início:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**.
+- **Início:** o nome, a versão e os avisos que pedem atenção, como **versão nova disponível**, com o botão **Baixar** (a bandeja avisa uma vez por versão).
+- **Servidor:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**.
 - **Conectar celular:** gera o código de pareamento com **QR Code** e contagem regressiva. A câmera do celular abre a tela de pareamento já com o código preenchido.
-- **Aparelhos:** os celulares pareados e quando foram vistos; **Remover** tira o acesso na hora.
+- **Aparelhos:** os celulares pareados e quando foram vistos; **Remover** tira o acesso na hora. **Principal** torna um deles o celular principal, que não precisa mais de código para ver tela, capturar, desligar e usar o chat.
 - **Terminal remoto:** liga e desliga o terminal e mostra os pedidos de acesso. **Gerar senha** mostra a senha grande na tela; a bandeja avisa quando um celular pede acesso.
 - **Configuração:** provedor e chave da IA (gravada no Windows, nunca no `config.toml`), terminal (cmd ou PowerShell), **iniciar com o Windows**, tema, e atalhos para abrir o `config.toml`, a pasta de dados e os logs.
 

@@ -10,26 +10,28 @@ import {
   type PairedDevice,
   type TailscaleInfo,
   type TerminalRequest,
+  type UpdateInfo,
 } from "@/lib/desktop";
 import { setTheme, THEMES, type ThemeId } from "@/lib/theme";
-import { Icon, type IconName } from "@/components/ui/Icon";
 import { cn, Spinner } from "@/components/ui/primitives";
-import { DevicesSection, HomeSection, PairSection, SettingsSection, TerminalSection } from "./sections";
+import { DevicesSection, HomeSection, PairSection, ServerSection, SettingsSection, TerminalSection } from "./sections";
 
-export type SectionId = "home" | "pair" | "devices" | "terminal" | "settings";
+export type SectionId = "home" | "server" | "pair" | "devices" | "terminal" | "settings";
 
-const NAV: { id: SectionId; label: string; icon: IconName }[] = [
-  { id: "home", label: "Início", icon: "home" },
-  { id: "pair", label: "Conectar celular", icon: "plug" },
-  { id: "devices", label: "Aparelhos", icon: "shield" },
-  { id: "terminal", label: "Terminal remoto", icon: "terminal" },
-  { id: "settings", label: "Configuração", icon: "settings" },
+const NAV: { id: SectionId; label: string }[] = [
+  { id: "home", label: "Início" },
+  { id: "server", label: "Servidor" },
+  { id: "pair", label: "Conectar celular" },
+  { id: "devices", label: "Aparelhos" },
+  { id: "terminal", label: "Terminal remoto" },
+  { id: "settings", label: "Configuração" },
 ];
 
 export type PanelContext = {
   api: DesktopApi;
   status: DesktopStatus;
   tailscale: TailscaleInfo | null;
+  update: UpdateInfo | null;
   devices: PairedDevice[];
   requests: TerminalRequest[];
   access: AccessInfo;
@@ -37,6 +39,7 @@ export type PanelContext = {
   go: (id: SectionId) => void;
   refresh: () => Promise<void>;
   refreshTailscale: () => Promise<void>;
+  refreshUpdate: () => Promise<void>;
   run: <T>(action: () => Promise<T>, success?: string) => Promise<T | undefined>;
   notify: (message: string, tone?: "ok" | "error") => void;
   restartNeeded: boolean;
@@ -49,9 +52,10 @@ export function DesktopPanel() {
   const [api, setApi] = useState<DesktopApi | null | undefined>(undefined);
   const [status, setStatus] = useState<DesktopStatus | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleInfo | null>(null);
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [requests, setRequests] = useState<TerminalRequest[]>([]);
-  const [access, setAccess] = useState<AccessInfo>({ requests: [], grants: [] });
+  const [access, setAccess] = useState<AccessInfo>({ requests: [], grants: [], primary: null });
   const [section, setSection] = useState<SectionId>("home");
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<{ message: string; tone: "ok" | "error" } | null>(null);
@@ -91,6 +95,11 @@ export function DesktopPanel() {
     }
   }, [api, notify]);
 
+  const refreshUpdate = useCallback(async () => {
+    // O aviso é opcional: uma falha aqui não vira erro na tela.
+    if (api) setUpdate(await api.update().catch(() => null));
+  }, [api]);
+
   const run = useCallback(
     async <T,>(action: () => Promise<T>, success?: string): Promise<T | undefined> => {
       try {
@@ -124,9 +133,12 @@ export function DesktopPanel() {
     const first = setTimeout(() => {
       tick();
       void refreshTailscale();
+      void refreshUpdate();
     }, 0);
     const fast = setInterval(tick, 3000);
     const slow = setInterval(() => void refreshTailscale(), 20000);
+    // O Python consulta o GitHub no máximo uma vez por dia.
+    const updates = setInterval(() => void refreshUpdate(), 3600_000);
     const clock = setInterval(() => setNow(Date.now()), 1000);
     const onSection = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
@@ -139,10 +151,11 @@ export function DesktopPanel() {
       clearInterval(fast);
       clearInterval(slow);
       clearInterval(clock);
+      clearInterval(updates);
       window.removeEventListener("paradgma:desktop", onSection);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [api, refresh, refreshTailscale]);
+  }, [api, refresh, refreshTailscale, refreshUpdate]);
 
   if (api === null) return <OutsidePanel />;
   if (!api || !status) {
@@ -157,6 +170,7 @@ export function DesktopPanel() {
     api,
     status,
     tailscale,
+    update,
     devices,
     requests,
     access,
@@ -164,6 +178,7 @@ export function DesktopPanel() {
     go: setSection,
     refresh,
     refreshTailscale,
+    refreshUpdate,
     run,
     notify,
     restartNeeded,
@@ -171,58 +186,40 @@ export function DesktopPanel() {
   };
 
   const badges: Partial<Record<SectionId, number>> = {
-    devices: access.requests.length || devices.length,
+    devices: access.requests.length,
     terminal: requests.length,
   };
 
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-surface px-3 py-5">
-        <div className="mb-6 flex items-center gap-2.5 px-2">
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#f97316] to-[#c2410c] text-lg font-black text-white">
-            P
-          </span>
-          <div>
-            <p className="text-base leading-tight font-bold">Paradgma</p>
-            <p className="text-[11px] text-muted">Painel do PC · v{status.version}</p>
-          </div>
-        </div>
-        <nav className="space-y-1">
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="shrink-0 border-b border-border bg-surface px-4">
+        <nav aria-label="Menu do painel" className="flex justify-center gap-1">
           {NAV.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setSection(item.id)}
+              aria-current={section === item.id ? "page" : undefined}
               className={cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
-                section === item.id ? "bg-accent/12 text-accent" : "text-muted hover:bg-surface-2 hover:text-text",
+                "flex items-center gap-2 border-b-2 px-3.5 py-4 text-sm font-medium whitespace-nowrap transition",
+                section === item.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-text",
               )}
             >
-              <Icon name={item.icon} className="size-4.5" />
-              <span className="flex-1">{item.label}</span>
+              {item.label}
               {!!badges[item.id] && (
-                <span
-                  className={cn(
-                    "min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold",
-                    item.id === "terminal" || (item.id === "devices" && access.requests.length > 0)
-                      ? "bg-accent text-white" : "bg-surface-2 text-muted",
-                  )}
-                >
+                <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold text-white">
                   {badges[item.id]}
                 </span>
               )}
             </button>
           ))}
         </nav>
-        <div className="mt-auto">
-          <ServerPill state={status.server.state} port={status.server.port} />
-        </div>
-      </aside>
+      </header>
 
-      <main className="relative flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl px-8 py-8">
+      <main className="relative min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col px-8 py-8">
           {status.configError && (
-            <Banner tone="error" icon="alert">
+            <Banner tone="error">
               <p className="font-medium">O config.toml tem um erro</p>
               <pre className="mt-1 text-xs whitespace-pre-wrap opacity-90">{status.configError}</pre>
               <button type="button" className="mt-2 text-xs font-semibold underline" onClick={() => void api.open_config()}>
@@ -231,7 +228,7 @@ export function DesktopPanel() {
             </Banner>
           )}
           {restartNeeded && (
-            <Banner tone="warning" icon="refresh">
+            <Banner tone="warning">
               <div className="flex items-center justify-between gap-4">
                 <p>As mudanças valem depois de reiniciar o servidor.</p>
                 <button
@@ -248,6 +245,7 @@ export function DesktopPanel() {
             </Banner>
           )}
           {section === "home" && <HomeSection ctx={ctx} />}
+          {section === "server" && <ServerSection ctx={ctx} />}
           {section === "pair" && <PairSection ctx={ctx} />}
           {section === "devices" && <DevicesSection ctx={ctx} />}
           {section === "terminal" && <TerminalSection ctx={ctx} />}
@@ -269,46 +267,23 @@ export function DesktopPanel() {
   );
 }
 
-const STATE_TEXT: Record<string, { label: string; dot: string }> = {
-  running: { label: "Servidor rodando", dot: "bg-ok" },
-  external: { label: "Rodando (fora do painel)", dot: "bg-ok" },
-  starting: { label: "Iniciando…", dot: "bg-warning animate-pulse" },
-  stopped: { label: "Servidor parado", dot: "bg-critical" },
-};
-
-export function ServerPill({ state, port }: { state: string; port: number | null }) {
-  const info = STATE_TEXT[state] ?? STATE_TEXT.stopped;
-  return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-surface-2 px-3 py-2.5">
-      <span className={cn("size-2.5 rounded-full", info.dot)} />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold">{info.label}</p>
-        {port && <p className="text-[11px] text-muted">127.0.0.1:{port}</p>}
-      </div>
-    </div>
-  );
-}
-
 export function Banner({
   tone,
-  icon,
   children,
 }: {
   tone: "error" | "warning" | "info";
-  icon: IconName;
   children: ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "mb-5 flex gap-3 rounded-2xl border px-4 py-3 text-sm",
+        "mb-5 rounded-2xl border px-4 py-3 text-sm",
         tone === "error" && "border-critical/30 bg-critical/8 text-critical",
         tone === "warning" && "border-warning/30 bg-warning/10 text-text",
         tone === "info" && "border-border bg-surface-2 text-text",
       )}
     >
-      <Icon name={icon} className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0 flex-1">{children}</div>
+      {children}
     </div>
   );
 }

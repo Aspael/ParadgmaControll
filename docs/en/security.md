@@ -124,7 +124,7 @@ The decision to execute is made by the code, according to the tool's risk level.
 
 **Shutting down or putting the computer to sleep** ends the remote access itself. The confirmation card must say so explicitly. Shutdown is scheduled with a 60-second delay and can be cancelled on the PC (`shutdown /a`). In a tainted task (see below), these actions still require confirmation like any `HIGH` action.
 
-**Timed unlock.** Viewing the screen, taking screenshots, shutting down, scheduling and using the integrations chat need, besides pairing, a code generated on the PC: single use, valid for 5 minutes, tied to the device that asked, stored only as a hash, with limited attempts. It unlocks the device for 24 hours (`[access] hours`) and can be removed in the panel or with `paradgma remote access revoke`. Cancelling a shutdown does not need the unlock. A shutdown that is already scheduled stays valid after the unlock ends.
+**Timed unlock.** Viewing the screen, taking screenshots, shutting down, scheduling and using the integrations chat need, besides pairing, a code generated on the PC: single use, valid for 5 minutes, tied to the device that asked, stored only as a hash, with limited attempts. It unlocks the device for 24 hours (`[access] hours`) and can be removed in the panel or with `paradgma remote access revoke`. The **main phone** (at most one, chosen only in the panel, with no HTTP route) skips this code and has no time limit: anyone holding it unlocked can use these actions directly. Turn it off or remove the device in the panel if you lose it. The remote terminal still needs the password. Cancelling a shutdown does not need the unlock. A shutdown that is already scheduled stays valid after the unlock ends.
 
 ### 6. Prompt injection
 
@@ -306,5 +306,6 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - **Same level as someone already at the PC.** The panel runs as the Windows user who opened it, the same user who could already run `paradgma pair` in a terminal. The panel pages are served only on `127.0.0.1`, on a random port.
 - **Pairing QR code:** the code goes in the URL fragment (`https://meu-pc.tailXXXX.ts.net/pair/#CODE`), which the browser **does not send** to the server; the pairing screen reads it, removes it from the address bar and only pairs after tapping **Pair**. It is still valid for 5 minutes and only once.
 - **AI key:** stored in the Windows user environment variable (`PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY`), never in `config.toml`, and the panel never shows it back.
+- **New version notice:** the panel queries the public GitHub API once a day, sending no data from the PC (GitHub sees the IP, as with any access). It only opens the releases page: it downloads and runs nothing. Turn it off in **Configuração › Este PC**.
 - **Limited `config.toml` editing:** the panel only changes `ai.provider`, `terminal.enabled` and `terminal.shell`; if the file becomes invalid, it goes back to the previous content.
 - **Installs without administrator rights**, for the current user only. "Start with Windows" uses the user's own `Run` key and is removed on uninstall.

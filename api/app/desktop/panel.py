@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import webbrowser
 from collections.abc import Callable
 from pathlib import Path
@@ -32,7 +33,7 @@ from app.core.config import (
 )
 from app.desktop import config_edit, winreg_utils
 from app.desktop.server import ServerController
-from app.services import access_service, auth_service, tailscale_service, terminal_service
+from app.services import access_service, auth_service, tailscale_service, terminal_service, update_service
 from app.services.tailscale_service import TailscaleError
 
 THEMES = ("laranja", "carmesim", "amoled")
@@ -56,6 +57,7 @@ class PanelApi:
         self._server = server
         self._on_quit = on_quit
         self._tailscale_cache: dict[str, Any] | None = None
+        self._prefs_lock = threading.Lock()
 
     # ------------------------------------------------------------------ base
     def _settings(self) -> Settings:
@@ -82,6 +84,14 @@ class PanelApi:
             return json.loads(self._prefs_path().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
+
+    def _save_pref(self, key: str, value: object) -> None:
+        with self._prefs_lock:
+            prefs = self._prefs()
+            prefs[key] = value
+            path = self._prefs_path()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(prefs), encoding="utf-8")
 
     # ---------------------------------------------------------------- status
     def status(self) -> dict[str, Any]:
@@ -122,7 +132,26 @@ class PanelApi:
                 "enabled": winreg_utils.autostart_enabled(),
             },
             "theme": self._prefs().get("theme", "laranja"),
+            "updateCheck": self._prefs().get("updateCheck", True) is True,
         }
+
+    # ----------------------------------------------------------- versão nova
+    def update(self) -> dict[str, str] | None:
+        if self._prefs().get("updateCheck", True) is not True:
+            return None
+        version = update_service.available()
+        return {"version": version, "url": update_service.DOWNLOAD_PAGE} if version else None
+
+    def set_update_check(self, on: bool) -> None:
+        self._save_pref("updateCheck", bool(on))
+
+    def _new_update(self) -> str | None:
+        """Versão que a bandeja ainda não avisou (um aviso por versão)."""
+        found = self.update()
+        if not found or self._prefs().get("updateNotified") == found["version"]:
+            return None
+        self._save_pref("updateNotified", found["version"])
+        return found["version"]
 
     def tailscale(self) -> dict[str, Any]:
         settings = self._settings()
@@ -189,7 +218,16 @@ class PanelApi:
                 for r in access_service.pending_requests()
             ],
             "grants": [{"deviceId": g.device_id, "expiresAt": g.expires_at} for g in access_service.grants()],
+            "primary": primary.device_id if (primary := access_service.primary()) else None,
         }
+
+    def set_primary(self, device_id: str, on: bool) -> None:
+        """Celular principal: não pede mais código para ver tela, capturar, desligar e o chat."""
+        done = isinstance(device_id, str) and (
+            access_service.set_primary(device_id) if on else access_service.revoke(device_id)
+        )
+        if not done:
+            raise PanelError("Aparelho não encontrado." if on else "Esse aparelho não é o principal.")
 
     def access_authorize(self, device_id: str) -> dict[str, Any]:
         cfg = self._settings().access
@@ -257,11 +295,7 @@ class PanelApi:
     def set_theme(self, theme: str) -> None:
         if theme not in THEMES:
             raise PanelError("Tema desconhecido.")
-        prefs = self._prefs()
-        prefs["theme"] = theme
-        path = self._prefs_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(prefs), encoding="utf-8")
+        self._save_pref("theme", theme)
 
     # --------------------------------------------------------------- servidor
     def server_start(self) -> str:

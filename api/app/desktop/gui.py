@@ -131,7 +131,7 @@ class DesktopApp:
             return
         self.window.show()
         self.window.restore()
-        if section in ("pair", "devices", "terminal", "settings"):
+        if section in ("server", "pair", "devices", "terminal", "settings"):
             self.window.evaluate_js(
                 f"window.dispatchEvent(new CustomEvent('paradgma:desktop', {{detail: {json.dumps(section)}}}))"
             )
@@ -207,6 +207,8 @@ class DesktopApp:
                     if key not in self._seen_requests:
                         self._seen_requests.add(key)
                         self._notify(f"{r.device_name} pediu para ver a tela, desligar e usar o chat com a IA. Abra o painel, em Aparelhos.")
+                if version := self.api._new_update():
+                    self._notify(f"A versão {version} do Paradgma está disponível. Abra o painel para baixar.")
                 if self.tray is not None:
                     self.tray.title = f"Paradgma: servidor {labels.get(self.server.state(), '')}"
             except Exception:  # noqa: BLE001 (o vigia nunca derruba o painel)
@@ -223,7 +225,7 @@ class DesktopApp:
         _, base = _start_page_server(lambda section: self.show(section))
         page = web_dir() / "desktop" / "index.html"
         self.window = webview.create_window(
-            "Paradgma",
+            "PARADGMA",
             url=f"{base}/desktop/" if page.is_file() else None,
             html=None if page.is_file() else MISSING_PAGE,
             js_api=self.api,

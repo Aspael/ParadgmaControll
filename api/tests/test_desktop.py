@@ -266,3 +266,17 @@ def test_allow_start_applies_without_restart(isolated: Path, api: PanelApi) -> N
     assert api.status()["agents"] == {"allowStart": False}
     assert api.set_option("agents.allow_start", True) == {"restartNeeded": False}
     assert api.status()["agents"] == {"allowStart": True}
+
+
+def test_no_console_window_from_the_exe() -> None:
+    """O Paradgma.exe não tem console: programa chamado sem creationflags pisca uma janela do cmd."""
+    import ast
+
+    app_dir = Path(cli.__file__).parent
+    missing = []
+    for file in [*(app_dir / "services").glob("*.py"), *(app_dir / "desktop").glob("*.py")]:
+        for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+            if (isinstance(node, ast.Call) and ast.unparse(node.func) in ("subprocess.run", "subprocess.Popen")
+                    and "creationflags" not in [k.arg for k in node.keywords]):
+                missing.append((file.name, ast.unparse(node.args[0])))
+    assert missing == [("panel.py", "[program, str(target)]")]  # Bloco de Notas e Explorer têm janela própria

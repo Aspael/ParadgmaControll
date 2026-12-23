@@ -18,7 +18,11 @@ export type DesktopStatus = {
   pairingMinutes: number;
   autostart: { supported: boolean; enabled: boolean };
   theme: string;
+  updateCheck: boolean;
 };
+
+/** Versão mais nova publicada no GitHub. */
+export type UpdateInfo = { version: string; url: string };
 
 export type TailscaleInfo = {
   mode: string;
@@ -49,6 +53,8 @@ export type TerminalRequest = { deviceId: string; deviceName: string; requestedA
 export type AccessInfo = {
   requests: TerminalRequest[];
   grants: { deviceId: string; expiresAt: string }[];
+  /** Celular principal: liberado sem código e sem prazo. */
+  primary: string | null;
 };
 
 export type AccessCode = { code: string; expiresAt: string; hours: number; deviceName: string };
@@ -65,6 +71,8 @@ export type EditableOption = "ai.provider" | "terminal.enabled" | "terminal.shel
 
 export type DesktopApi = {
   status(): Promise<DesktopStatus>;
+  update(): Promise<UpdateInfo | null>;
+  set_update_check(on: boolean): Promise<void>;
   tailscale(): Promise<TailscaleInfo>;
   tailscale_up(): Promise<TailscaleInfo>;
   tailscale_down(): Promise<TailscaleInfo>;
@@ -74,6 +82,7 @@ export type DesktopApi = {
   access(): Promise<AccessInfo>;
   access_authorize(id: string): Promise<AccessCode>;
   access_revoke(id: string): Promise<void>;
+  set_primary(id: string, on: boolean): Promise<void>;
   terminal_requests(): Promise<TerminalRequest[]>;
   terminal_authorize(id: string): Promise<TerminalCode>;
   terminal_close_all(): Promise<void>;

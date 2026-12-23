@@ -35,7 +35,8 @@ function requireTool(cmd, hint) {
 }
 
 function ensureAppDeps() {
-  if (existsSync(join(APP_DIR, "node_modules"))) return;
+  // aspael-neurix: última dependência adicionada (quem já tinha node_modules também instala).
+  if (existsSync(join(APP_DIR, "node_modules", "aspael-neurix"))) return;
   log("run", "Instalando dependências do app (npm install)...");
   const r = spawnSync("npm install", { cwd: APP_DIR, shell: true, stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);

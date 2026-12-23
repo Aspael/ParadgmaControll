@@ -8,6 +8,10 @@ import type {
   InstalledApp,
   Insight,
   Integration,
+  NeurixCost,
+  NeurixHardware,
+  NeurixOptimized,
+  NeurixStatus,
   MetricAlert,
   ProcessInfo,
   TaskEvent,
@@ -196,6 +200,32 @@ export const mockIntegrations: Integration[] = [
     start: "ready",
   },
 ];
+
+// Neurix: valores fixos de exemplo, só para a demonstração.
+export const mockNeurix: { status: NeurixStatus; cost: NeurixCost[]; optimized: NeurixOptimized; hardware: NeurixHardware } = {
+  status: { available: true, version: "0.2.1", reason: null },
+  cost: [
+    { id: "a", name: "Modelo A (exemplo)", inputTokens: 11, exact: true, fits: true, total: { usd: 0.0151, brl: 0.0853 } },
+    { id: "b", name: "Modelo B (exemplo)", inputTokens: 12, exact: false, fits: true, total: { usd: 0.3024, brl: 1.71 } },
+  ],
+  optimized: {
+    originalTokens: 15,
+    optimizedTokens: 8,
+    savedPct: 46.7,
+    text: 'Olá mundo\n\n{"a":1}',
+    issues: [
+      { kind: "prettyJson", tokensSaved: 5, applied: true },
+      { kind: "multiSpaces", tokensSaved: 2, applied: true },
+    ],
+  },
+  hardware: {
+    cpu: "Processador de exemplo",
+    ramGb: 16,
+    gpus: [{ name: "Placa de exemplo", vramGb: 8, integrated: false }],
+    bestModel: "Llama 3.1 8B",
+    installedModels: ["llama3.2:3b"],
+  },
+};
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
 export const mockVolume = { level: 40, muted: false };

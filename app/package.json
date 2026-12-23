@@ -11,6 +11,7 @@
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "aspael-neurix": "0.2.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

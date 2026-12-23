@@ -9,6 +9,7 @@ import {
   stopIntegration,
 } from "@/lib/api";
 import type { Integration, IntegrationId } from "@/lib/types";
+import { NeurixTab } from "@/components/integrations/NeurixTab";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
@@ -214,12 +215,18 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
   );
 }
 
-/** Pop-up "Integrações": Claude Code, Codex, OpenCode e Ollama. */
+const TABS = [
+  { id: "programs", label: "Programas" },
+  { id: "neurix", label: "Neurix" },
+] as const;
+
+/** Pop-up "Integrações": programas de IA do PC e a aba Neurix. */
 export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<IntegrationId | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("programs");
 
   useEffect(() => {
     if (!open) return;
@@ -253,60 +260,88 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
   return (
     <>
       <Sheet open={open} onClose={onClose} title="Integrações">
-        <div className="mb-4 flex items-start gap-3">
-          <p className="flex-1 text-sm leading-relaxed text-muted">
-            Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.
-          </p>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing || !items}
-            aria-label="Detectar de novo"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted hover:text-text disabled:opacity-50"
-          >
-            {refreshing ? <Spinner className="size-4" /> : <Icon name="refresh" className="size-4" />}
-          </button>
+        <div role="tablist" aria-label="Integrações" className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "min-h-10 rounded-lg text-sm font-medium transition",
+                tab === t.id ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        {error && <p className="mb-3 text-sm text-critical">{error}</p>}
-
-        {!items && !error && (
-          <div className="space-y-2">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-16" />
-            ))}
+        {tab === "neurix" && (
+          <div role="tabpanel" id="panel-neurix" aria-labelledby="tab-neurix">
+            <NeurixTab />
           </div>
         )}
 
-        {items && (
-          <ul className="space-y-2">
-            {items.map((it) => {
-              const info = CATALOG[it.id];
-              return (
-                <li key={it.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
-                  <Mark id={it.id} />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 text-sm font-medium">
-                      <StatusDot it={it} />
-                      {info.name}
-                      {it.connected && <Badge className="border-ok/40 text-ok">conectado</Badge>}
-                    </p>
-                    <p className={cn("truncate text-xs", detected(it) ? "text-muted" : "text-muted/70")}>
-                      {statusText(it)}
-                    </p>
-                  </div>
-                  <Button
-                    variant={it.connected || it.running || !info.address ? "outline" : "primary"}
-                    className="min-h-9 shrink-0 px-4"
-                    onClick={() => setSelected(it.id)}
-                  >
-                    {it.connected || it.canStop ? "Gerenciar" : !info.address || it.running ? "Ver" : "Conectar"}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div role="tabpanel" id="panel-programs" aria-labelledby="tab-programs" hidden={tab !== "programs"}>
+          <div className="mb-4 flex items-start gap-3">
+            <p className="flex-1 text-sm leading-relaxed text-muted">
+              Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.
+            </p>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing || !items}
+              aria-label="Detectar de novo"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted hover:text-text disabled:opacity-50"
+            >
+              {refreshing ? <Spinner className="size-4" /> : <Icon name="refresh" className="size-4" />}
+            </button>
+          </div>
+
+          {error && <p className="mb-3 text-sm text-critical">{error}</p>}
+
+          {!items && !error && (
+            <div className="space-y-2">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-16" />
+              ))}
+            </div>
+          )}
+
+          {items && (
+            <ul className="space-y-2">
+              {items.map((it) => {
+                const info = CATALOG[it.id];
+                return (
+                  <li key={it.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+                    <Mark id={it.id} />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-2 text-sm font-medium">
+                        <StatusDot it={it} />
+                        {info.name}
+                        {it.connected && <Badge className="border-ok/40 text-ok">conectado</Badge>}
+                      </p>
+                      <p className={cn("truncate text-xs", detected(it) ? "text-muted" : "text-muted/70")}>
+                        {statusText(it)}
+                      </p>
+                    </div>
+                    <Button
+                      variant={it.connected || it.running || !info.address ? "outline" : "primary"}
+                      className="min-h-9 shrink-0 px-4"
+                      onClick={() => setSelected(it.id)}
+                    >
+                      {it.connected || it.canStop ? "Gerenciar" : !info.address || it.running ? "Ver" : "Conectar"}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </Sheet>
 
       <Sheet open={current !== null} onClose={() => setSelected(null)} title={current ? CATALOG[current.id].name : ""}>

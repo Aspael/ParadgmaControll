@@ -50,6 +50,27 @@ CREATE TABLE IF NOT EXISTS terminal_codes (
     expires_at TEXT NOT NULL,
     used       INTEGER NOT NULL DEFAULT 0
 );
+-- Liberação por tempo (ver tela, captura, desligar, agendar): pedidos, códigos (só o hash) e liberações.
+CREATE TABLE IF NOT EXISTS access_requests (
+    device_id    TEXT PRIMARY KEY,
+    device_name  TEXT NOT NULL,
+    requested_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS access_codes (
+    code_hash  TEXT PRIMARY KEY,
+    device_id  TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS access_grants (
+    device_id  TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+);
+-- Desligamento agendado: no máximo um.
+CREATE TABLE IF NOT EXISTS shutdown_schedule (
+    id        INTEGER PRIMARY KEY CHECK (id = 1),
+    at        TEXT NOT NULL,
+    device_id TEXT
+);
 CREATE TABLE IF NOT EXISTS terminal_control (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL

@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from app.core import security
 from app.core.config import get_settings
 from app.main import create_app
-from app.services import agents_service, auth_service, pc_service, screen_service
+from app.routers import access as access_router
+from app.services import access_service, agents_service, auth_service, pc_service, schedule_service, screen_service
 
 ORIGIN = {"Origin": "http://127.0.0.1"}
 
@@ -96,9 +97,11 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setattr(screen_service, "indicator", FakeIndicator())
     monkeypatch.setattr(screen_service, "chat_window", FakeChatWindow())
     screen_service.room.reset()
+    schedule_service.forget_firing()
     # Executa "depois da resposta" na hora, para o teste ver o efeito.
     monkeypatch.setattr(pc_service, "run_later", lambda fn, delay=0: fn())
-    for limiter in (security.pair_attempts, security.pair_failures, security.device_requests, security.stream_requests):
+    for limiter in (security.pair_attempts, security.pair_failures, security.device_requests, security.stream_requests,
+                    access_router.code_attempts, access_router.code_failures):
         limiter.reset()
     get_settings.cache_clear()
     yield path
@@ -124,6 +127,13 @@ def paired(client: TestClient) -> TestClient:
     r = client.post("/api/pair", json={"code": code}, headers={**ORIGIN, "User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile"})
     assert r.status_code == 204, r.text
     return client
+
+
+@pytest.fixture
+def granted(paired: TestClient) -> TestClient:
+    """Aparelho pareado e liberado para ver tela, capturar e desligar."""
+    access_service.grant(auth_service.list_devices()[0].id, 24)
+    return paired
 
 
 @pytest.fixture

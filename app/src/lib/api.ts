@@ -30,6 +30,8 @@ import type {
   ScreenMessage,
   ScreenSession,
   Screenshot,
+  ShutdownSchedule,
+  AccessStatus,
   TaskEvent,
   TerminalOpened,
   TerminalOutput,
@@ -316,6 +318,56 @@ export async function cancelShutdown(): Promise<void> {
 export async function takeScreenshot(): Promise<Screenshot> {
   if (isDemoMode()) return delay(900).then(() => ({ url: null, takenAt: new Date().toISOString() }));
   return request("/api/screenshot", { method: "POST" });
+}
+
+// --- Pareamento por tempo (ver tela, captura, desligar, agendar) ---
+
+const demoAccess: AccessStatus = { grantedUntil: null, pending: false, hours: 24, codeMinutes: 5 };
+let demoSchedule: ShutdownSchedule = { at: null, warning: false };
+
+export async function getAccess(): Promise<AccessStatus> {
+  if (isDemoMode()) return delay(200).then(() => ({ ...demoAccess }));
+  return request("/api/access");
+}
+
+export async function requestAccess(): Promise<void> {
+  if (isDemoMode()) {
+    demoAccess.pending = true;
+    return delay(400);
+  }
+  return request("/api/access/request", { method: "POST" });
+}
+
+export async function redeemAccess(code: string): Promise<AccessStatus> {
+  if (isDemoMode()) {
+    await delay(500);
+    demoAccess.grantedUntil = new Date(Date.now() + demoAccess.hours * 3600_000).toISOString();
+    demoAccess.pending = false;
+    return { ...demoAccess };
+  }
+  return request("/api/access/redeem", { method: "POST", body: JSON.stringify({ code }) });
+}
+
+// --- Desligamento agendado (dia e hora exatos) ---
+
+export async function getShutdownSchedule(): Promise<ShutdownSchedule> {
+  if (isDemoMode()) return delay(200).then(() => demoSchedule);
+  return request("/api/power/schedule");
+}
+
+export async function scheduleShutdown(at: Date): Promise<ShutdownSchedule> {
+  if (isDemoMode()) {
+    demoSchedule = { at: at.toISOString(), warning: false };
+    return delay(400).then(() => demoSchedule);
+  }
+  return request("/api/power/schedule", { method: "PUT", body: JSON.stringify({ at: at.toISOString() }) });
+}
+
+export async function cancelShutdownSchedule(): Promise<ShutdownSchedule> {
+  demoSchedule = { at: null, warning: false };
+  if (isDemoMode()) await delay(400);
+  else await request("/api/power/schedule", { method: "DELETE" });
+  return { at: null, warning: false };
 }
 
 // --- Tela remota (somente visualização) + chat entre os aparelhos que estão vendo ---

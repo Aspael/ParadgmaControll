@@ -32,7 +32,7 @@ from app.core.config import (
 )
 from app.desktop import config_edit, winreg_utils
 from app.desktop.server import ServerController
-from app.services import auth_service, tailscale_service, terminal_service
+from app.services import access_service, auth_service, tailscale_service, terminal_service
 from app.services.tailscale_service import TailscaleError
 
 THEMES = ("laranja", "carmesim", "amoled")
@@ -180,6 +180,28 @@ class PanelApi:
         if not isinstance(device_id, str) or not auth_service.revoke(device_id):
             raise PanelError("Aparelho não encontrado.")
         return self.devices()
+
+    # ---------------------------- liberação (ver tela, captura, desligar)
+    def access(self) -> dict[str, Any]:
+        return {
+            "requests": [
+                {"deviceId": r.device_id, "deviceName": r.device_name, "requestedAt": r.requested_at}
+                for r in access_service.pending_requests()
+            ],
+            "grants": [{"deviceId": g.device_id, "expiresAt": g.expires_at} for g in access_service.grants()],
+        }
+
+    def access_authorize(self, device_id: str) -> dict[str, Any]:
+        cfg = self._settings().access
+        chosen = next((r for r in access_service.pending_requests() if r.device_id == device_id), None)
+        if chosen is None:
+            raise PanelError("Esse aparelho não tem pedido de acesso pendente.")
+        code, expires = access_service.create_code(chosen.device_id, cfg.code_minutes)
+        return {"code": code, "expiresAt": expires, "hours": cfg.hours, "deviceName": chosen.device_name}
+
+    def access_revoke(self, device_id: str) -> None:
+        if not isinstance(device_id, str) or not access_service.revoke(device_id):
+            raise PanelError("Esse aparelho não está liberado.")
 
     # ------------------------------------------------------------- terminal
     def terminal_requests(self) -> list[dict[str, Any]]:

@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from app.core.security import StreamingDevice
+from app.routers.access import GrantedStreamingDevice
 from app.services import history_service, pc_service, screen_service
 from app.services.screen_service import room
 
@@ -16,7 +17,7 @@ NO_STORE = {"Cache-Control": "no-store"}
 
 
 @router.get("/frame.jpg")
-def frame(device: StreamingDevice) -> Response:
+def frame(device: GrantedStreamingDevice) -> Response:
     if room.touch(device.id, device.name):
         history_service.record(
             device.id, "Ver a tela remotamente", "completed", "Visualização iniciada (somente ver; o PC mostrou o aviso)."
@@ -53,7 +54,7 @@ def _message(m: screen_service.Message, me: str) -> MessageOut:
 
 
 @router.get("/session", response_model=SessionOut)
-def session(device: StreamingDevice, after: int = Query(0, ge=0)) -> SessionOut:
+def session(device: GrantedStreamingDevice, after: int = Query(0, ge=0)) -> SessionOut:
     """Quem está vendo e as mensagens novas (o celular consulta a cada ~1,5 s)."""
     room.touch(device.id, device.name)
     return SessionOut(
@@ -67,7 +68,7 @@ class ChatIn(BaseModel):
 
 
 @router.post("/chat", response_model=MessageOut)
-def chat(body: ChatIn, device: StreamingDevice) -> MessageOut:
+def chat(body: ChatIn, device: GrantedStreamingDevice) -> MessageOut:
     msg = room.post(device.id, device.name, body.text)
     if msg is None:
         raise HTTPException(422, "Mensagem vazia.")

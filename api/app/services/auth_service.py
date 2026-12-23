@@ -97,6 +97,8 @@ def list_devices() -> list[Device]:
 
 def revoke(device_id: str) -> bool:
     with connect() as db:
+        for table in ("access_requests", "access_codes", "access_grants"):
+            db.execute(f"DELETE FROM {table} WHERE device_id = ?", (device_id,))
         return db.execute("DELETE FROM devices WHERE id = ?", (device_id,)).rowcount == 1
 
 

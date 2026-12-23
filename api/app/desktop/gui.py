@@ -25,7 +25,7 @@ from app.desktop import config_edit, winreg_utils
 from app.desktop.panel import PanelApi, refresh_ai_keys_from_registry
 from app.desktop.server import ServerController
 from app.main import web_dir
-from app.services import terminal_service
+from app.services import access_service, terminal_service
 
 MUTEX_NAME = "Local\\ParadgmaDesktop"
 ERROR_ALREADY_EXISTS = 183
@@ -202,6 +202,11 @@ class DesktopApp:
                     if r.device_id not in self._seen_requests:
                         self._seen_requests.add(r.device_id)
                         self._notify(f"{r.device_name} pediu acesso ao terminal remoto. Abra o painel para liberar.")
+                for r in access_service.pending_requests():
+                    key = f"{r.device_id}:{r.requested_at}"
+                    if key not in self._seen_requests:
+                        self._seen_requests.add(key)
+                        self._notify(f"{r.device_name} pediu para ver a tela, capturar e desligar. Abra o painel, em Aparelhos.")
                 if self.tray is not None:
                     self.tray.title = f"Paradgma: servidor {labels.get(self.server.state(), '')}"
             except Exception:  # noqa: BLE001 (o vigia nunca derruba o painel)

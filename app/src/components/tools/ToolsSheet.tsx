@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cancelShutdown, lockPc, shutdownPc, suspendPc, takeScreenshot } from "@/lib/api";
-import type { Screenshot } from "@/lib/types";
+import { cancelShutdown, getAccess, getShutdownSchedule, lockPc, shutdownPc, suspendPc, takeScreenshot } from "@/lib/api";
+import type { AccessStatus, Screenshot, ShutdownSchedule } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Spinner, cn } from "@/components/ui/primitives";
+import { AccessSheet } from "./AccessSheet";
 import { RemoteScreenSheet } from "./RemoteScreenSheet";
+import { ScheduleSheet, formatSchedule } from "./ScheduleSheet";
 import { TerminalSheet } from "./TerminalSheet";
 import { VolumeSheet } from "./VolumeSheet";
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
-type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown";
+type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown" | "schedule";
+type ConfirmId = "suspend" | "shutdown" | "screenshot" | "screen";
+type PairedTool = "screen" | "screenshot" | "shutdown" | "schedule";
 
 const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [
   { id: "volume", label: "Volume", icon: "volume" },
@@ -21,6 +25,7 @@ const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] =
   { id: "terminal", label: "Terminal", icon: "terminal" },
   { id: "suspend", label: "Suspender", icon: "moon", danger: true },
   { id: "shutdown", label: "Desligar", icon: "power", danger: true },
+  { id: "schedule", label: "Agendar desligamento", icon: "clock", danger: true },
 ];
 
 const SHUTDOWN_DELAY = 60;
@@ -29,12 +34,15 @@ type Notice = { text: string; ok: boolean } | null;
 
 export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [volumeOpen, setVolumeOpen] = useState(false);
-  const [confirm, setConfirm] = useState<"suspend" | "shutdown" | "screenshot" | "screen" | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmId | null>(null);
   const [screenOpen, setScreenOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [busy, setBusy] = useState<ToolId | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [shot, setShot] = useState<Screenshot | null>(null);
+  const [access, setAccess] = useState<{ tool: PairedTool; status: AccessStatus } | null>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [schedule, setSchedule] = useState<ShutdownSchedule>({ at: null, warning: false });
   const [shutdownAt, setShutdownAt] = useState<number | null>(null);
   // Só é usado depois de agendar o desligamento (setNow com a hora real).
   const [now, setNow] = useState(0);
@@ -47,14 +55,26 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   }, [shutdownAt]);
   const secondsLeft = shutdownAt === null ? 0 : Math.max(0, Math.ceil((shutdownAt - now) / 1000));
 
+  // Desligamento agendado (pode ter sido marcado por outro aparelho).
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    getShutdownSchedule()
+      .then((s) => alive && setSchedule(s))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [open]);
+
   async function run(id: ToolId, action: () => Promise<void>, success: string) {
     setBusy(id);
     setNotice(null);
     try {
       await action();
       setNotice({ text: success, ok: true });
-    } catch {
-      setNotice({ text: "Não foi possível executar no PC.", ok: false });
+    } catch (e) {
+      setNotice({ text: apiMessage(e, "Não foi possível executar no PC."), ok: false });
     } finally {
       setBusy(null);
     }
@@ -67,7 +87,28 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
     // Risco baixo: executa direto.
     if (id === "lock") return void run("lock", lockPc, "PC bloqueado.");
     // Risco médio/alto: pop-up de confirmação antes.
-    setConfirm(id);
+    if (id === "suspend") return setConfirm(id);
+    void openPaired(id);
+  }
+
+  /** Ver tela, Captura e desligamento: só em aparelho pareado com o código do PC. */
+  async function openPaired(id: PairedTool) {
+    setBusy(id);
+    setNotice(null);
+    try {
+      const status = await getAccess();
+      if (status.grantedUntil) proceed(id);
+      else setAccess({ tool: id, status });
+    } catch (e) {
+      setNotice({ text: apiMessage(e, "Não foi possível falar com o PC."), ok: false });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function proceed(id: PairedTool) {
+    if (id === "schedule") setScheduleOpen(true);
+    else setConfirm(id);
   }
 
   async function onConfirm() {
@@ -92,8 +133,8 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
       setNotice(null);
       try {
         setShot(await takeScreenshot());
-      } catch {
-        setNotice({ text: "Não foi possível capturar a tela.", ok: false });
+      } catch (e) {
+        setNotice({ text: apiMessage(e, "Não foi possível capturar a tela."), ok: false });
       } finally {
         setBusy(null);
       }
@@ -132,6 +173,12 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
         )}
 
+        {schedule.at && (
+          <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">
+            Desligamento agendado: <span className="font-medium text-text">{formatSchedule(schedule.at)}</span>
+          </p>
+        )}
+
         <ul className="grid grid-cols-3 gap-3 pb-2">
           {TOOLS.map((t) => (
             <li key={t.id}>
@@ -139,7 +186,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 type="button"
                 onClick={() => onTool(t.id)}
                 disabled={busy !== null}
-                className="flex w-full flex-col items-center gap-2 rounded-2xl border border-border bg-surface-2 px-2 py-4 transition hover:border-accent/50 active:scale-95 disabled:opacity-60"
+                className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-surface-2 px-2 py-4 transition hover:border-accent/50 active:scale-95 disabled:opacity-60"
               >
                 <span
                   className={cn(
@@ -149,7 +196,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 >
                   {busy === t.id ? <Spinner className="size-5" /> : <Icon name={t.icon} className="size-6" />}
                 </span>
-                <span className="text-xs font-semibold">{t.label}</span>
+                <span className="text-center text-xs font-semibold">{t.label}</span>
               </button>
             </li>
           ))}
@@ -161,6 +208,19 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
       <RemoteScreenSheet open={screenOpen} onClose={() => setScreenOpen(false)} />
 
       <TerminalSheet open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+
+      <AccessSheet
+        status={access?.status ?? null}
+        onClose={() => setAccess(null)}
+        onGranted={(status) => {
+          const tool = access?.tool;
+          setAccess(null);
+          setNotice({ text: `Aparelho pareado com o PC por ${status.hours} horas.`, ok: true });
+          if (tool) proceed(tool);
+        }}
+      />
+
+      <ScheduleSheet open={scheduleOpen} current={schedule} onClose={() => setScheduleOpen(false)} onChange={setSchedule} />
 
       <ConfirmSheet
         open={confirm === "screen"}
@@ -243,6 +303,11 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
       </Sheet>
     </>
   );
+}
+
+/** Mensagem da API em português; falha de rede (TypeError) usa o texto padrão. */
+function apiMessage(e: unknown, fallback: string): string {
+  return e instanceof Error && !(e instanceof TypeError) ? e.message : fallback;
 }
 
 /** paradgma-captura-2026-12-19-14-30-05.png */

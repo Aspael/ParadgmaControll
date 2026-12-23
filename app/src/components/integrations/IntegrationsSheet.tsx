@@ -113,10 +113,16 @@ function ServerControl({ item, onChange }: { item: Integration; onChange: (item:
 
   if (item.start === "disabled") {
     return (
-      <p className="text-xs leading-relaxed text-muted">
-        Para iniciar o servidor daqui, ligue <b className="text-text">Iniciar servidores pelo celular</b> no painel do PC,
-        em Configuração.
-      </p>
+      <div className="space-y-2">
+        <Button className="w-full" disabled>
+          Iniciar servidor
+        </Button>
+        <p className="text-xs leading-relaxed text-muted">
+          Falta liberar no PC: ligue <b className="text-text">Iniciar servidores pelo celular</b> no painel do Paradgma, em
+          Configuração, ou use <span className="font-mono text-text">allow_start = true</span> em{" "}
+          <span className="font-mono text-text">[agents]</span> no config.toml. Depois, toque em atualizar na lista.
+        </p>
+      </div>
     );
   }
   if (item.start === "address") {
@@ -196,7 +202,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
       </label>
       {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
       {!saved && (
-        <Button type="submit" variant={item.start === "ready" ? "outline" : "primary"} className="w-full" disabled={busy || !url.trim()}>
+        <Button type="submit" variant={item.start === "ready" || item.start === "disabled" ? "outline" : "primary"} className="w-full" disabled={busy || !url.trim()}>
           {busy ? <Spinner /> : item.connected ? "Salvar endereço" : `Conectar ao ${name}`}
         </Button>
       )}
@@ -334,7 +340,13 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
                       className="min-h-9 shrink-0 px-4"
                       onClick={() => setSelected(it.id)}
                     >
-                      {it.connected || it.canStop ? "Gerenciar" : !info.address || it.running ? "Ver" : "Conectar"}
+                      {it.connected || it.canStop
+                        ? "Gerenciar"
+                        : !info.address || it.running
+                          ? "Ver"
+                          : it.start
+                            ? "Iniciar"
+                            : "Conectar"}
                     </Button>
                   </li>
                 );

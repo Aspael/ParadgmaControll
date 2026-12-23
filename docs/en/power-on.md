@@ -14,7 +14,9 @@ If the device triggers the power button, check first whether the PC is already o
 
 ## In Paradgma
 
-With the PC on, open **Ferramentas › Ligar computador**, enter the address and save. `*.ts.net`, `100.64.0.0/10` and local network IPs are accepted.
+With the PC on, open **Ferramentas › Ligar computador**, enter the address and save. `*.ts.net`, `100.64.0.0/10` and local network IPs are accepted. The **(i)** next to the tool shows these steps with pictures.
+
+You can also set `[wake] url` in [`config.toml`](configuration.md#wake): it replaces the address saved from the app.
 
 Also save the address to the phone's home screen: with the PC off, Paradgma only works if it is already open.
 

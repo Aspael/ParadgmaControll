@@ -11,6 +11,7 @@ import { RemoteScreenSheet } from "./RemoteScreenSheet";
 import { ScheduleSheet, formatSchedule } from "./ScheduleSheet";
 import { TerminalSheet } from "./TerminalSheet";
 import { VolumeSheet } from "./VolumeSheet";
+import { WakeInfoSheet } from "./WakeInfoSheet";
 import { WakeSheet } from "./WakeSheet";
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
@@ -44,6 +45,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const [shot, setShot] = useState<Screenshot | null>(null);
   const [access, setAccess] = useState<{ tool: PairedTool; status: AccessStatus } | null>(null);
   const [wakeOpen, setWakeOpen] = useState(false);
+  const [wakeInfoOpen, setWakeInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [schedule, setSchedule] = useState<ShutdownSchedule>({ at: null, warning: false });
   const [shutdownAt, setShutdownAt] = useState<number | null>(null);
@@ -185,7 +187,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
         <ul className="grid grid-cols-3 gap-3 pb-2">
           {TOOLS.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} className="relative">
               <button
                 type="button"
                 onClick={() => onTool(t.id)}
@@ -202,6 +204,16 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 </span>
                 <span className="text-center text-xs font-semibold">{t.label}</span>
               </button>
+              {t.id === "wake" && (
+                <button
+                  type="button"
+                  onClick={() => setWakeInfoOpen(true)}
+                  aria-label="Como funciona o Ligar computador"
+                  className="absolute top-0 right-0 grid size-9 place-items-center rounded-full text-accent hover:bg-surface"
+                >
+                  <Icon name="info" className="size-5" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -211,7 +223,9 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
       <RemoteScreenSheet open={screenOpen} onClose={() => setScreenOpen(false)} />
 
-      <WakeSheet open={wakeOpen} onClose={() => setWakeOpen(false)} />
+      <WakeSheet open={wakeOpen} onClose={() => setWakeOpen(false)} onInfo={() => setWakeInfoOpen(true)} />
+
+      <WakeInfoSheet open={wakeInfoOpen} onClose={() => setWakeInfoOpen(false)} />
 
       <TerminalSheet open={terminalOpen} onClose={() => setTerminalOpen(false)} />
 

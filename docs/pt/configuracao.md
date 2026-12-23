@@ -96,6 +96,14 @@ Código do PC que libera Ver tela, Captura, Desligar e Agendar desligamento em u
 | `hours` | `24` | Por quantas horas o código libera o aparelho (1 a 720) |
 | `code_minutes` | `5` | Validade do código gerado no PC (1 a 30) |
 
+### `[wake]`
+
+Endereço do equipamento que liga o PC, usado em **Ferramentas › Ligar computador**. O que ele precisa responder está em [ligar-computador.md](ligar-computador.md).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `url` | `""` | Ex.: `"http://192.168.0.50/ligar?chave=SUA_CHAVE"`. Vazio = usa o endereço salvo pelo app. Preenchido, vale no lugar dele e o app não muda. Só `*.ts.net`, `100.64.0.0/10` e IPs de rede local. Vale na hora |
+
 ### `[dev]`
 
 | Opção | Padrão | Descrição |

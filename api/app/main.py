@@ -1,3 +1,4 @@
+import mimetypes
 import os
 import threading
 from collections.abc import AsyncIterator
@@ -15,6 +16,9 @@ from app.core.config import LOOPBACK_HOSTS, Settings, bundle_dir, get_settings, 
 from app.core.security import OriginGuard
 from app.routers import access, auth, chat, health, neurix, pc, screen, system, tasks, terminal, wake
 from app.services import agents_service, chat_service, metrics_service, schedule_service, screen_service, tailscale_service, terminal_service
+
+# O Python 3.12 não conhece .webp: sem isto as imagens sairiam como text/plain.
+mimetypes.add_type("image/webp", ".webp")
 
 
 def web_dir() -> Path:

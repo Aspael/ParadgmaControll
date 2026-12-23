@@ -96,6 +96,14 @@ PC code that unlocks view screen, screenshot, shutdown and scheduled shutdown on
 | `hours` | `24` | How many hours the code unlocks the device for (1 to 720) |
 | `code_minutes` | `5` | How long the code generated on the PC is valid (1 to 30) |
 
+### `[wake]`
+
+Address of the device that turns the PC on, used in **Ferramentas › Ligar computador**. What it must answer is in [power-on.md](power-on.md).
+
+| Option | Default | Description |
+|---|---|---|
+| `url` | `""` | E.g. `"http://192.168.0.50/ligar?chave=YOUR_KEY"`. Empty = uses the address saved from the app. When set, it replaces that one and the app cannot change it. Only `*.ts.net`, `100.64.0.0/10` and local network IPs. Applies right away |
+
 ### `[dev]`
 
 | Option | Default | Description |

@@ -233,37 +233,41 @@ export async function getSessionBanner(id: IntegrationId, session: string | null
 
 // --- Ligar computador ---
 
+/** fixed: definido no config.toml do PC, o celular não muda. */
+export type WakeDevice = { url: string | null; fixed: boolean };
+
 let demoWakeUrl: string | null = null;
 // Cópia no celular: o botão continua funcionando se o PC desligar com o app aberto.
 const WAKE_KEY = "paradgma-wake-url";
 
-function rememberWake(url: string | null): string | null {
+function rememberWake(device: WakeDevice): WakeDevice {
+  const { url } = device;
   if (url) localStorage.setItem(WAKE_KEY, url);
   else localStorage.removeItem(WAKE_KEY);
-  return url;
+  return device;
 }
 
-export async function getWakeUrl(): Promise<string | null> {
-  if (isDemoMode()) return delay().then(() => demoWakeUrl);
+export async function getWakeUrl(): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: demoWakeUrl, fixed: false }));
   try {
     // Com o PC desligado o pedido pode ficar preso: 4 s bastam.
-    return rememberWake((await request<{ url: string | null }>("/api/wake", { signal: AbortSignal.timeout(4000) })).url);
+    return rememberWake(await request<WakeDevice>("/api/wake", { signal: AbortSignal.timeout(4000) }));
   } catch (e) {
     const saved = localStorage.getItem(WAKE_KEY);
-    if (saved) return saved;
+    if (saved) return { url: saved, fixed: false };
     throw e;
   }
 }
 
-export async function saveWakeUrl(url: string): Promise<string | null> {
-  if (isDemoMode()) return delay().then(() => (demoWakeUrl = url));
-  return rememberWake((await request<{ url: string }>("/api/wake", { method: "PUT", body: JSON.stringify({ url }) })).url);
+export async function saveWakeUrl(url: string): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: (demoWakeUrl = url), fixed: false }));
+  return rememberWake(await request<WakeDevice>("/api/wake", { method: "PUT", body: JSON.stringify({ url }) }));
 }
 
-export async function removeWakeUrl(): Promise<void> {
-  if (isDemoMode()) return delay().then(() => void (demoWakeUrl = null));
+export async function removeWakeUrl(): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: (demoWakeUrl = null), fixed: false }));
   await request("/api/wake", { method: "DELETE" });
-  rememberWake(null);
+  return rememberWake({ url: null, fixed: false });
 }
 
 // --- Chat com os programas de IA ---

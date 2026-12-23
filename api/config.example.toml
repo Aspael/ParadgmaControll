@@ -67,6 +67,16 @@ code_minutes = 5             # validade da senha
 hours = 24                   # por quanto tempo o código libera o aparelho (1 a 720)
 code_minutes = 5             # validade do código para digitar no celular
 
+[wake]
+# Ligar computador: endpoint do SEU equipamento (Arduino com Wi-Fi, ESP32, Raspberry Pi),
+# que fica sempre ligado e liga o PC ao receber um GET. O celular abre esse endereço
+# direto, pelo Tailscale. O passo a passo está no app: Ferramentas > (i) em Ligar computador.
+# Exemplos:
+#   url = "https://ligador.tailXXXX.ts.net/ligar?chave=SUA_CHAVE"   # Tailscale no equipamento
+#   url = "http://192.168.0.50/ligar?chave=SUA_CHAVE"               # placa na rede de casa (subnet router)
+# Só aceita *.ts.net, 100.64.0.0/10 e IPs de rede local. Vale na hora, sem reiniciar.
+url = ""                     # vazio = usa o endereço salvo pelo app; preenchido = o app não muda
+
 [dev]
 debug = false                # true = /api/docs e recarregamento automático
 app_port = 3000              # porta do app no "npm run dev"

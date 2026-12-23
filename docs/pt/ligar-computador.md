@@ -14,7 +14,9 @@ Se o equipamento aciona o botão, confira antes se o PC já está ligado, porque
 
 ## No Paradgma
 
-Com o PC ligado, abra **Ferramentas › Ligar computador**, informe o endereço e salve. São aceitos `*.ts.net`, `100.64.0.0/10` e IPs de rede local.
+Com o PC ligado, abra **Ferramentas › Ligar computador**, informe o endereço e salve. São aceitos `*.ts.net`, `100.64.0.0/10` e IPs de rede local. O **(i)** ao lado da ferramenta mostra este passo a passo com imagens.
+
+Se preferir, preencha `[wake] url` no [`config.toml`](configuracao.md#wake): ele vale no lugar do endereço salvo pelo app.
 
 Salve o endereço também na tela inicial do celular: com o PC desligado, o Paradgma só funciona se já estiver aberto.
 

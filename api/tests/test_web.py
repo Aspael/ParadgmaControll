@@ -45,3 +45,8 @@ def test_without_build_only_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     c = client()
     assert c.get("/").status_code == 404
     assert c.get("/api/health").status_code == 200
+
+
+def test_webp_content_type(web: Path) -> None:
+    (web / "foto.webp").write_bytes(b"RIFF")
+    assert client().get("/foto.webp").headers["content-type"] == "image/webp"

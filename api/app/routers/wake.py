@@ -6,44 +6,35 @@ alcançável pelo Tailscale. O celular abre o endereço direto; o PC nunca o ace
 Guia: docs/pt/ligar-computador.md
 """
 
-import ipaddress
-from urllib.parse import urlsplit
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.core.config import ConfigError, check_wake_url, get_settings, load_settings
 from app.core.db import connect
 from app.core.security import CurrentDevice
 from app.services import history_service
 
 router = APIRouter(prefix="/wake", tags=["wake"])
 
-# Tailscale (100.64.0.0/10) e redes de casa, que a tailnet alcança por um subnet router.
-_NETWORKS = [ipaddress.ip_network(n) for n in ("100.64.0.0/10", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+FIXED = "O endereço está definido no config.toml do PC, em [wake]. Mude por lá."
 
 
-def check_url(url: str) -> str:
-    url = url.strip()
+def _config_url() -> str:
+    """[wake] url do config.toml, lido na hora (vale sem reiniciar)."""
     try:
-        parts = urlsplit(url)
-        parts.port  # noqa: B018 - porta inválida levanta ValueError
-    except ValueError:
-        raise HTTPException(422, "Endereço inválido.") from None
-    host = (parts.hostname or "").lower()
-    if parts.scheme not in ("http", "https") or not host or "@" in parts.netloc or not url.isprintable() or " " in url or "\\" in url:
-        raise HTTPException(422, "Endereço inválido: use http:// ou https://, sem usuário e senha.")
-    if not host.endswith(".ts.net"):
-        try:
-            ip = ipaddress.ip_address(host)
-        except ValueError:
-            ip = None
-        if ip is None or not any(ip in net for net in _NETWORKS):
-            raise HTTPException(422, "Use um endereço da sua tailnet (*.ts.net ou 100.x.x.x) ou da rede de casa.")
-    return url
+        return load_settings().wake.url
+    except ConfigError:
+        return get_settings().wake.url
+
+
+def _refuse_if_fixed() -> None:
+    if _config_url():
+        raise HTTPException(409, FIXED)
 
 
 class WakeOut(BaseModel):
     url: str | None
+    fixed: bool = False  # definido no config.toml: o celular não muda
 
 
 class WakeIn(BaseModel):
@@ -52,6 +43,8 @@ class WakeIn(BaseModel):
 
 @router.get("", response_model=WakeOut)
 def get_wake(_: CurrentDevice) -> dict:
+    if url := _config_url():
+        return {"url": url, "fixed": True}
     with connect() as db:
         row = db.execute("SELECT url FROM wake_device WHERE id = 1").fetchone()
     return {"url": row["url"] if row else None}
@@ -59,7 +52,11 @@ def get_wake(_: CurrentDevice) -> dict:
 
 @router.put("", response_model=WakeOut)
 def set_wake(body: WakeIn, device: CurrentDevice) -> dict:
-    url = check_url(body.url)
+    _refuse_if_fixed()
+    try:
+        url = check_wake_url(body.url)
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
     with connect() as db:
         db.execute("INSERT INTO wake_device (id, url) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET url = excluded.url", (url,))
     # Sem o endereço no histórico: ele pode levar uma chave da pessoa.
@@ -69,6 +66,7 @@ def set_wake(body: WakeIn, device: CurrentDevice) -> dict:
 
 @router.delete("", status_code=204)
 def delete_wake(device: CurrentDevice) -> None:
+    _refuse_if_fixed()
     with connect() as db:
         db.execute("DELETE FROM wake_device")
     history_service.record(device.id, "Remover o equipamento que liga o PC", "completed", "Endereço removido.")

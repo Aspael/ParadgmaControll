@@ -32,7 +32,7 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 ## Mini chat and Agents
 
 - **Mini chat**: the center button of the bottom bar; plain-language requests that the AI handles with the MVP tools.
-- **Integrações** (integrations): Claude Code, Codex and Ollama. Claude Code is detected automatically (version and sessions), read-only; Codex and Ollama are already on the screen as "Em breve" (coming soon), with no detection yet. Connecting the integrations to Paradgma's tools is not available yet.
+- **Integrações** (integrations): Claude Code, Codex and Ollama. Claude Code is detected automatically (version and sessions). Codex and Ollama connect through the server address: Paradgma checks that it really is that program and saves the address. Only addresses on the PC itself or the tailnet are accepted. The Ollama server can also be started and stopped from the phone, if you allow it in the PC panel. For now the connection shows whether the server is up; talking to the integration from the app is not available yet.
 
 
 ## PC panel (Paradgma.exe)

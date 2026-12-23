@@ -274,9 +274,14 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 
 ## Agent detection
 
-- Read-only: runs only fixed commands that change nothing (`claude --version`, `claude agents --json`, `opencode --version`, `opencode service status`, `langgraph --version`), with no shell and with a timeout.
+- Read-only detection: runs only fixed commands that change nothing (`--version`, `claude agents --json`, `opencode service status`), with no shell and with a timeout.
 - From Claude Code sessions only the **count** leaves (total and working); session names and folders don't leave the PC.
-- Servers (`[agents] opencode_url` and `langgraph_url` in `config.toml`) are only tested if they are on the PC itself (`127.0.0.1`, `localhost`) or on the tailnet (`*.ts.net`, `100.64.0.0/10`); other addresses are rejected without any request.
+- Servers (the `[agents]` section of `config.toml`) are only tested if they are on the PC itself (`127.0.0.1`, `localhost`) or on the tailnet (`*.ts.net`, `100.64.0.0/10`); other addresses are rejected without any request. The test follows no redirects and uses no proxy.
+- Connecting from the app requires a paired device and only saves the address. Addresses with a username and password are rejected, and Paradgma neither asks for nor stores the server password.
+- **Starting the server from the phone** (OpenCode and Ollama) is off by default. It can only be allowed on the PC (panel or `[agents] allow_start`); the API has no route to turn it on.
+- The phone only chooses *which* server: the commands are fixed (`opencode service start`, `ollama serve`), with no shell, and every start or stop asks for confirmation and goes into the history.
+- The server listens only on `127.0.0.1`. If the OpenCode service is configured for the network, starting is refused.
+- The started server does not receive the `PARADGMA_*` variables (AI keys), and Paradgma only stops what it started itself.
 
 ## PC panel (Paradgma.exe)
 

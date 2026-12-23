@@ -37,7 +37,7 @@ A chave **não** fica aqui (o servidor recusa o arquivo se encontrar `key`, `tok
 
 ### `[agents]`
 
-Servidores dos agentes, mostrados na tela **Agentes**. Só são aceitos endereços do próprio PC ou da tailnet.
+Servidores que a API consulta para a tela **Integrações**. Só são aceitos endereços do próprio PC ou da tailnet.
 
 | Opção | Padrão | Descrição |
 |---|---|---|

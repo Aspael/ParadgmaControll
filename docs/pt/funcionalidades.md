@@ -32,7 +32,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 ## Mini conversa e Agentes
 
 - **Mini conversa**: botão central da barra; pedidos em linguagem natural que a IA resolve com as ferramentas do MVP.
-- **Agentes**: detecta sozinho o Claude Code (versão e sessões), o OpenCode (servidor em segundo plano ou `opencode --server`, em `[agents] opencode_url`) e o LangGraph (`[agents] langgraph_url`). A detecção só lê, e só testa endereços do próprio PC ou da tailnet. Conectar os agentes às ferramentas do Paradgma é da v0.4.
+- **Integrações**: Claude Code, Codex e Ollama. O Claude Code é detectado sozinho (versão e sessões), só com leitura; o Codex e o Ollama já estão na tela como "Em breve", ainda sem detecção. Conectar as integrações às ferramentas do Paradgma ainda não está disponível.
 
 
 ## Painel do PC (Paradgma.exe)

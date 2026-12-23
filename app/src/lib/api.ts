@@ -195,17 +195,34 @@ function startLiveTask(text: string, onEvent: (e: TaskEvent) => void): TaskHandl
 }
 
 // ---------------------------------------------------------------------------
-// Integrações com ambientes de agentes (OpenCode, Claude Code, LangGraph, Python).
-// Previstas para a v0.4: o Paradgma expõe suas ferramentas como servidor MCP
-// e o Permission Engine continua valendo para qualquer agente conectado.
+// Integrações (Claude Code, Codex, OpenCode e Ollama).
+// O Paradgma expõe suas ferramentas como servidor MCP
+// e o Permission Engine continua valendo para qualquer integração conectada.
 
-/** Agentes detectados no PC. `refresh` ignora o cache de 15 s da API. */
+const INTEGRATION_IDS: IntegrationId[] = ["claude_code", "codex", "opencode", "ollama"];
+
+/** Integrações detectadas no PC. `refresh` ignora o cache de 15 s da API. */
 export async function getIntegrations(refresh = false): Promise<Integration[]> {
   if (isDemoMode()) {
     await delay();
     return mockIntegrations.map((i) => ({ ...i }));
   }
-  return request(`/api/integrations${refresh ? "?refresh=true" : ""}`);
+  // A API ainda devolve integrações que saíram da interface e não detecta o Codex nem o Ollama.
+  const found = await request<Integration[]>(`/api/integrations${refresh ? "?refresh=true" : ""}`);
+  return INTEGRATION_IDS.map(
+    (id) =>
+      found.find((i) => i.id === id) ?? {
+        id,
+        connected: false,
+        installed: false,
+        version: null,
+        running: false,
+        sessions: 0,
+        busySessions: 0,
+        server: null,
+        unsupported: true,
+      },
+  );
 }
 
 export async function setIntegrationConnected(id: IntegrationId, connected: boolean): Promise<void> {

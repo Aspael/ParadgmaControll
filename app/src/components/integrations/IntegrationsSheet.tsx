@@ -7,49 +7,38 @@ import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
-// Lista de docs/pt/ideia.md, "Integração com ambientes de agentes".
-const CATALOG: Record<
-  IntegrationId,
-  { name: string; mark: string; color: string; description: string; how: string; setup: string }
-> = {
+// Ícones oficiais de cada projeto em public/integrations/.
+const CATALOG: Record<IntegrationId, { name: string; logo: string; how: string; setup: string }> = {
   claude_code: {
     name: "Claude Code",
-    mark: "C",
-    color: "#d97757",
-    description: "Agente de programação no terminal.",
+    logo: "/integrations/claude.svg",
     how: "O Claude Code acessa as ferramentas do Paradgma como um servidor MCP.",
     setup: "Detectado pelo comando claude e pelas sessões ativas (claude agents).",
   },
+  codex: {
+    name: "Codex",
+    logo: "/integrations/codex.svg",
+    how: "O Codex acessa as ferramentas do Paradgma como um servidor MCP.",
+    setup: "Instale o Codex CLI no PC e entre na sua conta com codex login.",
+  },
   opencode: {
     name: "OpenCode",
-    mark: "O",
-    color: "#27272a",
-    description: "Agente de programação open source no terminal.",
+    logo: "/integrations/opencode.svg",
     how: "O OpenCode acessa as ferramentas do Paradgma como um servidor MCP.",
     setup:
       "Servidor no PC: opencode service start. Servidor remoto: coloque o endereço de opencode --server em [agents] opencode_url no api/config.toml.",
   },
-  langgraph: {
-    name: "LangGraph",
-    mark: "L",
-    color: "#1f6f5c",
-    description: "Framework para fluxos de agentes em grafo.",
-    how: "Seus grafos chamam as ferramentas do Paradgma pelo servidor MCP.",
-    setup: "Rode langgraph dev e coloque o endereço em [agents] langgraph_url no api/config.toml.",
-  },
-  python: {
-    name: "Agentes em Python",
-    mark: "Py",
-    color: "#3776ab",
-    description: "Seus próprios agentes personalizados.",
-    how: "Seu código chama as ferramentas do Paradgma pelo servidor MCP.",
-    setup: "Não precisa de detecção: seu código se conecta pelo servidor MCP (v0.4).",
+  ollama: {
+    name: "Ollama",
+    logo: "/integrations/ollama.svg",
+    how: "O Ollama roda modelos de IA no seu próprio PC, sem depender da nuvem.",
+    setup: "Abra o aplicativo do Ollama no PC ou rode ollama serve.",
   },
 };
 
 /** Uma linha de status: versão, sessões e servidor. */
 function statusText(it: Integration): string {
-  if (it.id === "python") return CATALOG.python.description;
+  if (it.unsupported) return "Em breve";
   const parts: string[] = [];
   if (it.installed) parts.push(it.version ? `v${it.version}` : "instalado");
   if (it.id === "claude_code" && it.installed) {
@@ -60,7 +49,7 @@ function statusText(it: Integration): string {
     );
   }
   if (it.server) parts.push(it.server.error ? "endereço não permitido" : it.server.online ? "servidor online" : "servidor offline");
-  else if (it.id === "opencode" && it.installed) parts.push("servidor parado");
+  else if ((it.id === "opencode" || it.id === "ollama") && it.installed) parts.push("servidor parado");
   return parts.length ? parts.join(" · ") : "Não encontrado no PC";
 }
 
@@ -69,30 +58,29 @@ function detected(it: Integration): boolean {
 }
 
 function StatusDot({ it }: { it: Integration }) {
-  if (it.id === "python") return null;
+  if (it.unsupported) return null;
   const color = it.running || it.server?.online ? "bg-ok" : detected(it) ? "bg-muted" : "bg-border";
   const label = it.running || it.server?.online ? "ativo" : detected(it) ? "detectado" : "não encontrado";
   return <span className={cn("size-2 shrink-0 rounded-full", color)} title={label} aria-label={label} />;
 }
 
 function Mark({ id, size = "md" }: { id: IntegrationId; size?: "md" | "lg" }) {
-  const item = CATALOG[id];
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center font-bold text-white shadow-sm",
-        size === "lg" ? "size-16 rounded-2xl text-xl" : "size-11 rounded-xl text-sm",
+        "grid shrink-0 place-items-center overflow-hidden border border-border bg-white shadow-sm",
+        size === "lg" ? "size-16 rounded-2xl" : "size-11 rounded-xl",
       )}
-      style={{ background: item.color }}
       aria-hidden
     >
-      {item.mark}
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG local, sem otimização */}
+      <img src={CATALOG[id].logo} alt="" className={id === "opencode" || id === "codex" ? "size-full" : "size-3/5"} />
     </span>
   );
 }
 
-/** Pop-up "Agentes": entrar no OpenCode, Claude Code, LangGraph e agentes Python. */
-export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Pop-up "Integrações": Claude Code, Codex, OpenCode e Ollama. */
+export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<IntegrationId | null>(null);
@@ -104,7 +92,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
     let cancelled = false;
     getIntegrations()
       .then((list) => !cancelled && setItems(list))
-      .catch(() => !cancelled && setError("Falha ao detectar os agentes."));
+      .catch(() => !cancelled && setError("Falha ao detectar as integrações."));
     return () => {
       cancelled = true;
     };
@@ -116,7 +104,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
     try {
       setItems(await getIntegrations(true));
     } catch {
-      setError("Falha ao detectar os agentes.");
+      setError("Falha ao detectar as integrações.");
     } finally {
       setRefreshing(false);
     }
@@ -131,8 +119,8 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
       await setIntegrationConnected(current.id, !current.connected);
       setItems((list) => list?.map((i) => (i.id === current.id ? { ...i, connected: !i.connected } : i)) ?? null);
       setSelected(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível alterar a conexão.");
+    } catch {
+      setError(`Ainda não é possível conectar o ${CATALOG[current.id].name}.`);
       setSelected(null);
     } finally {
       setBusy(false);
@@ -141,11 +129,10 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title="Agentes">
+      <Sheet open={open} onClose={onClose} title="Integrações">
         <div className="mb-4 flex items-start gap-3">
           <p className="flex-1 text-sm leading-relaxed text-muted">
-            Agentes detectados automaticamente no seu PC. Eles usam as mesmas ferramentas e regras de permissão do
-            Paradgma.
+            Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.
           </p>
           <button
             type="button"
@@ -181,7 +168,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
                       {info.name}
                       {it.connected && <Badge className="border-ok/40 text-ok">conectado</Badge>}
                     </p>
-                    <p className={cn("truncate text-xs", detected(it) || it.id === "python" ? "text-muted" : "text-muted/70")}>
+                    <p className={cn("truncate text-xs", detected(it) ? "text-muted" : "text-muted/70")}>
                       {statusText(it)}
                     </p>
                   </div>
@@ -190,17 +177,13 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
                     className="min-h-9 shrink-0 px-4"
                     onClick={() => setSelected(it.id)}
                   >
-                    {it.connected ? "Gerenciar" : detected(it) || it.id === "python" ? "Entrar" : "Ver"}
+                    {it.connected ? "Gerenciar" : detected(it) ? "Entrar" : "Ver"}
                   </Button>
                 </li>
               );
             })}
           </ul>
         )}
-
-        <p className="mt-4 text-[11px] leading-snug text-muted">
-          Integrações opcionais, previstas para a v0.4. Não são necessárias para controlar o PC pelo celular.
-        </p>
       </Sheet>
 
       <Sheet open={current !== null} onClose={() => setSelected(null)} title={current ? CATALOG[current.id].name : ""}>
@@ -225,7 +208,7 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
             <ul className="space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
               <li className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Sem terminal livre: o agente só usa as ferramentas do Paradgma.
+                Sem terminal livre: a integração só usa as ferramentas do Paradgma.
               </li>
               <li className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-3.5 shrink-0 text-accent" />
@@ -233,21 +216,23 @@ export function AgentsSheet({ open, onClose }: { open: boolean; onClose: () => v
               </li>
               <li className="flex gap-2">
                 <Icon name="history" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Tudo que o agente fizer fica no histórico.
+                Tudo que a integração fizer fica no histórico.
               </li>
             </ul>
             <Button
               variant={current.connected ? "outline" : "primary"}
               className={cn("w-full", current.connected && "text-critical")}
               onClick={toggle}
-              disabled={busy || (!current.connected && !detected(current) && current.id !== "python")}
+              disabled={busy || (!current.connected && !detected(current))}
             >
               {busy ? (
                 <Spinner />
               ) : current.connected ? (
                 "Desconectar"
-              ) : detected(current) || current.id === "python" ? (
+              ) : detected(current) ? (
                 `Entrar com ${CATALOG[current.id].name}`
+              ) : current.unsupported ? (
+                "Em breve"
               ) : (
                 "Não encontrado no PC"
               )}

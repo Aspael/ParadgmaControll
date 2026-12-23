@@ -295,16 +295,15 @@ O Paradgma foi pensado para permitir integração com diferentes provedores de m
 
 A disponibilidade dependerá das integrações implementadas e da configuração utilizada.
 
-## Integração com ambientes de agentes
+## Integrações
 
-O projeto também considera a possibilidade de integração com diferentes frameworks e ambientes de desenvolvimento de agentes.
+A tela **Integrações** reúne os programas de IA do PC que o Paradgma quer usar.
 
-- OpenCode
 - Claude Code
-- LangGraph
-- Agentes personalizados em Python
+- Codex
+- Ollama
 
-OpenCode e Claude Code são integrações opcionais, não requisitos para as funcionalidades básicas de controle do computador.
+Elas não são requisitos para as funcionalidades básicas de controle do computador.
 
 ## Arquitetura proposta
 

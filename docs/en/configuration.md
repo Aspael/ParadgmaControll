@@ -37,7 +37,7 @@ The key does **not** go here (the server rejects the file if it finds `key`, `to
 
 ### `[agents]`
 
-Agent servers, shown on the **Agentes** (Agents) screen. Only addresses on the PC itself or on the tailnet are accepted.
+Servers the API checks for the **Integrações** (Integrations) screen. Only addresses on the PC itself or on the tailnet are accepted.
 
 | Option | Default | Description |
 |---|---|---|

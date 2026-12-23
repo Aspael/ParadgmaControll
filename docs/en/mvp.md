@@ -134,7 +134,7 @@ The prompt injection protections for this screen are in [security.md](security.m
 | Running shell commands by the AI (allowlist) | v0.3 |
 | PC Memory (contextual memory) | v0.4 |
 | Workspaces | v0.4 |
-| Integration with Claude Code / OpenCode / MCP | v0.4 |
+| Integration with Claude Code / Codex / MCP | v0.4 |
 | Operation rollback | v0.4 |
 | Linux and macOS support | v0.5 |
 | Multiple users | Not planned |

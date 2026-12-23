@@ -32,7 +32,7 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 ## Mini chat and Agents
 
 - **Mini chat**: the center button of the bottom bar; plain-language requests that the AI handles with the MVP tools.
-- **Agentes** (agents): automatically detects Claude Code (version and sessions), OpenCode (background service or `opencode --server`, set in `[agents] opencode_url`) and LangGraph (`[agents] langgraph_url`). Detection is read-only and only probes addresses on the PC itself or the tailnet. Connecting the agents to Paradgma's tools comes in v0.4.
+- **Integrações** (integrations): Claude Code, Codex and Ollama. Claude Code is detected automatically (version and sessions), read-only; Codex and Ollama are already on the screen as "Em breve" (coming soon), with no detection yet. Connecting the integrations to Paradgma's tools is not available yet.
 
 
 ## PC panel (Paradgma.exe)

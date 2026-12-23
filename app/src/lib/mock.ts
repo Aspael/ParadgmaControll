@@ -175,20 +175,26 @@ export async function runMockTask(
   }
 }
 
-// Integrações com ambientes de agentes (ver docs/pt/ideia.md). Estado só da demonstração.
-const noAgent = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null };
+// Integrações (Claude Code, Codex, OpenCode e Ollama). Estado só da demonstração.
+const notFound = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null };
 export const mockIntegrations: Integration[] = [
-  { ...noAgent, id: "claude_code", installed: true, version: "2.1.353", running: true, sessions: 2, busySessions: 1 },
+  { ...notFound, id: "claude_code", installed: true, version: "2.1.353", running: true, sessions: 2, busySessions: 1 },
+  { ...notFound, id: "codex", installed: true },
   {
-    ...noAgent,
+    ...notFound,
     id: "opencode",
     installed: true,
     version: "2.6.4",
     running: true,
     server: { url: "http://127.0.0.1:4096", online: true, error: null },
   },
-  { ...noAgent, id: "langgraph" },
-  { ...noAgent, id: "python" },
+  {
+    ...notFound,
+    id: "ollama",
+    installed: true,
+    running: true,
+    server: { url: "http://127.0.0.1:11434", online: true, error: null },
+  },
 ];
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").

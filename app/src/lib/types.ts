@@ -110,9 +110,9 @@ export interface Device {
   current: boolean;
 }
 
-export type IntegrationId = "claude_code" | "opencode" | "langgraph" | "python";
+export type IntegrationId = "claude_code" | "codex" | "opencode" | "ollama";
 
-export interface AgentServer {
+export interface IntegrationServer {
   url: string;
   online: boolean;
   /** Ex.: endereço fora do PC/tailnet (não é testado). */
@@ -125,11 +125,13 @@ export interface Integration {
   connected: boolean;
   installed: boolean;
   version: string | null;
-  /** Claude Code: há sessões ativas. OpenCode/LangGraph: servidor rodando. */
+  /** Claude Code: há sessões ativas. OpenCode/Ollama: servidor rodando. */
   running: boolean;
   sessions: number;
   busySessions: number;
-  server: AgentServer | null;
+  server: IntegrationServer | null;
+  /** A API ainda não detecta esta integração. */
+  unsupported?: boolean;
 }
 
 export interface VolumeState {

@@ -7,7 +7,7 @@ import { useChat } from "@/components/chat/ChatProvider";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { cn } from "@/components/ui/primitives";
 import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
-import { AgentsSheet } from "@/components/agents/AgentsSheet";
+import { IntegrationsSheet } from "@/components/integrations/IntegrationsSheet";
 
 type Item = { href: string; label: string; icon: IconName };
 
@@ -19,7 +19,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const chat = useChat();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [agentsOpen, setAgentsOpen] = useState(false);
+  const [integrationsOpen, setIntegrationsOpen] = useState(false);
 
   const link = (item: Item) => {
     const active = pathname === item.href;
@@ -57,18 +57,18 @@ export function BottomNav() {
       <ul className="mx-auto grid max-w-xl grid-cols-5 items-center">
         {LEFT.map(link)}
         <li className="flex">
-          {/* Agentes: OpenCode, Claude Code, LangGraph, Python (pop-up). */}
+          {/* Integrações: Claude Code, Codex, OpenCode e Ollama (pop-up). */}
           <button
             type="button"
-            onClick={() => setAgentsOpen(true)}
-            aria-label="Agentes"
-            title="Agentes"
+            onClick={() => setIntegrationsOpen(true)}
+            aria-label="Integrações"
+            title="Integrações"
             className={cn(
               "flex flex-1 items-center justify-center py-3.5 transition active:scale-90",
-              agentsOpen ? "text-text" : "text-muted hover:text-text",
+              integrationsOpen ? "text-text" : "text-muted hover:text-text",
             )}
           >
-            <Icon name="plug" className="size-6" strokeWidth={agentsOpen ? 2.4 : 1.8} />
+            <Icon name="plug" className="size-6" strokeWidth={integrationsOpen ? 2.4 : 1.8} />
           </button>
         </li>
         <li className="flex justify-center">
@@ -112,7 +112,7 @@ export function BottomNav() {
         </li>
       </ul>
       <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <AgentsSheet open={agentsOpen} onClose={() => setAgentsOpen(false)} />
+      <IntegrationsSheet open={integrationsOpen} onClose={() => setIntegrationsOpen(false)} />
     </nav>
   );
 }

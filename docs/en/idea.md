@@ -295,16 +295,15 @@ Paradgma was designed to integrate with different language model providers.
 
 Availability will depend on the integrations implemented and the configuration used.
 
-## Integration with agent environments
+## Integrations
 
-The project also considers integrating with different agent development frameworks and environments.
+The **Integrações** (Integrations) screen gathers the AI programs on the PC that Paradgma aims to work with.
 
-- OpenCode
 - Claude Code
-- LangGraph
-- Custom Python agents
+- Codex
+- Ollama
 
-OpenCode and Claude Code are optional integrations, not requirements for the basic computer control features.
+They are not requirements for the basic computer control features.
 
 ## Proposed architecture
 

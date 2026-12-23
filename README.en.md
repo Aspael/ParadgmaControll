@@ -35,7 +35,7 @@ without exposing anything to the internet.
 - **Quick controls**: volume, lock, screenshot, sleep and shut down
 - **See the PC screen** live, with a chat between the phone and whoever is at the computer
 - **Ask the AI**: "open Chrome and search for cake recipes"
-- **Follow AI agents** such as Claude Code and OpenCode running on the PC
+- **Follow AI agents** such as Claude Code running on the PC
 - **Remote terminal** (optional), unlocked by a password generated on the PC itself
 - **PC panel**: a tray icon to connect the phone with a QR code, see the devices and unlock the terminal in one click
 
@@ -56,7 +56,7 @@ Your PC stays on doing important things while you are away from it. Paradgma let
 | The computer got slow or a program froze | See what is heavy and close the program with one tap |
 | You need to check something on the PC screen | See the screen live, view-only, with no risk of a wrong click |
 | You are on the couch and want to open something on the PC | Ask the AI or open the program from the list |
-| You left an AI agent coding | See whether Claude Code or OpenCode is still working |
+| You left an AI agent coding | See whether Claude Code is still working |
 
 All of that **without opening router ports** and **without making the PC visible on the internet**.
 
@@ -65,7 +65,7 @@ All of that **without opening router ports** and **without making the PC visible
 ## Who it is for
 
 - **Students and developers** who leave builds, tests, downloads or training runs going on the PC.
-- **People who use AI agents** (Claude Code, OpenCode, LangGraph) and want to follow their work away from the desk.
+- **People who use AI agents** (Claude Code, Codex, Ollama) and want to follow their work away from the desk.
 - **Gamers and content creators** who want to shut the PC down after a download or a render.
 - **People who use their PC as a home server** and need a quick view of what is going on.
 - **Privacy-minded people** who do not want their computer exposed to the internet.
@@ -127,7 +127,7 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 </tr>
 <tr>
   <td align="center"><img src="docs/assets/telas/09-conversa.webp" width="180" alt="Mini chat"><br><sub>Ask the AI</sub></td>
-  <td align="center"><img src="docs/assets/telas/10-agentes.webp" width="180" alt="Agents"><br><sub>AI agents on the PC</sub></td>
+  <td align="center"><img src="docs/assets/telas/10-integracoes.webp" width="180" alt="Integrations"><br><sub>AI integrations</sub></td>
   <td align="center"><img src="docs/assets/telas/11-ajustes.webp" width="180" alt="Settings"><br><sub>Settings and themes</sub></td>
   <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Crimson theme"><br><sub>Carmesim (crimson) theme</sub></td>
 </tr>

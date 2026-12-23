@@ -367,8 +367,8 @@ Telas do MVP:
    - **Ferramentas** — botões diretos dos controles do MVP: **Volume** (pop-up com controle deslizante 0–100%, ±10, atalhos 0/25/50/100% e mudo), **Bloquear**, **Captura**, **Suspender** e **Desligar** (estes três com pop-up de confirmação; desligar mostra contagem de 60 s com Cancelar);
    - **Mini conversa** — pop-up aberto pelo ícone central da barra de navegação; abre sozinho quando há confirmação pendente.
    - Tocar em um programa abre um pop-up com "Abrir no PC" e as sugestões da categoria.
-   - Barra de navegação só com ícones: Início, **Agentes**, Conversa (centro), Histórico, Ajustes.
-   - **Agentes** abre um pop-up para entrar no Claude Code, OpenCode, LangGraph e agentes em Python (integrações via MCP, v0.4).
+   - Barra de navegação só com ícones: Início, **Integrações**, Conversa (centro), Histórico, Ajustes.
+   - **Integrações** abre um pop-up com Claude Code, Codex e Ollama.
    - **Ajustes** abre uma gaveta lateral (direita): tema, modo demonstração, dispositivos pareados.
    - **Temas:** Laranja (claro, padrão), Carmesim (escuro, vermelho carmesim) e AMOLED (preto puro), aplicados por `data-theme` antes da primeira pintura.
 3. **Processos** — lista detalhada, aberta a partir de um alerta.
@@ -432,7 +432,7 @@ Pontos que se mantêm na evolução:
 | **PC Memory** | Tabela `memories` + ferramenta `recall`; o usuário vê e exclui pela interface |
 | **Workspaces** | Um perfil de configuração: conjunto de ferramentas habilitadas, pastas permitidas e prompt de sistema adicional |
 | **Live Monitoring** | Endpoint SSE separado emitindo métricas a cada N segundos enquanto o painel estiver aberto |
-| **MCP / Claude Code / OpenCode** | Expor o Tool Registry como servidor MCP; o Permission Engine continua sendo aplicado |
+| **MCP / Claude Code / Codex** | Expor o Tool Registry como servidor MCP; o Permission Engine continua sendo aplicado |
 | **Reversão** | Ferramentas de modificação registram uma ação inversa (ex.: mover de volta; restaurar da lixeira) |
 | **Wake-on-LAN** | Fora do processo: requer outro dispositivo sempre ligado na rede; documentar como opcional |
 

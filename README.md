@@ -35,7 +35,7 @@ sem expor nada na internet.
 - **Comandos rápidos**: volume, bloquear, capturar a tela, suspender e desligar
 - **Ver a tela do PC** ao vivo, com chat entre o celular e quem está no computador
 - **Pedir para a IA**: "abra o Chrome e pesquise receitas de bolo"
-- **Acompanhar agentes de IA** como Claude Code e OpenCode rodando no PC
+- **Acompanhar agentes de IA** como o Claude Code rodando no PC
 - **Terminal remoto** (opcional), liberado por uma senha gerada no próprio PC
 - **Painel no PC**: ícone na bandeja para conectar o celular por QR Code, ver os aparelhos e liberar o terminal com um clique
 
@@ -56,7 +56,7 @@ O PC fica ligado fazendo coisas importantes enquanto você está longe dele. O P
 | O computador ficou lento ou um programa travou | Veja o que está pesando e feche o programa com um toque |
 | Precisa conferir algo na tela do PC | Veja a tela ao vivo, só para olhar, sem risco de clicar errado |
 | Está no sofá e quer abrir algo no PC | Peça para a IA ou abra o programa pela lista |
-| Deixou um agente de IA programando | Veja se o Claude Code ou o OpenCode ainda está trabalhando |
+| Deixou um agente de IA programando | Veja se o Claude Code ainda está trabalhando |
 
 E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na internet**.
 
@@ -65,7 +65,7 @@ E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na int
 ## Para quem é
 
 - **Estudantes e desenvolvedores** que deixam builds, testes, downloads ou treinos rodando no PC.
-- **Quem usa agentes de IA** (Claude Code, OpenCode, LangGraph) e quer acompanhar o trabalho longe da mesa.
+- **Quem usa agentes de IA** (Claude Code, Codex, Ollama) e quer acompanhar o trabalho longe da mesa.
 - **Gamers e criadores de conteúdo** que querem desligar o PC depois de um download ou de uma renderização.
 - **Quem usa o PC como servidor em casa** e precisa de uma visão rápida do que está acontecendo.
 - **Quem se preocupa com privacidade** e não quer o computador exposto na internet.
@@ -127,7 +127,7 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
 </tr>
 <tr>
   <td align="center"><img src="docs/assets/telas/09-conversa.webp" width="180" alt="Mini conversa"><br><sub>Pedidos para a IA</sub></td>
-  <td align="center"><img src="docs/assets/telas/10-agentes.webp" width="180" alt="Agentes"><br><sub>Agentes de IA no PC</sub></td>
+  <td align="center"><img src="docs/assets/telas/10-integracoes.webp" width="180" alt="Integrações"><br><sub>Integrações de IA</sub></td>
   <td align="center"><img src="docs/assets/telas/11-ajustes.webp" width="180" alt="Ajustes"><br><sub>Ajustes e temas</sub></td>
   <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Tema Carmesim"><br><sub>Tema Carmesim</sub></td>
 </tr>

@@ -134,7 +134,7 @@ As proteções contra prompt injection dessa tela estão em [seguranca.md](segur
 | Execução de comandos de shell pela IA (lista permitida) | v0.3 |
 | PC Memory (memória contextual) | v0.4 |
 | Workspaces | v0.4 |
-| Integração com Claude Code / OpenCode / MCP | v0.4 |
+| Integração com Claude Code / Codex / MCP | v0.4 |
 | Reversão de operações | v0.4 |
 | Suporte a Linux e macOS | v0.5 |
 | Múltiplos usuários | Não planejado |

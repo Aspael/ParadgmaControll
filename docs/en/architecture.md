@@ -367,8 +367,8 @@ MVP screens:
    - **Ferramentas** (Tools) — direct buttons for the MVP controls: **Volume** (pop-up with a 0–100% slider, ±10, 0/25/50/100% shortcuts and mute), **Bloquear** (Lock), **Captura** (Screenshot), **Suspender** (Sleep) and **Desligar** (Shut down) (the last three with a confirmation pop-up; shutting down shows a 60 s countdown with Cancel);
    - **Mini conversa** (Mini chat) — pop-up opened by the center icon of the navigation bar; opens by itself when a confirmation is pending.
    - Tapping a program opens a pop-up with "Abrir no PC" (Open on PC) and the category's suggestions.
-   - Icon-only navigation bar: Início, **Agentes** (Agents), Conversa (Chat, center), Histórico (History), Ajustes (Settings).
-   - **Agentes** opens a pop-up to enter Claude Code, OpenCode, LangGraph and Python agents (integrations via MCP, v0.4).
+   - Icon-only navigation bar: Início, **Integrações** (Integrations), Conversa (Chat, center), Histórico (History), Ajustes (Settings).
+   - **Integrações** opens a pop-up with Claude Code, Codex and Ollama.
    - **Ajustes** opens a side drawer (right): theme, demo mode, paired devices.
    - **Themes:** Laranja (Orange; light, default), Carmesim (Crimson; dark, crimson red) and AMOLED (pure black), applied through `data-theme` before the first paint.
 3. **Processos** — detailed list, opened from an alert.
@@ -432,7 +432,7 @@ What stays the same as it evolves:
 | **PC Memory** | `memories` table + `recall` tool; the user views and deletes entries in the interface |
 | **Workspaces** | A configuration profile: set of enabled tools, allowed folders and an additional system prompt |
 | **Live Monitoring** | Separate SSE endpoint emitting metrics every N seconds while the dashboard is open |
-| **MCP / Claude Code / OpenCode** | Expose the Tool Registry as an MCP server; the Permission Engine still applies |
+| **MCP / Claude Code / Codex** | Expose the Tool Registry as an MCP server; the Permission Engine still applies |
 | **Undo** | Modifying tools record an inverse action (e.g. move back; restore from the recycle bin) |
 | **Wake-on-LAN** | Outside the process: requires another always-on device on the network; document as optional |
 

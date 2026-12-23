@@ -33,6 +33,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 - **Mini conversa**: botão central da barra; pedidos em linguagem natural que a IA resolve com as ferramentas do MVP.
 - **Integrações**: Claude Code, Codex e Ollama. O Claude Code é detectado sozinho (versão e sessões). Codex e Ollama se conectam pelo endereço do servidor: o Paradgma testa se é mesmo aquele programa e guarda o endereço. Só valem endereços do próprio PC ou da tailnet. O servidor do Ollama também pode ser iniciado e parado pelo celular, se você liberar no painel do PC. Por enquanto a conexão mostra se o servidor está no ar; conversar com a integração pelo app ainda não está disponível.
+- **Integrações › Neurix**: usa o pacote [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) no PC. **Custo** compara quanto um texto custa em cada modelo (R$ e US$), **Otimizar** acha tokens desperdiçados e **Meu PC** mostra o hardware, o maior modelo que roda bem e os modelos instalados.
 
 
 ## Painel do PC (Paradgma.exe)

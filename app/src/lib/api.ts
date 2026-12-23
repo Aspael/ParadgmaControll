@@ -10,6 +10,7 @@ import {
   mockHistory,
   mockInsight,
   mockIntegrations,
+  mockNeurix,
   mockProcesses,
   mockVolume,
   runMockTask,
@@ -21,6 +22,10 @@ import type {
   Insight,
   Integration,
   IntegrationId,
+  NeurixCost,
+  NeurixHardware,
+  NeurixOptimized,
+  NeurixStatus,
   ProcessInfo,
   ScreenMessage,
   ScreenSession,
@@ -242,6 +247,29 @@ async function demoIntegration(id: IntegrationId, change: Partial<Integration>):
   const item = mockIntegrations.find((i) => i.id === id);
   if (!item) throw new Error("Integração não encontrada.");
   return { ...Object.assign(item, change) };
+}
+
+// ---------------------------------------------------------------------------
+// Neurix: tokens, custo e hardware (o pacote roda no PC, chamado pela API).
+
+export async function getNeurixStatus(): Promise<NeurixStatus> {
+  if (isDemoMode()) return delay().then(() => mockNeurix.status);
+  return request("/api/neurix");
+}
+
+export async function getNeurixCost(text: string, outputTokens: number, calls: number): Promise<NeurixCost[]> {
+  if (isDemoMode()) return delay(900).then(() => mockNeurix.cost);
+  return request("/api/neurix/cost", { method: "POST", body: JSON.stringify({ text, outputTokens, calls }) });
+}
+
+export async function optimizeWithNeurix(text: string): Promise<NeurixOptimized> {
+  if (isDemoMode()) return delay(900).then(() => mockNeurix.optimized);
+  return request("/api/neurix/optimize", { method: "POST", body: JSON.stringify({ text }) });
+}
+
+export async function getNeurixHardware(): Promise<NeurixHardware> {
+  if (isDemoMode()) return delay(900).then(() => mockNeurix.hardware);
+  return request("/api/neurix/hardware");
 }
 
 // ---------------------------------------------------------------------------

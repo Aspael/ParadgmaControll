@@ -137,6 +137,40 @@ export interface Integration {
   canStop: boolean;
 }
 
+/** Neurix (npm aspael-neurix), rodando no PC. */
+export interface NeurixStatus {
+  available: boolean;
+  version: string | null;
+  reason: string | null;
+}
+
+export interface NeurixCost {
+  id: string;
+  name: string;
+  inputTokens: number;
+  /** false = estimativa (o provedor não publica o tokenizer). */
+  exact: boolean;
+  fits: boolean;
+  /** brl = null quando não há cotação do dólar. */
+  total: { usd: number; brl: number | null };
+}
+
+export interface NeurixOptimized {
+  originalTokens: number;
+  optimizedTokens: number;
+  savedPct: number;
+  text: string;
+  issues: { kind: string; tokensSaved: number; applied: boolean }[];
+}
+
+export interface NeurixHardware {
+  cpu: string | null;
+  ramGb: number | null;
+  gpus: { name: string | null; vramGb: number | null; integrated: boolean }[];
+  bestModel: string | null;
+  installedModels: string[];
+}
+
 export interface VolumeState {
   /** 0–100 */
   level: number;

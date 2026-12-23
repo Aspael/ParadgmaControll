@@ -102,7 +102,7 @@ def build_app() -> bool:
     if not APP_DIR.is_dir():
         print(f"Pasta do app não encontrada: {APP_DIR}", file=sys.stderr)
         return False
-    if not (APP_DIR / "node_modules").is_dir():
+    if not (APP_DIR / "node_modules" / "aspael-neurix").is_dir():  # última dependência adicionada
         print("Instalando as dependências do app (npm install)...")
         if subprocess.run([npm, "install"], cwd=APP_DIR).returncode != 0:
             return False

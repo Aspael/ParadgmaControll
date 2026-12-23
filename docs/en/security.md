@@ -283,6 +283,12 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - The server listens only on `127.0.0.1`. If the OpenCode service is configured for the network, starting is refused.
 - The started server does not receive the `PARADGMA_*` variables (AI keys), and Paradgma only stops what it started itself.
 
+## Neurix
+
+- The phone only reaches four fixed Neurix queries; none accepts a file path, and the PC's folders don't appear in the response.
+- The text goes through the process's standard input, never the command line, and is computed on the PC. Neurix uses the internet only to update the price table and the dollar rate.
+- One process runs at a time, with a timeout and without the `PARADGMA_*` variables.
+
 ## PC panel (Paradgma.exe)
 
 - **No administration over the network.** The panel actions (generate the pairing code, remove a device, generate the terminal password, change `config.toml`, save the AI key) are Python functions called by the panel window through a local WebView2 bridge (`window.pywebview.api`). **There is no HTTP route for them**: not over the tailnet, not on `127.0.0.1`. The phone still only gets what the app API offers.

@@ -158,6 +158,7 @@ MVP endpoints:
 | `GET` | `/api/integrations?refresh=` | Integrations **detected** on the PC (read-only, 15 s cache): Claude Code (`claude --version`, sessions from `claude agents --json`), Codex, OpenCode and Ollama (`--version` and the server saved in `[agents]`) |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Connects Codex, OpenCode or Ollama by address: `{"url": "..."}`. The API tests the server and saves it in `[agents]` in `config.toml`; `disconnect` clears it. Refused or unresponsive address → **409** |
 | `POST` | `/api/integrations/{id}/start` · `/stop` | Starts the OpenCode or Ollama server (requires `[agents] allow_start`, otherwise **403**) · stops it, only if Paradgma started it |
+| `GET` · `POST` | `/api/neurix` · `/cost` · `/optimize` · `/hardware` | Neurix tab: the API runs the `aspael-neurix` MCP server with the PC's Node.js, over standard input/output, and closes it after each query |
 | `GET` | `/api/devices` | Paired devices |
 | `DELETE` | `/api/devices/{id}` | Revokes a device |
 | `GET` | `/api/screenshots/{id}.png` | Downloads a generated screenshot (kept in memory only, 10 min, last 3); the app has a **Baixar** (Download) button |

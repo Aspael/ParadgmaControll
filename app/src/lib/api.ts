@@ -231,6 +231,41 @@ export async function getSessionBanner(id: IntegrationId, session: string | null
   return request(`/api/integrations/${id}/session${session ? `?session=${encodeURIComponent(session)}` : ""}`);
 }
 
+// --- Ligar computador ---
+
+let demoWakeUrl: string | null = null;
+// Cópia no celular: o botão continua funcionando se o PC desligar com o app aberto.
+const WAKE_KEY = "paradgma-wake-url";
+
+function rememberWake(url: string | null): string | null {
+  if (url) localStorage.setItem(WAKE_KEY, url);
+  else localStorage.removeItem(WAKE_KEY);
+  return url;
+}
+
+export async function getWakeUrl(): Promise<string | null> {
+  if (isDemoMode()) return delay().then(() => demoWakeUrl);
+  try {
+    // Com o PC desligado o pedido pode ficar preso: 4 s bastam.
+    return rememberWake((await request<{ url: string | null }>("/api/wake", { signal: AbortSignal.timeout(4000) })).url);
+  } catch (e) {
+    const saved = localStorage.getItem(WAKE_KEY);
+    if (saved) return saved;
+    throw e;
+  }
+}
+
+export async function saveWakeUrl(url: string): Promise<string | null> {
+  if (isDemoMode()) return delay().then(() => (demoWakeUrl = url));
+  return rememberWake((await request<{ url: string }>("/api/wake", { method: "PUT", body: JSON.stringify({ url }) })).url);
+}
+
+export async function removeWakeUrl(): Promise<void> {
+  if (isDemoMode()) return delay().then(() => void (demoWakeUrl = null));
+  await request("/api/wake", { method: "DELETE" });
+  rememberWake(null);
+}
+
 // --- Chat com os programas de IA ---
 
 const demoAiChat = { id: null as string | null, events: [] as ChatEvent[], busy: false };

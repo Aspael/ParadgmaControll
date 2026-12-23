@@ -154,6 +154,8 @@ Endpoints do MVP:
 | `PATCH` | `/api/apps/{id}` | Corrige a categoria de um programa manualmente |
 | `GET` · `PUT` | `/api/volume` | Lê ou define o volume (`level` 0–100, `muted`) — botão direto da ferramenta `set_volume` |
 | `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Bloquear, suspender, desligar (60 s) e cancelar — suspender/desligar só após confirmação no pop-up |
+| `GET` · `PUT` · `DELETE` | `/api/power/schedule` | Desligamento agendado: lê, marca (`at` com fuso, de 2 minutos a 1 ano à frente) e cancela |
+| `GET` · `POST` | `/api/access` · `/request` · `/redeem` | Liberação por tempo: sem ela, tela remota, captura, `/power/shutdown` e `PUT /power/schedule` respondem **403** |
 | `POST` | `/api/screenshot` | Captura a tela e devolve a URL da imagem (confirmação antes) |
 | `GET` | `/api/integrations?refresh=` | Integrações **detectadas** no PC (só leitura, cache de 15 s): Claude Code (`claude --version`, sessões de `claude agents --json`), Codex, OpenCode e Ollama (`--version` e o servidor guardado em `[agents]`) |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Conecta Codex, OpenCode ou Ollama pelo endereço: `{"url": "..."}`. A API testa o servidor e guarda em `[agents]` no `config.toml`; `disconnect` apaga. Endereço recusado ou sem resposta → **409** |

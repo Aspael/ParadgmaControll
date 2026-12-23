@@ -86,6 +86,15 @@ Remote terminal: opens the PC's `cmd` on the phone. **Disabled by default**, bec
 
 After changing it, restart `paradgma start`.
 
+### `[access]`
+
+PC code that unlocks view screen, screenshot, shutdown and scheduled shutdown on a paired device.
+
+| Option | Default | Description |
+|---|---|---|
+| `hours` | `24` | How many hours the code unlocks the device for (1 to 720) |
+| `code_minutes` | `5` | How long the code generated on the PC is valid (1 to 30) |
+
 ### `[dev]`
 
 | Option | Default | Description |

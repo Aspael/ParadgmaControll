@@ -124,6 +124,8 @@ The decision to execute is made by the code, according to the tool's risk level.
 
 **Shutting down or putting the computer to sleep** ends the remote access itself. The confirmation card must say so explicitly. Shutdown is scheduled with a 60-second delay and can be cancelled on the PC (`shutdown /a`). In a tainted task (see below), these actions still require confirmation like any `HIGH` action.
 
+**Timed unlock.** Viewing the screen, taking screenshots, shutting down and scheduling need, besides pairing, a code generated on the PC: single use, valid for 5 minutes, tied to the device that asked, stored only as a hash, with limited attempts. It unlocks the device for 24 hours (`[access] hours`) and can be removed in the panel or with `paradgma remote access revoke`. Cancelling a shutdown does not need the unlock. A shutdown that is already scheduled stays valid after the unlock ends.
+
 ### 6. Prompt injection
 
 This is the hardest risk to eliminate. Any content the agent reads (web pages, file names and contents, window titles, search results) may contain text such as:

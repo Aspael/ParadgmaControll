@@ -154,6 +154,8 @@ MVP endpoints:
 | `PATCH` | `/api/apps/{id}` | Manually corrects a program's category |
 | `GET` · `PUT` | `/api/volume` | Reads or sets the volume (`level` 0–100, `muted`) — direct button for the `set_volume` tool |
 | `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Lock, sleep, shut down (60 s) and cancel — sleep/shut down only after confirmation in the pop-up |
+| `GET` · `PUT` · `DELETE` | `/api/power/schedule` | Scheduled shutdown: reads, sets (`at` with time zone, 2 minutes to 1 year ahead) and cancels |
+| `GET` · `POST` | `/api/access` · `/request` · `/redeem` | Timed unlock: without it, remote screen, screenshot, `/power/shutdown` and `PUT /power/schedule` answer **403** |
 | `POST` | `/api/screenshot` | Captures the screen and returns the image URL (confirmation first) |
 | `GET` | `/api/integrations?refresh=` | Integrations **detected** on the PC (read-only, 15 s cache): Claude Code (`claude --version`, sessions from `claude agents --json`), Codex, OpenCode and Ollama (`--version` and the server saved in `[agents]`) |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Connects Codex, OpenCode or Ollama by address: `{"url": "..."}`. The API tests the server and saves it in `[agents]` in `config.toml`; `disconnect` clears it. Refused or unresponsive address → **409** |

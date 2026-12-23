@@ -26,6 +26,10 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 **Ver tela** shows the PC screen live, **view-only** (you cannot click or type on the PC). While someone is watching, the PC shows a warning bar at the top. Next to it there is a **chat**: messages open a window on the PC where whoever is there can reply (`PC >` field). The window only shows text, nothing is executed, and the messages never reach the AI.
 
+**Agendar desligamento** (schedule shutdown) shuts the PC down on the chosen day and time (one schedule at a time, can be changed or cancelled). The PC warns 60 seconds before. Paradgma must be running and the PC awake at that time; a missed time is skipped, never run late.
+
+**Extra pairing**: Ver tela, Captura, Desligar and Agendar desligamento need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours.
+
 **Terminal** opens the PC's `cmd` on the phone. It is **disabled by default** (enable it with `[terminal] enabled = true` in `api/config.toml`) and every access needs a password generated on the PC with `paradgma remote terminal authorize`, valid only for the device that asked. The session closes with the pop-up (or after 30 min), the PC shows a warning while the terminal is open and the AI never uses the terminal. Details in [security.md](security.md#remote-terminal).
 
 

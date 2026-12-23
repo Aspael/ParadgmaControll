@@ -26,6 +26,10 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 **Ver tela** mostra a tela do PC ao vivo, **somente para ver** (não dá para clicar nem digitar no PC). Enquanto alguém vê, o PC mostra uma faixa de aviso no topo. Junto há um **chat**: as mensagens abrem uma janela no PC onde quem está lá responde (campo `PC >`). A janela só mostra texto, nada é executado, e as mensagens não vão para a IA.
 
+**Agendar desligamento** desliga o PC no dia e na hora escolhidos (um agendamento por vez, dá para trocar ou cancelar). O PC avisa 60 segundos antes. O Paradgma precisa estar aberto e o PC acordado na hora; um horário perdido é ignorado, nunca executado atrasado.
+
+**Pareamento extra**: Ver tela, Captura, Desligar e Agendar desligamento exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas.
+
 **Terminal** abre o `cmd` do PC no celular. Vem **desligado** (ative com `[terminal] enabled = true` no `api/config.toml`) e cada acesso exige uma senha gerada no PC com `paradgma remote terminal authorize`, válida só para o aparelho que pediu. A sessão fecha junto com o pop-up (ou em 30 min), o PC mostra um aviso enquanto o terminal está aberto e a IA nunca usa o terminal. Detalhes em [seguranca.md](seguranca.md#terminal-remoto).
 
 

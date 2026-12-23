@@ -63,6 +63,14 @@ Paradgma 0.1.0
   No aparelho, abra https://meu-pc.tailXXXX.ts.net/pair/ e digite o código.
 ```
 
+## Liberar tela, captura e desligamento
+
+```text
+paradgma remote access                 aparelhos liberados e pedidos
+paradgma remote access authorize [ID]  gera o código para o aparelho que pediu
+paradgma remote access revoke [ID]     tira a liberação (sem ID, de todos)
+```
+
 ## Terminal remoto
 
 Vem desligado. Para ativar, no `api/config.toml`:

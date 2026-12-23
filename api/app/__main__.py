@@ -6,6 +6,11 @@
     paradgma pair                gera o código de pareamento (apelido: generate)
     paradgma devices             lista os aparelhos pareados
     paradgma devices revoke ID   remove um aparelho
+    paradgma remote access       aparelhos liberados para ver tela, capturar e desligar
+    paradgma remote access authorize [ID]
+                                 gera o código que libera o aparelho que pediu
+    paradgma remote access revoke [ID]
+                                 tira a liberação (sem ID, de todos)
     paradgma remote terminal     mostra se o terminal remoto está ativo e quem pediu acesso
     paradgma remote terminal authorize [ID]
                                  gera a senha que libera o terminal no aparelho que pediu
@@ -43,7 +48,7 @@ from app.core.config import (
     load_settings,
 )
 from app.main import web_dir
-from app.services import auth_service, tailscale_service, terminal_service
+from app.services import access_service, auth_service, tailscale_service, terminal_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
 EXAMPLE = EXAMPLE_PATH
@@ -372,6 +377,47 @@ def cmd_remote_terminal(args: argparse.Namespace) -> None:
     print()
 
 
+def cmd_remote_access(args: argparse.Namespace) -> None:
+    cfg = _load().access
+    grants, requests = access_service.grants(), access_service.pending_requests()
+    if args.action == "revoke":
+        targets = [g for g in grants if args.id in (None, g.device_id)]
+        if args.id and not targets:
+            print(f"O aparelho {args.id} não está liberado. Veja: paradgma remote access", file=sys.stderr)
+            sys.exit(1)
+        for g in targets:
+            access_service.revoke(g.device_id)
+        print(f"Liberação retirada de {len(targets)} aparelho(s).")
+        return
+    if args.action == "status":
+        for g in grants:
+            print(f"  Liberado: {g.device_id}  {g.device_name:<36}  até {g.expires_at}")
+        for r in requests:
+            print(f"  Pedido:   {r.device_id}  {r.device_name:<36}  {_when(r.requested_at)}")
+        if not grants and not requests:
+            print("  Nenhum aparelho liberado nem pedido. No celular: Ferramentas > Ver tela > Pedir acesso.")
+        if requests:
+            print("  Para liberar: paradgma remote access authorize")
+        return
+
+    # authorize
+    found = [r for r in requests if args.id in (None, r.device_id)]
+    if not found:
+        print("Nenhum pedido pendente. Primeiro, no celular: Ferramentas > Ver tela > Pedir acesso.", file=sys.stderr)
+        sys.exit(1)
+    if len(found) > 1:
+        print("Mais de um aparelho pediu acesso. Escolha pelo ID:", file=sys.stderr)
+        for r in found:
+            print(f"  paradgma remote access authorize {r.device_id}   ({r.device_name}, {_when(r.requested_at)})", file=sys.stderr)
+        sys.exit(1)
+    code, _expires = access_service.create_code(found[0].device_id, cfg.code_minutes)
+    print()
+    print(f'  Código para "{found[0].device_name}":  {code[:4]} {code[4:]}')
+    print(f"  Digite no celular em até {cfg.code_minutes} minutos. Libera ver tela, captura e desligamento por {cfg.hours} h.")
+    print("  Só passe o código se foi você quem pediu.")
+    print()
+
+
 def cmd_desktop(args: argparse.Namespace) -> None:
     try:
         from app.desktop.gui import run_desktop
@@ -425,6 +471,11 @@ def build_parser() -> argparse.ArgumentParser:
     dev.set_defaults(func=cmd_devices)
 
     remote = sub.add_parser("remote", help="acesso remoto ao PC").add_subparsers(dest="target", required=True)
+    acc = remote.add_parser("access", help="libera ver tela, captura e desligamento por um tempo, com código gerado no PC")
+    acc.add_argument("action", nargs="?", choices=["status", "authorize", "revoke"], default="status")
+    acc.add_argument("id", nargs="?", help="ID do aparelho")
+    acc.set_defaults(func=cmd_remote_access)
+
     term = remote.add_parser("terminal", help="terminal remoto (cmd) no celular, liberado por senha gerada no PC")
     term.add_argument(
         "action", nargs="?", choices=["status", "authorize", "close"], default="status",

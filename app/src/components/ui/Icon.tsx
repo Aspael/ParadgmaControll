@@ -20,6 +20,7 @@ const PATHS = {
   shield: "M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3Z",
   apps: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   chat: "M4 5h16v11H9l-5 4V5Z",
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2",
   power: "M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0",
   chevron: "M9 6l6 6-6 6",
   plug: "M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0V8ZM12 17v4",

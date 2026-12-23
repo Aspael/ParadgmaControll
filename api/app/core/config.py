@@ -216,6 +216,13 @@ class TerminalConfig(_Section):
     code_minutes: int = Field(5, ge=1, le=30)        # validade da senha gerada no PC
 
 
+class AccessConfig(_Section):
+    """Código do PC que libera ver tela, captura, desligar e agendar, por um tempo."""
+
+    hours: int = Field(24, ge=1, le=720)         # por quanto tempo o aparelho fica liberado
+    code_minutes: int = Field(5, ge=1, le=30)    # validade do código gerado no PC
+
+
 class DevConfig(_Section):
     # Documentação em /api/docs e recarregamento automático. Nunca em uso normal.
     debug: bool = False
@@ -233,6 +240,7 @@ class Settings(BaseSettings):
     limits: LimitsConfig = LimitsConfig()
     history: HistoryConfig = HistoryConfig()
     terminal: TerminalConfig = TerminalConfig()
+    access: AccessConfig = AccessConfig()
     dev: DevConfig = DevConfig()
 
     @classmethod

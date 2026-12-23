@@ -57,6 +57,12 @@ session_minutes = 30         # tempo máximo de cada sessão
 idle_minutes = 10            # encerra se ficar parada
 code_minutes = 5             # validade da senha
 
+[access]
+# Ver tela, Captura, Desligar e Agendar desligamento pedem um código gerado aqui
+# no PC (painel > Aparelhos, ou "paradgma remote access authorize").
+hours = 24                   # por quanto tempo o código libera o aparelho (1 a 720)
+code_minutes = 5             # validade do código para digitar no celular
+
 [dev]
 debug = false                # true = /api/docs e recarregamento automático
 app_port = 3000              # porta do app no "npm run dev"

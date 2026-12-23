@@ -206,6 +206,22 @@ export interface Screenshot {
 
 // --- Terminal remoto (desligado por padrão; liberado por senha gerada no PC) ---
 
+/** Pareamento por tempo que libera ver tela, captura e desligamento neste aparelho. */
+export interface AccessStatus {
+  /** ISO 8601; null = precisa do código do PC. */
+  grantedUntil: string | null;
+  pending: boolean;
+  hours: number;
+  codeMinutes: number;
+}
+
+export interface ShutdownSchedule {
+  /** ISO 8601; null = nada agendado. */
+  at: string | null;
+  /** true = o Windows já está nos segundos finais (ainda dá para cancelar). */
+  warning: boolean;
+}
+
 export interface TerminalStatus {
   /** false = o dono do PC não ativou [terminal] enabled no config.toml. */
   enabled: boolean;

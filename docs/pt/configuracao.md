@@ -86,6 +86,15 @@ Terminal remoto: abre o `cmd` do PC no celular. **Vem desligado**, porque dá co
 
 Depois de mudar, reinicie o `paradgma start`.
 
+### `[access]`
+
+Código do PC que libera Ver tela, Captura, Desligar e Agendar desligamento em um aparelho pareado.
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `hours` | `24` | Por quantas horas o código libera o aparelho (1 a 720) |
+| `code_minutes` | `5` | Validade do código gerado no PC (1 a 30) |
+
 ### `[dev]`
 
 | Opção | Padrão | Descrição |

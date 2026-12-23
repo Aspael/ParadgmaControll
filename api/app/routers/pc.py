@@ -1,13 +1,15 @@
 """Ferramentas de controle do PC: volume, energia e captura de tela (botões diretos, sem IA)."""
 
 from collections.abc import Callable
+from datetime import UTC
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.core.db import iso, now
 from app.core.security import CurrentDevice
-from app.services import history_service, pc_service
+from app.routers.access import GrantedDevice
+from app.services import history_service, pc_service, schedule_service
 from app.services.pc_service import SHUTDOWN_DELAY_SECONDS, PcError
 
 router = APIRouter()
@@ -79,7 +81,7 @@ def suspend(device: CurrentDevice) -> None:
 
 
 @router.post("/power/shutdown", status_code=204, tags=["pc"])
-def shutdown(device: CurrentDevice) -> None:
+def shutdown(device: GrantedDevice) -> None:
     _power(
         device.id,
         "Desligar o PC",
@@ -91,13 +93,47 @@ def shutdown(device: CurrentDevice) -> None:
 
 @router.post("/power/shutdown/cancel", status_code=204, tags=["pc"])
 def cancel_shutdown(device: CurrentDevice) -> None:
+    # Cancelar não exige a liberação: só evita o desligamento.
     if not pc_service.backend.cancel_shutdown():
         raise HTTPException(409, "Não havia desligamento agendado.")
+    schedule_service.forget_firing()
     history_service.record(device.id, "Cancelar o desligamento", "completed", "Desligamento cancelado.")
 
 
+class ScheduleIn(BaseModel):
+    at: AwareDatetime  # data e hora com fuso (o celular manda em UTC)
+
+
+class ScheduleOut(BaseModel):
+    at: str | None
+    warning: bool = False  # o Windows já está nos segundos finais
+
+
+def _schedule_out(plan: schedule_service.Schedule | None) -> ScheduleOut:
+    return ScheduleOut(at=iso(plan.at), warning=plan.warning) if plan else ScheduleOut(at=None)
+
+
+@router.get("/power/schedule", response_model=ScheduleOut, tags=["pc"])
+def get_schedule(_: CurrentDevice) -> ScheduleOut:
+    return _schedule_out(schedule_service.current())
+
+
+@router.put("/power/schedule", response_model=ScheduleOut, tags=["pc"])
+def set_schedule(body: ScheduleIn, device: GrantedDevice) -> ScheduleOut:
+    try:
+        return _schedule_out(schedule_service.set_schedule(body.at.astimezone(UTC), device.id))
+    except schedule_service.ScheduleError as err:
+        raise HTTPException(422, str(err)) from None
+
+
+@router.delete("/power/schedule", status_code=204, tags=["pc"])
+def cancel_schedule(device: CurrentDevice) -> None:
+    if not schedule_service.cancel(device.id):
+        raise HTTPException(409, "Não havia desligamento agendado.")
+
+
 @router.post("/screenshot", tags=["pc"])
-def screenshot(device: CurrentDevice) -> dict:
+def screenshot(device: GrantedDevice) -> dict:
     task = history_service.record(device.id, "Capturar a tela")
     try:
         shot_id = pc_service.take_screenshot()
@@ -110,7 +146,7 @@ def screenshot(device: CurrentDevice) -> dict:
 
 
 @router.get("/screenshots/{shot_id}.png", tags=["pc"])
-def get_screenshot(shot_id: str, _: CurrentDevice) -> Response:
+def get_screenshot(shot_id: str, _: GrantedDevice) -> Response:
     png = pc_service.get_screenshot(shot_id)
     if png is None:
         raise HTTPException(404, "Captura expirada. Tire outra.")

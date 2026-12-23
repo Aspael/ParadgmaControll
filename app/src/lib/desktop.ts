@@ -45,6 +45,14 @@ export type PairedDevice = { id: string; name: string; lastSeenAt: string };
 
 export type TerminalRequest = { deviceId: string; deviceName: string; requestedAt: string };
 
+/** Aparelhos que pediram para ver tela, capturar e desligar, e os já liberados. */
+export type AccessInfo = {
+  requests: TerminalRequest[];
+  grants: { deviceId: string; expiresAt: string }[];
+};
+
+export type AccessCode = { code: string; expiresAt: string; hours: number; deviceName: string };
+
 export type TerminalCode = {
   code: string;
   expiresAt: string;
@@ -63,6 +71,9 @@ export type DesktopApi = {
   pair(): Promise<PairingCode>;
   devices(): Promise<PairedDevice[]>;
   revoke(id: string): Promise<PairedDevice[]>;
+  access(): Promise<AccessInfo>;
+  access_authorize(id: string): Promise<AccessCode>;
+  access_revoke(id: string): Promise<void>;
   terminal_requests(): Promise<TerminalRequest[]>;
   terminal_authorize(id: string): Promise<TerminalCode>;
   terminal_close_all(): Promise<void>;

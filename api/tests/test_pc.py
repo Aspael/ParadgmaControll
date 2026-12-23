@@ -18,28 +18,28 @@ def test_lock_and_suspend(paired: TestClient, fake_pc: FakeBackend) -> None:
     assert fake_pc.calls == ["lock", "suspend"]
 
 
-def test_shutdown_is_delayed_and_cancellable(paired: TestClient, fake_pc: FakeBackend) -> None:
-    assert paired.post("/api/power/shutdown", headers=ORIGIN).status_code == 204
+def test_shutdown_is_delayed_and_cancellable(granted: TestClient, fake_pc: FakeBackend) -> None:
+    assert granted.post("/api/power/shutdown", headers=ORIGIN).status_code == 204
     assert fake_pc.calls == ["shutdown:60"]
-    assert paired.post("/api/power/shutdown/cancel", headers=ORIGIN).status_code == 204
-    assert paired.post("/api/power/shutdown/cancel", headers=ORIGIN).status_code == 409
-    requests = [t["request"] for t in paired.get("/api/tasks").json()]
+    assert granted.post("/api/power/shutdown/cancel", headers=ORIGIN).status_code == 204
+    assert granted.post("/api/power/shutdown/cancel", headers=ORIGIN).status_code == 409
+    requests = [t["request"] for t in granted.get("/api/tasks").json()]
     assert requests[:2] == ["Cancelar o desligamento", "Desligar o PC"]
 
 
-def test_screenshot(paired: TestClient) -> None:
-    shot = paired.post("/api/screenshot", headers=ORIGIN).json()
+def test_screenshot(granted: TestClient) -> None:
+    shot = granted.post("/api/screenshot", headers=ORIGIN).json()
     assert shot["url"].startswith("/api/screenshots/")
-    img = paired.get(shot["url"])
+    img = granted.get(shot["url"])
     assert img.status_code == 200 and img.headers["content-type"] == "image/png"
     assert img.headers["cache-control"] == "no-store"
-    assert paired.get("/api/screenshots/nao-existe.png").status_code == 404
+    assert granted.get("/api/screenshots/nao-existe.png").status_code == 404
 
 
-def test_screenshot_requires_session(paired: TestClient) -> None:
-    url = paired.post("/api/screenshot", headers=ORIGIN).json()["url"]
-    paired.cookies.clear()
-    assert paired.get(url).status_code == 401
+def test_screenshot_requires_session(granted: TestClient) -> None:
+    url = granted.post("/api/screenshot", headers=ORIGIN).json()["url"]
+    granted.cookies.clear()
+    assert granted.get(url).status_code == 401
 
 
 def test_tasks_and_integrations_without_ai(paired: TestClient) -> None:

@@ -6,6 +6,7 @@ import {
   formatCountdown,
   secondsLeft,
   timeAgo,
+  type AccessCode,
   type PairingCode,
   type TerminalCode,
 } from "@/lib/desktop";
@@ -288,13 +289,53 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
 
 // ---------------------------------------------------------------- Aparelhos
 export function DevicesSection({ ctx }: { ctx: PanelContext }) {
-  const { api, devices, run, now } = ctx;
+  const { api, devices, access, run, now } = ctx;
+  const [granted, setGranted] = useState<AccessCode | null>(null);
+  const left = granted ? secondsLeft(granted.expiresAt, now) : 0;
+  const grantOf = (id: string) => access.grants.find((g) => g.deviceId === id);
   const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   return (
     <>
       <Title title="Aparelhos" subtitle="Celulares que podem controlar este PC. Remova o que você não reconhece." />
+
+      {granted && left > 0 && (
+        <Card className="mb-4 border-accent/40">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Código para {granted.deviceName}</p>
+          <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(granted.code)}</p>
+          <p className="mt-3 text-sm text-muted">
+            Digite no celular em até <b className="text-text">{formatCountdown(left)}</b>. Libera ver tela, captura e
+            desligamento por {granted.hours} horas.
+          </p>
+        </Card>
+      )}
+
+      {access.requests.length > 0 && (
+        <Card title="Pedidos para ver tela, capturar e desligar" icon="monitor" className="mb-4">
+          <ul className="divide-y divide-border">
+            {access.requests.map((r) => (
+              <li key={r.deviceId} className="flex items-center gap-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{r.deviceName}</p>
+                  <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
+                </div>
+                <Button
+                  className="min-h-8 px-3 text-xs"
+                  onClick={async () => {
+                    const code = await run(() => api.access_authorize(r.deviceId));
+                    if (code) setGranted(code);
+                  }}
+                >
+                  Gerar código
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs text-muted">Só gere o código se foi você quem pediu no celular.</p>
+        </Card>
+      )}
+
       <Card>
         {devices.length === 0 ? (
           <div className="py-6 text-center">
@@ -315,7 +356,22 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                   <p className="text-xs text-muted">
                     Visto {timeAgo(d.lastSeenAt, now)} · ID {d.id}
                   </p>
+                  {grantOf(d.id) && (
+                    <p className="text-xs text-ok">
+                      Tela, captura e desligamento liberados até{" "}
+                      {new Date(grantOf(d.id)!.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                    </p>
+                  )}
                 </div>
+                {grantOf(d.id) && (
+                  <Button
+                    variant="outline"
+                    className="min-h-8 px-3 text-xs"
+                    onClick={() => run(() => api.access_revoke(d.id), "Liberação retirada.")}
+                  >
+                    Tirar liberação
+                  </Button>
+                )}
                 <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => setConfirm(d)}>
                   Remover
                 </Button>

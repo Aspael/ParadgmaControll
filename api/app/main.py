@@ -13,8 +13,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, bundle_dir, get_settings, is_frozen
 from app.core.security import OriginGuard
-from app.routers import auth, health, neurix, pc, screen, system, tasks, terminal
-from app.services import agents_service, metrics_service, screen_service, tailscale_service, terminal_service
+from app.routers import access, auth, health, neurix, pc, screen, system, tasks, terminal
+from app.services import agents_service, metrics_service, schedule_service, screen_service, tailscale_service, terminal_service
 
 
 def web_dir() -> Path:
@@ -83,10 +83,12 @@ def https_redirect_url(request: Request) -> str | None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Amostra a CPU em segundo plano (regra "CPU alta por 5 minutos").
     metrics_service.sampler.start()
+    schedule_service.scheduler.start()  # desligamento agendado
     # Detecta as integrações já no início: a tela "Integrações" abre sem esperar.
     threading.Thread(target=agents_service.detect_all, name="agents-warmup", daemon=True).start()
     yield
     metrics_service.sampler.stop()
+    schedule_service.scheduler.stop()
     screen_service.indicator.close()  # tira a faixa de aviso do PC ao encerrar
     screen_service.chat_window.close()
     terminal_service.manager.close_all("O servidor do Paradgma foi encerrado.")
@@ -111,7 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Todas as rotas ficam sob /api. Sem CORS: o front-end é servido na mesma origem.
     # Só /health e /pair funcionam sem sessão; o resto exige aparelho pareado.
-    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router):
+    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router, access.router):
         app.include_router(router, prefix="/api")
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

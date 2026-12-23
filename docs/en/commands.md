@@ -63,6 +63,14 @@ Paradgma 0.1.0
   On the device, open https://meu-pc.tailXXXX.ts.net/pair/ and type the code.
 ```
 
+## Unlock screen, screenshot and shutdown
+
+```text
+paradgma remote access                 unlocked devices and requests
+paradgma remote access authorize [ID]  generates the code for the device that asked
+paradgma remote access revoke [ID]     removes the unlock (no ID: from all)
+```
+
 ## Remote terminal
 
 Disabled by default. To enable it, in `api/config.toml`:

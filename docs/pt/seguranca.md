@@ -124,6 +124,8 @@ A decisão de executar é tomada pelo código, de acordo com o nível de risco d
 
 **Desligar ou suspender o computador** encerra o próprio acesso remoto. O cartão de confirmação deve avisar isso explicitamente. O desligamento é agendado com 60 segundos de atraso e pode ser cancelado no PC (`shutdown /a`). Em tarefa contaminada (ver abaixo), essas ações continuam exigindo confirmação como qualquer `HIGH`.
 
+**Liberação por tempo.** Ver tela, capturar, desligar e agendar exigem, além do pareamento, um código gerado no PC: uso único, 5 minutos de validade, preso ao aparelho que pediu, só o hash no banco e limite de tentativas. Ele libera o aparelho por 24 horas (`[access] hours`) e pode ser retirado no painel ou com `paradgma remote access revoke`. Cancelar um desligamento não exige a liberação. Um desligamento já agendado continua valendo depois que a liberação acaba.
+
 ### 6. Prompt injection
 
 Este é o risco mais difícil de eliminar. Qualquer conteúdo que o agente lê (páginas web, nomes e conteúdos de arquivos, títulos de janelas, resultados de busca) pode conter texto como:

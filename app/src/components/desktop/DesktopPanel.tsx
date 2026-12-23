@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   errorMessage,
   waitForDesktopApi,
+  type AccessInfo,
   type DesktopApi,
   type DesktopStatus,
   type PairedDevice,
@@ -31,6 +32,7 @@ export type PanelContext = {
   tailscale: TailscaleInfo | null;
   devices: PairedDevice[];
   requests: TerminalRequest[];
+  access: AccessInfo;
   now: number;
   go: (id: SectionId) => void;
   refresh: () => Promise<void>;
@@ -49,6 +51,7 @@ export function DesktopPanel() {
   const [tailscale, setTailscale] = useState<TailscaleInfo | null>(null);
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [requests, setRequests] = useState<TerminalRequest[]>([]);
+  const [access, setAccess] = useState<AccessInfo>({ requests: [], grants: [] });
   const [section, setSection] = useState<SectionId>("home");
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<{ message: string; tone: "ok" | "error" } | null>(null);
@@ -65,10 +68,11 @@ export function DesktopPanel() {
   const refresh = useCallback(async () => {
     if (!api) return;
     try {
-      const [s, d, r] = await Promise.all([api.status(), api.devices(), api.terminal_requests()]);
+      const [s, d, r, a] = await Promise.all([api.status(), api.devices(), api.terminal_requests(), api.access()]);
       setStatus(s);
       setDevices(d);
       setRequests(r);
+      setAccess(a);
       if (!themeApplied.current && isTheme(s.theme)) {
         themeApplied.current = true;
         setTheme(s.theme);
@@ -155,6 +159,7 @@ export function DesktopPanel() {
     tailscale,
     devices,
     requests,
+    access,
     now,
     go: setSection,
     refresh,
@@ -165,7 +170,10 @@ export function DesktopPanel() {
     setRestartNeeded,
   };
 
-  const badges: Partial<Record<SectionId, number>> = { devices: devices.length, terminal: requests.length };
+  const badges: Partial<Record<SectionId, number>> = {
+    devices: access.requests.length || devices.length,
+    terminal: requests.length,
+  };
 
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -196,7 +204,8 @@ export function DesktopPanel() {
                 <span
                   className={cn(
                     "min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold",
-                    item.id === "terminal" ? "bg-accent text-white" : "bg-surface-2 text-muted",
+                    item.id === "terminal" || (item.id === "devices" && access.requests.length > 0)
+                      ? "bg-accent text-white" : "bg-surface-2 text-muted",
                   )}
                 >
                   {badges[item.id]}

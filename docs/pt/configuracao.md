@@ -42,6 +42,7 @@ Servidores que a API consulta para a tela **Integrações**. Só são aceitos en
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `allow_start` | `false` | `true` deixa o celular iniciar o servidor do OpenCode e do Ollama. Também se liga no painel do PC, em **Configuração**. Vale na hora, sem reiniciar |
+| `allow_commands` | `false` | `true` libera o nível **Arquivos e comandos** no chat: a IA roda comandos no PC a pedido do celular, o que na prática dá controle do PC. Vale na hora |
 | `opencode_url` | `""` | O mesmo endereço usado em `opencode --server <URL>` |
 | `codex_url` | `""` | Servidor do Codex: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Servidor do Ollama. Vazio = `http://127.0.0.1:11434` |

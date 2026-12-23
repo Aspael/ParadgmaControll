@@ -28,7 +28,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 **Agendar desligamento** desliga o PC no dia e na hora escolhidos (um agendamento por vez, dá para trocar ou cancelar). O PC avisa 60 segundos antes. O Paradgma precisa estar aberto e o PC acordado na hora; um horário perdido é ignorado, nunca executado atrasado.
 
-**Pareamento extra**: Ver tela, Captura, Desligar e Agendar desligamento exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas.
+**Pareamento extra**: Ver tela, Captura, Desligar, Agendar desligamento e o chat das integrações exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas.
 
 **Terminal** abre o `cmd` do PC no celular. Vem **desligado** (ative com `[terminal] enabled = true` no `api/config.toml`) e cada acesso exige uma senha gerada no PC com `paradgma remote terminal authorize`, válida só para o aparelho que pediu. A sessão fecha junto com o pop-up (ou em 30 min), o PC mostra um aviso enquanto o terminal está aberto e a IA nunca usa o terminal. Detalhes em [seguranca.md](seguranca.md#terminal-remoto).
 
@@ -37,6 +37,8 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 - **Mini conversa**: botão central da barra; pedidos em linguagem natural que a IA resolve com as ferramentas do MVP.
 - **Integrações**: Claude Code, Codex e Ollama. O Claude Code é detectado sozinho (versão e sessões). Codex e Ollama se conectam pelo endereço do servidor: o Paradgma testa se é mesmo aquele programa e guarda o endereço. Só valem endereços do próprio PC ou da tailnet. O servidor do Ollama também pode ser iniciado e parado pelo celular, se você liberar no painel do PC. Por enquanto a conexão mostra se o servidor está no ar; conversar com a integração pelo app ainda não está disponível.
+- **Banner da sessão**: ao conectar, o Paradgma faz um handshake com o programa (não basta a porta estar aberta) e mostra o que ele informa: modelo, modo de permissão, sandbox (Codex), ID da sessão, contexto usado, custo e estado (parado, respondendo, esperando aprovação, reconectando). O que o programa não informa aparece como indisponível. É só leitura: não envia pedidos nem responde aprovações, e textos, títulos e pastas das sessões não saem do PC. O custo do Claude Code é estimado pelo preço de API.
+- **Chat**: botão **Conversar** em cada integração, com modelo, permissão, pasta, sessão, ferramentas usadas e custo na tela. Níveis: **Só leitura** (padrão), **Editar arquivos** e **Arquivos e comandos** (só com `[agents] allow_commands = true` no PC). As pastas são as de `[permissions]`. O Ollama roda no PC e pode consultar uso, processos e programas. Exige o código do PC.
 - **Integrações › Neurix**: usa o pacote [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) no PC. **Custo** compara quanto um texto custa em cada modelo (R$ e US$), **Otimizar** acha tokens desperdiçados e **Meu PC** mostra o hardware, o maior modelo que roda bem e os modelos instalados.
 
 

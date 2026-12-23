@@ -124,7 +124,7 @@ A decisão de executar é tomada pelo código, de acordo com o nível de risco d
 
 **Desligar ou suspender o computador** encerra o próprio acesso remoto. O cartão de confirmação deve avisar isso explicitamente. O desligamento é agendado com 60 segundos de atraso e pode ser cancelado no PC (`shutdown /a`). Em tarefa contaminada (ver abaixo), essas ações continuam exigindo confirmação como qualquer `HIGH`.
 
-**Liberação por tempo.** Ver tela, capturar, desligar e agendar exigem, além do pareamento, um código gerado no PC: uso único, 5 minutos de validade, preso ao aparelho que pediu, só o hash no banco e limite de tentativas. Ele libera o aparelho por 24 horas (`[access] hours`) e pode ser retirado no painel ou com `paradgma remote access revoke`. Cancelar um desligamento não exige a liberação. Um desligamento já agendado continua valendo depois que a liberação acaba.
+**Liberação por tempo.** Ver tela, capturar, desligar, agendar e usar o chat das integrações exigem, além do pareamento, um código gerado no PC: uso único, 5 minutos de validade, preso ao aparelho que pediu, só o hash no banco e limite de tentativas. Ele libera o aparelho por 24 horas (`[access] hours`) e pode ser retirado no painel ou com `paradgma remote access revoke`. Cancelar um desligamento não exige a liberação. Um desligamento já agendado continua valendo depois que a liberação acaba.
 
 ### 6. Prompt injection
 
@@ -284,6 +284,15 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - O celular escolhe só *qual* servidor: os comandos são fixos (`opencode service start`, `ollama serve`), sem shell, e cada início ou parada pede confirmação e fica no histórico.
 - O servidor escuta só em `127.0.0.1`. Se o serviço do OpenCode estiver configurado para a rede, o início é recusado.
 - O servidor iniciado não recebe as variáveis `PARADGMA_*` (chaves de IA), e o Paradgma só para o que ele mesmo iniciou.
+
+## Chat das integrações
+
+- Exige o aparelho liberado com o código do PC. O texto vai pela entrada padrão do programa, nunca na linha de comando, e não fica no histórico do Paradgma (cada programa guarda a própria sessão).
+- **Níveis:** só leitura (padrão), editar arquivos e, só com `[agents] allow_commands = true`, comandos. O que o nível não permite é negado, sem pergunta no celular.
+- **Pastas:** o celular só escolhe entre as de `[permissions]`. Claude Code e OpenCode ficam presos à pasta. O **Codex** protege por sandbox: em só leitura ele não escreve, mas pode rodar comandos de leitura e ler arquivos **fora** da pasta.
+- No Claude Code e no OpenCode a leitura direta de `.env` é negada. Os conectores (MCP) do Claude Code, como e-mail e agenda, ficam de fora.
+- O conteúdo lido vai para o provedor do modelo escolhido; só o Ollama roda tudo no PC. As ferramentas do Ollama são três consultas fixas, sem argumentos.
+- No máximo duas respostas ao mesmo tempo, com limite de 10 minutos cada.
 
 ## Neurix
 

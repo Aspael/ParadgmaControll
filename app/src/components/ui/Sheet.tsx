@@ -38,7 +38,8 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // Ignora o fechamento de um pop-up aberto dentro deste (ex.: confirmação).
+      onClose={(e) => e.target === ref.current && onClose()}
       // Toque no fundo escurecido fecha o pop-up.
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(

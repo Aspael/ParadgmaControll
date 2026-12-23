@@ -447,6 +447,24 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
       <Title title="Configuração" subtitle="As opções mais usadas do config.toml. O resto fica no próprio arquivo." />
 
       <div className="space-y-4">
+        <Card title="Integrações" icon="plug">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium">Iniciar servidores pelo celular</p>
+              <p className="mt-0.5 text-xs text-muted">
+                Aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado se não usa.
+              </p>
+            </div>
+            <Switch
+              checked={status.agents.allowStart}
+              onChange={(on: boolean) =>
+                void setOption("agents.allow_start", on, on ? "O celular pode iniciar servidores." : "Início pelo celular desligado.")
+              }
+              label="Iniciar servidores pelo celular"
+            />
+          </div>
+        </Card>
+
         <Card title="Inteligência artificial" icon="sparkle">
           <label className="text-xs font-medium text-muted" htmlFor="ai-provider">
             Provedor

@@ -122,6 +122,7 @@ export interface IntegrationServer {
 /** Detectado automaticamente no PC (só leitura). */
 export interface Integration {
   id: IntegrationId;
+  /** Há um endereço de servidor guardado no config.toml. */
   connected: boolean;
   installed: boolean;
   version: string | null;
@@ -130,8 +131,10 @@ export interface Integration {
   sessions: number;
   busySessions: number;
   server: IntegrationServer | null;
-  /** A API ainda não detecta esta integração. */
-  unsupported?: boolean;
+  /** Iniciar pelo celular: pronto, falta liberar no PC ou há um endereço salvo. */
+  start: "ready" | "disabled" | "address" | null;
+  /** O servidor foi iniciado pelo Paradgma. */
+  canStop: boolean;
 }
 
 export interface VolumeState {

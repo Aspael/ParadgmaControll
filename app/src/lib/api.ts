@@ -207,32 +207,41 @@ export async function getIntegrations(refresh = false): Promise<Integration[]> {
     await delay();
     return mockIntegrations.map((i) => ({ ...i }));
   }
-  // A API ainda devolve integrações que saíram da interface e não detecta o Codex nem o Ollama.
   const found = await request<Integration[]>(`/api/integrations${refresh ? "?refresh=true" : ""}`);
-  return INTEGRATION_IDS.map(
-    (id) =>
-      found.find((i) => i.id === id) ?? {
-        id,
-        connected: false,
-        installed: false,
-        version: null,
-        running: false,
-        sessions: 0,
-        busySessions: 0,
-        server: null,
-        unsupported: true,
-      },
-  );
+  // Só as integrações da tela, nesta ordem (a API também conhece outras).
+  return INTEGRATION_IDS.flatMap((id) => found.filter((i) => i.id === id));
 }
 
-export async function setIntegrationConnected(id: IntegrationId, connected: boolean): Promise<void> {
+/** Testa o endereço do servidor e guarda no config.toml do PC. Devolve o estado atualizado. */
+export async function connectIntegration(id: IntegrationId, url: string): Promise<Integration> {
+  if (isDemoMode()) return demoIntegration(id, { connected: true, running: true, server: { url, online: true, error: null } });
+  return request(`/api/integrations/${id}/connect`, { method: "POST", body: JSON.stringify({ url }) });
+}
+
+export async function disconnectIntegration(id: IntegrationId): Promise<Integration> {
+  if (isDemoMode()) return demoIntegration(id, { connected: false, running: false, server: null });
+  return request(`/api/integrations/${id}/disconnect`, { method: "POST" });
+}
+
+/** Inicia o servidor no PC (comando fixo na API). Sempre depois do pop-up de confirmação. */
+export async function startIntegration(id: IntegrationId): Promise<Integration> {
   if (isDemoMode()) {
-    await delay(700);
-    const item = mockIntegrations.find((i) => i.id === id);
-    if (item) item.connected = connected;
-    return;
+    const url = id === "ollama" ? "http://127.0.0.1:11434" : "http://127.0.0.1:4096";
+    return demoIntegration(id, { running: true, start: null, canStop: true, server: { url, online: true, error: null } });
   }
-  return request(`/api/integrations/${id}/${connected ? "connect" : "disconnect"}`, { method: "POST" });
+  return request(`/api/integrations/${id}/start`, { method: "POST" });
+}
+
+export async function stopIntegration(id: IntegrationId): Promise<Integration> {
+  if (isDemoMode()) return demoIntegration(id, { running: false, start: "ready", canStop: false, server: null });
+  return request(`/api/integrations/${id}/stop`, { method: "POST" });
+}
+
+async function demoIntegration(id: IntegrationId, change: Partial<Integration>): Promise<Integration> {
+  await delay(700);
+  const item = mockIntegrations.find((i) => i.id === id);
+  if (!item) throw new Error("Integração não encontrada.");
+  return { ...Object.assign(item, change) };
 }
 
 // ---------------------------------------------------------------------------

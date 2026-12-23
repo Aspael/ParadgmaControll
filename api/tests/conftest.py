@@ -88,6 +88,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setenv("PARADGMA_DATA_DIR", str(tmp_path / "data"))
     # Detecção de agentes: nada de rodar claude/opencode reais nos testes.
     monkeypatch.setattr(agents_service, "which", lambda name: None)
+    monkeypatch.setattr(agents_service, "OLLAMA_DEFAULT_URL", "http://127.0.0.1:1")
     agents_service.clear_cache()
     for var in ("PARADGMA_NETWORK__PORT", "PARADGMA_DEV__DEBUG", "PARADGMA_AI__PROVIDER"):
         monkeypatch.delenv(var, raising=False)

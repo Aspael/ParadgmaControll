@@ -155,8 +155,9 @@ MVP endpoints:
 | `GET` · `PUT` | `/api/volume` | Reads or sets the volume (`level` 0–100, `muted`) — direct button for the `set_volume` tool |
 | `POST` | `/api/power/lock` · `/suspend` · `/shutdown` · `/shutdown/cancel` | Lock, sleep, shut down (60 s) and cancel — sleep/shut down only after confirmation in the pop-up |
 | `POST` | `/api/screenshot` | Captures the screen and returns the image URL (confirmation first) |
-| `GET` | `/api/integrations?refresh=` | Agents **automatically detected** on the PC (read-only, 15 s cache): Claude Code (`claude --version`, sessions from `claude agents --json`), OpenCode (`opencode --version`, `opencode service status`, remote server at `[agents] opencode_url` = the `opencode --server` address), LangGraph (CLI and `[agents] langgraph_url` + `/ok`). Connecting comes in v0.4 |
-| `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Turns Claude Code, OpenCode, LangGraph or Python agents on/off (v0.4) |
+| `GET` | `/api/integrations?refresh=` | Integrations **detected** on the PC (read-only, 15 s cache): Claude Code (`claude --version`, sessions from `claude agents --json`), Codex, OpenCode and Ollama (`--version` and the server saved in `[agents]`) |
+| `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Connects Codex, OpenCode or Ollama by address: `{"url": "..."}`. The API tests the server and saves it in `[agents]` in `config.toml`; `disconnect` clears it. Refused or unresponsive address → **409** |
+| `POST` | `/api/integrations/{id}/start` · `/stop` | Starts the OpenCode or Ollama server (requires `[agents] allow_start`, otherwise **403**) · stops it, only if Paradgma started it |
 | `GET` | `/api/devices` | Paired devices |
 | `DELETE` | `/api/devices/{id}` | Revokes a device |
 | `GET` | `/api/screenshots/{id}.png` | Downloads a generated screenshot (kept in memory only, 10 min, last 3); the app has a **Baixar** (Download) button |

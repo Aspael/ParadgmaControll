@@ -274,9 +274,14 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 
 ## Detecção de agentes
 
-- Só leitura: roda apenas comandos fixos que não mudam nada (`claude --version`, `claude agents --json`, `opencode --version`, `opencode service status`, `langgraph --version`), sem shell e com tempo limite.
+- Detecção só de leitura: roda apenas comandos fixos que não mudam nada (`--version`, `claude agents --json`, `opencode service status`), sem shell e com tempo limite.
 - Das sessões do Claude Code só sai a **contagem** (total e trabalhando); nomes e pastas das sessões não saem do PC.
-- Servidores (`[agents] opencode_url` e `langgraph_url` do `config.toml`) só são testados se forem do próprio PC (`127.0.0.1`, `localhost`) ou da tailnet (`*.ts.net`, `100.64.0.0/10`); outros endereços são recusados sem nenhuma requisição.
+- Servidores (seção `[agents]` do `config.toml`) só são testados se forem do próprio PC (`127.0.0.1`, `localhost`) ou da tailnet (`*.ts.net`, `100.64.0.0/10`); outros endereços são recusados sem nenhuma requisição. O teste não segue redirecionamentos nem usa proxy.
+- Conectar pelo app exige aparelho pareado e só grava o endereço. Endereço com usuário e senha é recusado, e o Paradgma não pede nem guarda a senha do servidor.
+- **Iniciar o servidor pelo celular** (OpenCode e Ollama) vem desligado. Só se libera no PC (painel ou `[agents] allow_start`); a API não tem rota para ligar essa opção.
+- O celular escolhe só *qual* servidor: os comandos são fixos (`opencode service start`, `ollama serve`), sem shell, e cada início ou parada pede confirmação e fica no histórico.
+- O servidor escuta só em `127.0.0.1`. Se o serviço do OpenCode estiver configurado para a rede, o início é recusado.
+- O servidor iniciado não recebe as variáveis `PARADGMA_*` (chaves de IA), e o Paradgma só para o que ele mesmo iniciou.
 
 ## Painel do PC (Paradgma.exe)
 

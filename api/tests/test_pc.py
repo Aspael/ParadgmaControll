@@ -46,5 +46,5 @@ def test_tasks_and_integrations_without_ai(paired: TestClient) -> None:
     task = paired.post("/api/tasks", json={"request": "abra o chrome"}, headers=ORIGIN)
     assert task.status_code == 503
     assert all(i["connected"] is False for i in paired.get("/api/integrations").json())
-    r = paired.post("/api/integrations/opencode/connect", headers=ORIGIN)
+    r = paired.post("/api/integrations/claude_code/connect", json={"url": "http://127.0.0.1:1"}, headers=ORIGIN)
     assert r.status_code == 501

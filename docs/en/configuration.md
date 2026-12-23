@@ -37,11 +37,14 @@ The key does **not** go here (the server rejects the file if it finds `key`, `to
 
 ### `[agents]`
 
-Servers the API checks for the **Integrações** (Integrations) screen. Only addresses on the PC itself or on the tailnet are accepted.
+Servers the API checks for the **Integrações** (Integrations) screen. Only addresses on the PC itself or on the tailnet are accepted. The OpenCode, Codex and Ollama ones can also be filled in from the app, in **Integrações › Conectar**.
 
 | Option | Default | Description |
 |---|---|---|
+| `allow_start` | `false` | `true` lets the phone start the OpenCode and Ollama servers. It can also be turned on in the PC panel, under **Configuração** (Settings). Applies right away, no restart |
 | `opencode_url` | `""` | The same address used in `opencode --server <URL>` |
+| `codex_url` | `""` | Codex server: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
+| `ollama_url` | `""` | Ollama server. Empty = `http://127.0.0.1:11434` |
 | `langgraph_url` | `""` | The `langgraph dev` server, e.g. `"http://127.0.0.1:2024"` |
 
 ### `[auth]`

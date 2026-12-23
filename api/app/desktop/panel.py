@@ -115,6 +115,7 @@ class PanelApi:
                 "shell": settings.terminal.shell if settings else "cmd",
                 "codeMinutes": settings.terminal.code_minutes if settings else 5,
             },
+            "agents": {"allowStart": settings.agents.allow_start if settings else False},
             "pairingMinutes": settings.auth.pairing_code_minutes if settings else 5,
             "autostart": {
                 "supported": winreg_utils.autostart_supported(),
@@ -207,7 +208,9 @@ class PanelApi:
             config_edit.set_option(key, value)
         except config_edit.ConfigEditError as err:
             raise PanelError(str(err)) from None
-        return {"restartNeeded": self._server.state() in ("running", "starting", "external")}
+        # A seção [agents] é lida a cada uso: vale na hora.
+        live = key.startswith("agents.")
+        return {"restartNeeded": not live and self._server.state() in ("running", "starting", "external")}
 
     def save_ai_key(self, provider: str, key: str) -> dict[str, Any]:
         var = AI_KEY_VARS.get(provider)

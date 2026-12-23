@@ -211,7 +211,7 @@ def test_shell_exit_is_reported(paired: TestClient, enabled: Path, ptys: list[Fa
 def test_clean_env_hides_paradgma_vars(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PARADGMA_OPENAI_API_KEY", "sk-segredo")
     monkeypatch.setenv("PATH_TESTE", "ok")
-    env = terminal_service._clean_env()
+    env = terminal_service.clean_env()
     assert "PARADGMA_OPENAI_API_KEY" not in env and env["PATH_TESTE"] == "ok"
 
 

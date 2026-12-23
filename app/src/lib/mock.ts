@@ -176,7 +176,7 @@ export async function runMockTask(
 }
 
 // Integrações (Claude Code, Codex, OpenCode e Ollama). Estado só da demonstração.
-const notFound = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null };
+const notFound = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null, start: null, canStop: false } as const;
 export const mockIntegrations: Integration[] = [
   { ...notFound, id: "claude_code", installed: true, version: "2.1.353", running: true, sessions: 2, busySessions: 1 },
   { ...notFound, id: "codex", installed: true },
@@ -192,8 +192,8 @@ export const mockIntegrations: Integration[] = [
     ...notFound,
     id: "ollama",
     installed: true,
-    running: true,
-    server: { url: "http://127.0.0.1:11434", online: true, error: null },
+    version: "0.40.12",
+    start: "ready",
   },
 ];
 

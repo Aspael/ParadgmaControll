@@ -145,7 +145,7 @@ class Pty(Protocol):
     def terminate(self, force: bool = False) -> object: ...
 
 
-def _clean_env() -> dict[str, str]:
+def clean_env() -> dict[str, str]:
     # O terminal não herda a configuração nem as chaves de IA do servidor.
     return {k: v for k, v in os.environ.items() if not k.upper().startswith("PARADGMA_")}
 
@@ -154,7 +154,7 @@ def spawn_shell(shell: str, cols: int, rows: int) -> Pty:
     from winpty import PtyProcess  # só existe no Windows
 
     argv = SHELLS[shell]
-    return PtyProcess.spawn(argv, cwd=str(Path.home()), env=_clean_env(), dimensions=(rows, cols))
+    return PtyProcess.spawn(argv, cwd=str(Path.home()), env=clean_env(), dimensions=(rows, cols))
 
 
 class TerminalError(Exception):

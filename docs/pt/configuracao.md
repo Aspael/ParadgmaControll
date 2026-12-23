@@ -37,11 +37,14 @@ A chave **não** fica aqui (o servidor recusa o arquivo se encontrar `key`, `tok
 
 ### `[agents]`
 
-Servidores que a API consulta para a tela **Integrações**. Só são aceitos endereços do próprio PC ou da tailnet.
+Servidores que a API consulta para a tela **Integrações**. Só são aceitos endereços do próprio PC ou da tailnet. Os do OpenCode, Codex e Ollama também podem ser preenchidos no app, em **Integrações › Conectar**.
 
 | Opção | Padrão | Descrição |
 |---|---|---|
+| `allow_start` | `false` | `true` deixa o celular iniciar o servidor do OpenCode e do Ollama. Também se liga no painel do PC, em **Configuração**. Vale na hora, sem reiniciar |
 | `opencode_url` | `""` | O mesmo endereço usado em `opencode --server <URL>` |
+| `codex_url` | `""` | Servidor do Codex: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
+| `ollama_url` | `""` | Servidor do Ollama. Vazio = `http://127.0.0.1:11434` |
 | `langgraph_url` | `""` | Servidor do `langgraph dev`, ex.: `"http://127.0.0.1:2024"` |
 
 ### `[auth]`

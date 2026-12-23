@@ -61,7 +61,7 @@ export function AppSheet({
           </div>
 
           <Button className="w-full" onClick={handleOpen} disabled={status === "opening" || status === "opened"}>
-            {status === "opening" ? <Spinner /> : status === "opened" ? "Aberto no PC ✓" : "Abrir no PC"}
+            {status === "opening" ? <Spinner /> : status === "opened" ? "Aberto no PC" : "Abrir no PC"}
           </Button>
           {status === "error" && <p className="text-center text-xs text-critical">Não foi possível abrir.</p>}
 

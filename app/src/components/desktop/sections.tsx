@@ -11,37 +11,52 @@ import {
   type TerminalCode,
 } from "@/lib/desktop";
 import { setTheme, THEMES } from "@/lib/theme";
-import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, cn, Spinner } from "@/components/ui/primitives";
-import { ConfirmSheet } from "@/components/ui/Sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Banner, type PanelContext } from "./DesktopPanel";
 
-function Title({ title, subtitle }: { title: string; subtitle: string }) {
+/** Botão (i): a explicação abre num pop-up em vez de ocupar a tela. */
+function Info({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
-    <header className="mb-6">
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`Sobre: ${title}`}
+        className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-[11px] leading-none font-semibold text-muted hover:text-accent"
+      >
+        i
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+        <div className="space-y-3 pb-2 text-sm leading-relaxed font-normal text-muted">{children}</div>
+      </Sheet>
+    </>
+  );
+}
+
+function Title({ title, info }: { title: string; info: ReactNode }) {
+  return (
+    <header className="mb-6 flex items-center gap-2.5">
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-1 text-sm text-muted">{subtitle}</p>
+      <Info title={title}>{info}</Info>
     </header>
   );
 }
 
-function Card({ title, icon, action, children, className }: {
+function Card({ title, info, children, className }: {
   title?: string;
-  icon?: IconName;
-  action?: ReactNode;
+  info?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={cn("rounded-2xl border border-border bg-surface p-5", className)}>
       {title && (
-        <header className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            {icon && <Icon name={icon} className="size-4 text-accent" />}
-            {title}
-          </h2>
-          {action}
+        <header className="mb-4 flex items-center gap-2">
+          <h2 className="text-sm font-semibold">{title}</h2>
+          {info && <Info title={title}>{info}</Info>}
         </header>
       )}
       {children}
@@ -70,7 +85,48 @@ function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelC
 
 // ------------------------------------------------------------------ Início
 export function HomeSection({ ctx }: { ctx: PanelContext }) {
-  const { api, status, tailscale, devices, requests, run } = ctx;
+  const { status, access, requests } = ctx;
+  return (
+    <>
+      {status.server.state === "stopped" && (
+        <Notice action="Abrir Servidor" onClick={() => ctx.go("server")}>
+          O servidor está parado: o celular não consegue se conectar.
+        </Notice>
+      )}
+      {access.requests.length > 0 && (
+        <Notice action="Ver pedido" onClick={() => ctx.go("devices")}>
+          <b>{access.requests[0].deviceName}</b> pediu para ser liberado.
+        </Notice>
+      )}
+      {requests.length > 0 && (
+        <Notice action="Ver pedido" onClick={() => ctx.go("terminal")}>
+          <b>{requests[0].deviceName}</b> pediu acesso ao terminal remoto.
+        </Notice>
+      )}
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <h1 className="text-7xl font-black tracking-[0.12em] text-accent">PARADGMA</h1>
+        <p className="mt-4 text-base text-muted">Versão {status.version}</p>
+      </div>
+    </>
+  );
+}
+
+function Notice({ children, action, onClick }: { children: ReactNode; action: string; onClick: () => void }) {
+  return (
+    <Banner tone="warning">
+      <div className="flex items-center justify-between gap-4">
+        <p>{children}</p>
+        <Button className="min-h-8 shrink-0 px-3 text-xs" onClick={onClick}>
+          {action}
+        </Button>
+      </div>
+    </Banner>
+  );
+}
+
+// ---------------------------------------------------------------- Servidor
+export function ServerSection({ ctx }: { ctx: PanelContext }) {
+  const { api, status, tailscale, run } = ctx;
   const state = status.server.state;
   const [busy, setBusy] = useState(false);
   const act = async (fn: () => Promise<unknown>, msg: string) => {
@@ -81,29 +137,24 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Início" subtitle="Tudo o que o celular precisa para controlar este PC." />
-
-      {requests.length > 0 && (
-        <Banner tone="warning" icon="terminal">
-          <div className="flex items-center justify-between gap-4">
-            <p>
-              <b>{requests[0].deviceName}</b> pediu acesso ao terminal remoto.
-            </p>
-            <Button className="min-h-8 shrink-0 px-3 text-xs" onClick={() => ctx.go("terminal")}>
-              Ver pedido
-            </Button>
-          </div>
-        </Banner>
-      )}
-
+      <Title
+        title="Servidor"
+        info={
+          <>
+            <p>O servidor é o que o celular usa para controlar este PC. Ele precisa estar rodando.</p>
+            <p>O endereço do celular só funciona nos aparelhos com o Tailscale ligado na mesma conta deste PC.</p>
+          </>
+        }
+      />
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Servidor" icon="power">
+        <Card title="Servidor">
           <p className="text-sm text-muted">
             {state === "running" && "Rodando e pronto para o celular."}
             {state === "starting" && "Iniciando…"}
             {state === "external" && "Rodando, iniciado fora do painel (ex.: paradgma start num terminal)."}
             {state === "stopped" && "Parado: o celular não consegue se conectar."}
           </p>
+          {status.server.port && <p className="mt-1 font-mono text-xs text-muted">127.0.0.1:{status.server.port}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {state === "stopped" ? (
               <Button disabled={busy} onClick={() => act(() => api.server_start(), "Iniciando o servidor…")}>
@@ -124,7 +175,7 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Endereço do celular" icon="globe">
+        <Card title="Endereço do celular">
           {!tailscale ? (
             <Spinner />
           ) : tailscale.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale") ? (
@@ -141,34 +192,8 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
             <TailscaleProblems ctx={ctx} />
           )}
         </Card>
-
-        <Card title="Aparelhos" icon="shield" action={<LinkButton onClick={() => ctx.go("devices")}>Ver todos</LinkButton>}>
-          <p className="text-3xl font-semibold">{devices.length}</p>
-          <p className="text-sm text-muted">{devices.length === 1 ? "aparelho pareado" : "aparelhos pareados"}</p>
-        </Card>
-
-        <Card title="Inteligência artificial" icon="sparkle" action={<LinkButton onClick={() => ctx.go("settings")}>Configurar</LinkButton>}>
-          {!status.ai.provider ? (
-            <p className="text-sm text-muted">Nenhum provedor escolhido. O resto do app funciona sem IA.</p>
-          ) : (
-            <p className="text-sm">
-              {status.ai.provider === "openai" ? "OpenAI" : "Anthropic"} ·{" "}
-              <span className={status.ai.keyConfigured ? "text-ok" : "text-warning"}>
-                {status.ai.keyConfigured ? "chave configurada" : "falta a chave"}
-              </span>
-            </p>
-          )}
-        </Card>
       </div>
     </>
-  );
-}
-
-function LinkButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="text-xs font-semibold text-accent hover:underline">
-      {children}
-    </button>
   );
 }
 
@@ -229,7 +254,15 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Conectar celular" subtitle="Pareie um celular novo em poucos segundos, como um código de verificação." />
+      <Title title="Conectar celular" info={
+          <>
+            <p>Pareie um celular novo em poucos segundos, como um código de verificação.</p>
+            <p>
+              O código vale {status.pairingMinutes} minutos e só pode ser usado uma vez. Quem tiver o código e o endereço
+              consegue parear: só mostre a quem você confia.
+            </p>
+          </>
+        } />
       <div className="grid gap-4 md:grid-cols-[1fr_auto]">
         <Card>
           {!pairing || expired ? (
@@ -241,8 +274,7 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
                 <li>3. Confira o código na tela do celular e toque em Parear.</li>
               </ol>
               <Button disabled={busy} onClick={generate}>
-                {busy ? <Spinner /> : <Icon name="plug" className="size-4" />}
-                Gerar código de pareamento
+                {busy ? <Spinner /> : "Gerar código de pareamento"}
               </Button>
             </div>
           ) : (
@@ -263,7 +295,7 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-warning">
-                  O acesso pela tailnet ainda não está pronto: veja o Início.
+                  O acesso pela tailnet ainda não está pronto: veja o menu Servidor.
                 </p>
               )}
               <Button variant="ghost" className="mt-4 px-0" onClick={generate} disabled={busy}>
@@ -279,10 +311,6 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
           </Card>
         )}
       </div>
-      <p className="mt-4 text-xs text-muted">
-        O código vale {status.pairingMinutes} minutos. Quem tiver o código e o endereço consegue parear: só mostre a quem
-        você confia.
-      </p>
     </>
   );
 }
@@ -294,11 +322,21 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
   const left = granted ? secondsLeft(granted.expiresAt, now) : 0;
   const grantOf = (id: string) => access.grants.find((g) => g.deviceId === id);
   const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
+  const [primary, setPrimary] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   return (
     <>
-      <Title title="Aparelhos" subtitle="Celulares que podem controlar este PC. Remova o que você não reconhece." />
+      <Title title="Aparelhos" info={
+          <>
+            <p>Celulares que podem controlar este PC. Remova o que você não reconhece.</p>
+            <p>
+              <b className="text-text">Celular principal:</b> depois de pareado, ele não pede mais código para ver a tela,
+              capturar, desligar e conversar com a IA. Só um aparelho pode ser o principal.
+            </p>
+            <p>O terminal remoto continua pedindo a senha gerada aqui, mesmo no celular principal.</p>
+          </>
+        } />
 
       {granted && left > 0 && (
         <Card className="mb-4 border-accent/40">
@@ -312,7 +350,7 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
       )}
 
       {access.requests.length > 0 && (
-        <Card title="Pedidos de liberação" icon="monitor" className="mb-4">
+        <Card title="Pedidos de liberação" className="mb-4">
           <ul className="divide-y divide-border">
             {access.requests.map((r) => (
               <li key={r.deviceId} className="flex items-center gap-4 py-3">
@@ -348,22 +386,30 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
           <ul className="divide-y divide-border">
             {devices.map((d) => (
               <li key={d.id} className="flex items-center gap-4 py-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-surface-2 text-accent">
-                  <Icon name="shield" className="size-5" />
-                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{d.name}</p>
                   <p className="text-xs text-muted">
                     Visto {timeAgo(d.lastSeenAt, now)} · ID {d.id}
                   </p>
-                  {grantOf(d.id) && (
+                  {access.primary === d.id && <p className="text-xs text-ok">Celular principal: não pede código</p>}
+                  {access.primary !== d.id && grantOf(d.id) && (
                     <p className="text-xs text-ok">
                       Tela, captura, desligamento e chat liberados até{" "}
                       {new Date(grantOf(d.id)!.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                     </p>
                   )}
                 </div>
-                {grantOf(d.id) && (
+                <div className="flex items-center gap-2 text-xs font-medium">
+                  Principal
+                  <Switch
+                    checked={access.primary === d.id}
+                    onChange={(on) =>
+                      on ? setPrimary(d) : void run(() => api.set_primary(d.id, false), "O aparelho volta a pedir código.")
+                    }
+                    label={`Celular principal: ${d.name}`}
+                  />
+                </div>
+                {access.primary !== d.id && grantOf(d.id) && (
                   <Button
                     variant="outline"
                     className="min-h-8 px-3 text-xs"
@@ -380,6 +426,28 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
           </ul>
         )}
       </Card>
+      <ConfirmSheet
+        open={primary !== null}
+        title="Tornar celular principal?"
+        message={
+          <>
+            <b className="text-text">{primary?.name}</b> vai ver a tela, capturar, desligar e conversar com a IA (que pode
+            editar arquivos) sem pedir código, até você desativar aqui. Quem estiver com esse celular desbloqueado também.
+          </>
+        }
+        confirmLabel="Ativar"
+        cancelLabel="Cancelar"
+        busy={busy}
+        onCancel={() => setPrimary(null)}
+        onConfirm={async () => {
+          if (!primary) return;
+          setBusy(true);
+          await run(() => api.set_primary(primary.id, true), "Celular principal ativado.");
+          setGranted(null);
+          setBusy(false);
+          setPrimary(null);
+        }}
+      />
       <ConfirmSheet
         open={confirm !== null}
         title="Remover aparelho?"
@@ -419,15 +487,15 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Terminal remoto" subtitle={`Abre o ${status.terminal.shell} deste PC no celular, liberado por uma senha gerada aqui.`} />
+      <Title title="Terminal remoto" info={
+          <>
+            <p>Abre o {status.terminal.shell} deste PC no celular, liberado por uma senha gerada aqui.</p>
+            <p>Quem tiver a senha controla o PC pelo terminal. Deixe desligado se não usa.</p>
+          </>
+        } />
       <Card className="mb-4">
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium">Permitir terminal remoto</p>
-            <p className="mt-0.5 text-xs text-muted">
-              Quem tiver a senha controla o PC pelo terminal. Deixe desligado se não usa.
-            </p>
-          </div>
+          <p className="text-sm font-medium">Permitir terminal remoto</p>
           <Switch checked={status.terminal.enabled} onChange={toggle} label="Permitir terminal remoto" />
         </div>
       </Card>
@@ -442,7 +510,7 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
         </Card>
       )}
 
-      <Card title="Pedidos de acesso" icon="terminal">
+      <Card title="Pedidos de acesso">
         {!status.terminal.enabled ? (
           <p className="text-sm text-muted">Ligue o terminal remoto acima para receber pedidos.</p>
         ) : requests.length === 0 ? (
@@ -500,17 +568,25 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Configuração" subtitle="As opções mais usadas do config.toml. O resto fica no próprio arquivo." />
+      <Title title="Configuração" info={
+          <>
+            <p>As mudanças feitas aqui são gravadas no arquivo config.toml. As demais opções ficam no próprio arquivo.</p>
+            <p>Se você mudar algo direto no arquivo, reinicie o servidor no menu Servidor para valer.</p>
+          </>
+        } />
 
       <div className="space-y-4">
-        <Card title="Integrações" icon="plug">
+        <Card
+          title="Integrações"
+          info={
+            <p>
+              Com a opção ligada, aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado
+              se não usa.
+            </p>
+          }
+        >
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium">Iniciar servidores pelo celular</p>
-              <p className="mt-0.5 text-xs text-muted">
-                Aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado se não usa.
-              </p>
-            </div>
+            <p className="text-sm">Iniciar servidores pelo celular</p>
             <Switch
               checked={status.agents.allowStart}
               onChange={(on: boolean) =>
@@ -521,7 +597,16 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Inteligência artificial" icon="sparkle">
+        <Card
+          title="Inteligência artificial"
+          info={
+            <p>
+              A chave fica numa variável de ambiente do seu usuário do Windows
+              {status.ai.keyVar && <code className="font-mono"> ({status.ai.keyVar})</code>}, nunca no config.toml, e não é
+              mostrada de volta.
+            </p>
+          }
+        >
           <label className="text-xs font-medium text-muted" htmlFor="ai-provider">
             Provedor
           </label>
@@ -567,15 +652,11 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                   Salvar
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-muted">
-                Fica na variável de ambiente <code className="font-mono">{status.ai.keyVar}</code> do seu usuário do Windows,
-                nunca no config.toml, e não é mostrada de volta.
-              </p>
             </form>
           )}
         </Card>
 
-        <Card title="Terminal remoto" icon="terminal">
+        <Card title="Terminal remoto">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm">Permitir terminal remoto</p>
             <Switch
@@ -604,15 +685,13 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Este PC" icon="monitor">
+        <Card title="Este PC" info={<p>Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.</p>}>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm">Iniciar com o Windows</p>
-              <p className="mt-0.5 text-xs text-muted">
-                {status.autostart.supported
-                  ? "Abre só na bandeja ao ligar o PC, com o servidor rodando."
-                  : "Disponível no Paradgma.exe."}
-              </p>
+              {!status.autostart.supported && (
+                <p className="mt-0.5 text-xs text-muted">Disponível no Paradgma.exe.</p>
+              )}
             </div>
             <Switch
               checked={status.autostart.enabled}
@@ -653,7 +732,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Arquivos" icon="doc">
+        <Card title="Arquivos">
           <p className="text-xs text-muted">config.toml</p>
           <p className="font-mono text-xs break-all">{status.configPath}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -667,14 +746,10 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
               Logs
             </Button>
           </div>
-          <p className="mt-3 text-xs text-muted">
-            Mudou algo direto no arquivo? Reinicie o servidor no Início para valer.
-          </p>
         </Card>
 
         <div className="flex justify-end">
           <Button variant="ghost" onClick={() => void api.quit()}>
-            <Icon name="power" className="size-4" />
             Encerrar o Paradgma
           </Button>
         </div>

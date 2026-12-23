@@ -189,7 +189,16 @@ class PanelApi:
                 for r in access_service.pending_requests()
             ],
             "grants": [{"deviceId": g.device_id, "expiresAt": g.expires_at} for g in access_service.grants()],
+            "primary": primary.device_id if (primary := access_service.primary()) else None,
         }
+
+    def set_primary(self, device_id: str, on: bool) -> None:
+        """Celular principal: não pede mais código para ver tela, capturar, desligar e o chat."""
+        done = isinstance(device_id, str) and (
+            access_service.set_primary(device_id) if on else access_service.revoke(device_id)
+        )
+        if not done:
+            raise PanelError("Aparelho não encontrado." if on else "Esse aparelho não é o principal.")
 
     def access_authorize(self, device_id: str) -> dict[str, Any]:
         cfg = self._settings().access

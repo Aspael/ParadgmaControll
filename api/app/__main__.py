@@ -379,7 +379,11 @@ def cmd_remote_terminal(args: argparse.Namespace) -> None:
 
 def cmd_remote_access(args: argparse.Namespace) -> None:
     cfg = _load().access
-    grants, requests = access_service.grants(), access_service.pending_requests()
+    primary = access_service.primary()
+    grants = [g for g in access_service.grants() if primary is None or g.device_id != primary.device_id]
+    if primary:
+        grants.insert(0, primary)
+    requests = access_service.pending_requests()
     if args.action == "revoke":
         targets = [g for g in grants if args.id in (None, g.device_id)]
         if args.id and not targets:
@@ -391,7 +395,8 @@ def cmd_remote_access(args: argparse.Namespace) -> None:
         return
     if args.action == "status":
         for g in grants:
-            print(f"  Liberado: {g.device_id}  {g.device_name:<36}  até {g.expires_at}")
+            until = "celular principal, sem prazo" if g is primary else f"até {g.expires_at}"
+            print(f"  Liberado: {g.device_id}  {g.device_name:<36}  {until}")
         for r in requests:
             print(f"  Pedido:   {r.device_id}  {r.device_name:<36}  {_when(r.requested_at)}")
         if not grants and not requests:

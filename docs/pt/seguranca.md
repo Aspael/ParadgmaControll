@@ -124,7 +124,7 @@ A decisão de executar é tomada pelo código, de acordo com o nível de risco d
 
 **Desligar ou suspender o computador** encerra o próprio acesso remoto. O cartão de confirmação deve avisar isso explicitamente. O desligamento é agendado com 60 segundos de atraso e pode ser cancelado no PC (`shutdown /a`). Em tarefa contaminada (ver abaixo), essas ações continuam exigindo confirmação como qualquer `HIGH`.
 
-**Liberação por tempo.** Ver tela, capturar, desligar, agendar e usar o chat das integrações exigem, além do pareamento, um código gerado no PC: uso único, 5 minutos de validade, preso ao aparelho que pediu, só o hash no banco e limite de tentativas. Ele libera o aparelho por 24 horas (`[access] hours`) e pode ser retirado no painel ou com `paradgma remote access revoke`. Cancelar um desligamento não exige a liberação. Um desligamento já agendado continua valendo depois que a liberação acaba.
+**Liberação por tempo.** Ver tela, capturar, desligar, agendar e usar o chat das integrações exigem, além do pareamento, um código gerado no PC: uso único, 5 minutos de validade, preso ao aparelho que pediu, só o hash no banco e limite de tentativas. Ele libera o aparelho por 24 horas (`[access] hours`) e pode ser retirado no painel ou com `paradgma remote access revoke`. O **celular principal** (no máximo um, escolhido só no painel, sem rota HTTP) dispensa esse código e não tem prazo: quem estiver com ele desbloqueado usa essas ações direto. Desative ou remova o aparelho no painel se o perder. O terminal remoto continua exigindo a senha. Cancelar um desligamento não exige a liberação. Um desligamento já agendado continua valendo depois que a liberação acaba.
 
 ### 6. Prompt injection
 

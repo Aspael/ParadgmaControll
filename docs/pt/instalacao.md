@@ -52,9 +52,9 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
 1. Baixe o **Paradgma-…-setup.exe** na [página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest). Prefere sem instalar? Baixe o **Paradgma-…-portable.zip**, extraia e abra o `Paradgma.exe`.
 2. Instale. Não pede administrador: vai para `%LOCALAPPDATA%\Programs\Paradgma`, com atalho no menu Iniciar e a opção de **iniciar com o Windows**.
 3. Abra o **Paradgma**. Ele fica no **ícone da bandeja**, perto do relógio, com o servidor rodando, e abre o **painel do PC**:
-   - **Início:** servidor, endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**;
+   - **Servidor:** iniciar e parar, endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**;
    - **Conectar celular:** gera o código de pareamento com **QR Code**; aponte a câmera do celular e toque em Parear;
-   - **Aparelhos:** quem está conectado, com o botão para remover;
+   - **Aparelhos:** quem está conectado, com o botão para remover e a opção de **celular principal**, que não pede mais código;
    - **Terminal remoto:** liga/desliga e gera a senha quando o celular pede acesso (a bandeja avisa);
    - **Configuração:** provedor e chave da IA, terminal, iniciar com o Windows, tema e atalhos para o `config.toml` e os logs.
 
@@ -111,7 +111,7 @@ A API é um projeto Python gerenciado pelo **uv**, então a configuração é um
 | `api/config.example.toml` | Modelo com todas as opções comentadas | Sim |
 | `api/config.toml` | **A sua configuração**, criada a partir do modelo na 1ª vez que o servidor inicia | Não (`.gitignore`) |
 
-No **Paradgma.exe**, o arquivo fica em `%APPDATA%\Paradgma\config.toml`. No modo portátil, um `config.toml` na mesma pasta do `.exe` tem prioridade. O painel muda as opções mais usadas sem perder os comentários do arquivo e abre o arquivo no Bloco de Notas para o resto.
+No **Paradgma.exe**, o arquivo fica em `%APPDATA%\Paradgma\config.toml`. No modo portátil, um `config.toml` na mesma pasta do `.exe` tem prioridade. O painel muda algumas opções sem perder os comentários do arquivo e abre o arquivo no Bloco de Notas para o resto.
 
 ```toml
 [ai]
@@ -161,4 +161,4 @@ uv run --project api --extra desktop --group build python scripts/build_release.
 
 Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup 6](https://jrsoftware.org/isdl.php) instalado). `--skip-web` reaproveita o `app/out` já compilado.
 
-Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.1.0`) e envie (`git push origin v0.1.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.
+Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.2.0`) e envie (`git push origin v0.2.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.

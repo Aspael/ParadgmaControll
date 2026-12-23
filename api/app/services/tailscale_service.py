@@ -87,7 +87,11 @@ def _run(args: list[str]) -> str:
     if not exe:
         raise TailscaleError("Tailscale não encontrado.")
     try:
-        done = subprocess.run([exe, *args], capture_output=True, text=True, timeout=_TIMEOUT, check=False)
+        # Sem a flag, o Paradgma.exe (sem console) abriria uma janela do cmd a cada consulta.
+        done = subprocess.run(
+            [exe, *args], capture_output=True, text=True, timeout=_TIMEOUT, check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
     except subprocess.TimeoutExpired:
         raise TailscaleError(f"tailscale {args[0]} demorou demais para responder.") from None
     if done.returncode != 0:

@@ -4,6 +4,8 @@ O aparelho já é pareado, mas essas ações pedem mais um passo: o celular pede
 acesso → no PC, o painel (ou `paradgma remote access authorize`) mostra um código
 → digitado no celular, libera ESTE aparelho por [access] hours. O código é de uso
 único, com validade curta, e só o hash fica no banco. Não libera o terminal.
+
+O celular principal, escolhido no painel do PC, fica liberado sem código e sem prazo.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from app.services.terminal_service import AccessRequest, _hash
 
 CODE_LENGTH = 8
 REQUEST_MINUTES = 10
+NO_EXPIRY = "9999-12-31T23:59:59Z"  # celular principal
 
 
 @dataclass(frozen=True)
@@ -86,8 +89,30 @@ def grant(device_id: str, hours: int) -> str:
     return expires
 
 
+def set_primary(device_id: str) -> bool:
+    """Torna o aparelho o celular principal (substitui o anterior). False = não está pareado."""
+    with connect() as db:
+        if db.execute("SELECT 1 FROM devices WHERE id = ?", (device_id,)).fetchone() is None:
+            return False
+        db.execute(
+            "INSERT INTO primary_device (id, device_id) VALUES (1, ?) "
+            "ON CONFLICT(id) DO UPDATE SET device_id = excluded.device_id", (device_id,),
+        )
+        for table in ("access_requests", "access_codes"):
+            db.execute(f"DELETE FROM {table} WHERE device_id = ?", (device_id,))
+    return True
+
+
+def primary() -> Grant | None:
+    with connect() as db:
+        row = db.execute("SELECT d.id, d.name FROM primary_device p JOIN devices d ON d.id = p.device_id").fetchone()
+    return Grant(row["id"], row["name"], NO_EXPIRY) if row else None
+
+
 def granted_until(device_id: str) -> str | None:
     with connect() as db:
+        if db.execute("SELECT 1 FROM primary_device WHERE device_id = ?", (device_id,)).fetchone():
+            return NO_EXPIRY
         row = db.execute(
             "SELECT expires_at FROM access_grants WHERE device_id = ? AND expires_at >= ?", (device_id, iso(now()))
         ).fetchone()
@@ -104,6 +129,9 @@ def grants() -> list[Grant]:
 
 
 def revoke(device_id: str) -> bool:
+    """Tira a liberação por tempo e o papel de celular principal."""
     with connect() as db:
         db.execute("DELETE FROM access_codes WHERE device_id = ?", (device_id,))
-        return db.execute("DELETE FROM access_grants WHERE device_id = ?", (device_id,)).rowcount == 1
+        removed = [db.execute(f"DELETE FROM {t} WHERE device_id = ?", (device_id,)).rowcount
+                   for t in ("access_grants", "primary_device")]
+    return any(removed)

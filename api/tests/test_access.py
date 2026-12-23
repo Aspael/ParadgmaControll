@@ -97,6 +97,36 @@ def test_panel(paired: TestClient) -> None:
         api.access_revoke(me)
 
 
+def test_primary_phone_needs_no_code(paired: TestClient) -> None:
+    api = PanelApi(FakeServer())  # type: ignore[arg-type]
+    me = device_id()
+    paired.post("/api/access/request", headers=ORIGIN)
+    api.set_primary(me, True)
+    assert api.access() == {"requests": [], "grants": [], "primary": me}
+    assert paired.get("/api/access").json()["grantedUntil"] == access_service.NO_EXPIRY
+    assert paired.post("/api/screenshot", headers=ORIGIN).status_code == 200
+    api.set_primary(me, False)
+    assert paired.post("/api/screenshot", headers=ORIGIN).status_code == 403
+    with pytest.raises(PanelError):
+        api.set_primary(me, False)
+
+
+def test_only_one_primary_phone(paired: TestClient) -> None:
+    me = device_id()
+    other, _ = auth_service.pair(auth_service.create_pairing_code(5)[0], "Outro")  # type: ignore[misc]
+    assert access_service.set_primary(me) and access_service.set_primary(other.id)
+    assert paired.post("/api/screenshot", headers=ORIGIN).status_code == 403
+    assert not access_service.set_primary("nao-existe")
+    # Remover o aparelho tira também o papel de principal.
+    auth_service.revoke(other.id)
+    assert access_service.primary() is None and access_service.granted_until(other.id) is None
+
+
+def test_primary_has_no_http_route(paired: TestClient) -> None:
+    for path in ("/api/access/primary", "/api/devices/primary"):
+        assert paired.post(path, json={"on": True}, headers=ORIGIN).status_code in (404, 405)
+
+
 def test_cli(paired: TestClient, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], isolated: Path) -> None:
     def run(*args: str) -> str:
         monkeypatch.setattr("sys.argv", ["paradgma", "remote", "access", *args])
@@ -111,6 +141,10 @@ def test_cli(paired: TestClient, monkeypatch: pytest.MonkeyPatch, capsys: pytest
     assert "Liberado" in run()
     assert "1 aparelho" in run("revoke")
     assert access_service.grants() == []
+    access_service.set_primary(device_id())
+    assert "celular principal" in run()
+    assert "1 aparelho" in run("revoke")
+    assert access_service.primary() is None
 
 
 # --- Desligamento agendado -----------------------------------------------------

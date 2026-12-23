@@ -131,7 +131,7 @@ class DesktopApp:
             return
         self.window.show()
         self.window.restore()
-        if section in ("pair", "devices", "terminal", "settings"):
+        if section in ("server", "pair", "devices", "terminal", "settings"):
             self.window.evaluate_js(
                 f"window.dispatchEvent(new CustomEvent('paradgma:desktop', {{detail: {json.dumps(section)}}}))"
             )
@@ -223,7 +223,7 @@ class DesktopApp:
         _, base = _start_page_server(lambda section: self.show(section))
         page = web_dir() / "desktop" / "index.html"
         self.window = webview.create_window(
-            "Paradgma",
+            "PARADGMA",
             url=f"{base}/desktop/" if page.is_file() else None,
             html=None if page.is_file() else MISSING_PAGE,
             js_api=self.api,

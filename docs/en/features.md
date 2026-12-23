@@ -30,7 +30,7 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 **Ligar computador** (turn the PC on) opens, over Tailscale, the address of a device of yours (Arduino, ESP32, Raspberry Pi) that turns the PC on. Building the device is up to you: see [what it must do](power-on.md).
 
-**Extra pairing**: Ver tela, Captura, Desligar, Agendar desligamento and the integrations chat need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours.
+**Extra pairing**: Ver tela, Captura, Desligar, Agendar desligamento and the integrations chat need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours. The **main phone**, chosen in the panel, does not need the code.
 
 **Terminal** opens the PC's `cmd` on the phone. It is **disabled by default** (enable it with `[terminal] enabled = true` in `api/config.toml`) and every access needs a password generated on the PC with `paradgma remote terminal authorize`, valid only for the device that asked. The session closes with the pop-up (or after 30 min), the PC shows a warning while the terminal is open and the AI never uses the terminal. Details in [security.md](security.md#remote-terminal).
 
@@ -48,9 +48,10 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 Paradgma on the PC lives in the **tray icon**, with the server running (and restarting itself if it crashes). Clicking the icon opens the panel, with the same look and themes as the phone app (the interface is in Portuguese):
 
-- **Início** (home): the server (start, restart, stop), the phone address and what Tailscale is missing, with a **Publish on the tailnet** button.
+- **Início** (home): the name, the version and the notices that need attention.
+- **Servidor** (server): the server (start, restart, stop), the phone address and what Tailscale is missing, with a **Publish on the tailnet** button.
 - **Conectar celular** (connect phone): generates the pairing code with a **QR code** and a countdown. The phone camera opens the pairing screen with the code already filled in.
-- **Aparelhos** (devices): paired phones and when they were last seen; **Remover** (remove) revokes access immediately.
+- **Aparelhos** (devices): paired phones and when they were last seen; **Remover** (remove) revokes access immediately. **Principal** makes one of them the main phone, which no longer needs a code to view the screen, take screenshots, shut down and use the chat.
 - **Terminal remoto** (remote terminal): turns the terminal on and off and shows access requests. **Gerar senha** (generate password) shows the password in large type; the tray notifies you when a phone asks for access.
 - **Configuração** (settings): AI provider and key (stored in Windows, never in `config.toml`), terminal (cmd or PowerShell), **start with Windows**, theme, and shortcuts to `config.toml`, the data folder and the logs.
 

@@ -28,6 +28,8 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 **Agendar desligamento** (schedule shutdown) shuts the PC down on the chosen day and time (one schedule at a time, can be changed or cancelled). The PC warns 60 seconds before. Paradgma must be running and the PC awake at that time; a missed time is skipped, never run late.
 
+**Ligar computador** (turn the PC on) opens, over Tailscale, the address of a device of yours (Arduino, ESP32, Raspberry Pi) that turns the PC on. Building the device is up to you: see [what it must do](power-on.md).
+
 **Extra pairing**: Ver tela, Captura, Desligar, Agendar desligamento and the integrations chat need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours.
 
 **Terminal** opens the PC's `cmd` on the phone. It is **disabled by default** (enable it with `[terminal] enabled = true` in `api/config.toml`) and every access needs a password generated on the PC with `paradgma remote terminal authorize`, valid only for the device that asked. The session closes with the pop-up (or after 30 min), the PC shows a warning while the terminal is open and the AI never uses the terminal. Details in [security.md](security.md#remote-terminal).

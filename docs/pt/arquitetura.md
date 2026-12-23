@@ -162,6 +162,7 @@ Endpoints do MVP:
 | `GET` | `/api/integrations/{id}/chat` | Opções do chat: modelos, níveis de permissão, pastas e a conversa atual |
 | `POST` | `/api/integrations/{id}/chat/messages` · `/stop` | Envia uma mensagem (`text`, `chat`, `model`, `level`, `folder`) · interrompe a resposta |
 | `GET` | `/api/integrations/{id}/chat/events?chat=&after=` | Eventos por long-polling, iguais para todos: `session.start`, `message.delta`, `message.end`, `tool.call`, `tool.result`, `tool.denied`, `usage`, `error`, `turn.end` (`chat_service.py` traduz `claude -p --output-format stream-json`, `codex exec --json`, `opencode run --format json` e `/api/chat` do Ollama) |
+| `GET` · `PUT` · `DELETE` | `/api/wake` | Endereço do equipamento que liga o PC ([guia](ligar-computador.md)). O celular o abre direto; o PC não o acessa |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Conecta Codex, OpenCode ou Ollama pelo endereço: `{"url": "..."}`. A API testa o servidor e guarda em `[agents]` no `config.toml`; `disconnect` apaga. Endereço recusado ou sem resposta → **409** |
 | `POST` | `/api/integrations/{id}/start` · `/stop` | Inicia o servidor do OpenCode ou do Ollama (exige `[agents] allow_start`, senão **403**) · para, só se foi iniciado pelo Paradgma |
 | `GET` · `POST` | `/api/neurix` · `/cost` · `/optimize` · `/hardware` | Aba Neurix: a API roda o servidor MCP do `aspael-neurix` com o Node.js do PC, por entrada/saída padrão, e o encerra ao fim de cada consulta |

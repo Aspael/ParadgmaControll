@@ -28,6 +28,8 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 **Agendar desligamento** desliga o PC no dia e na hora escolhidos (um agendamento por vez, dá para trocar ou cancelar). O PC avisa 60 segundos antes. O Paradgma precisa estar aberto e o PC acordado na hora; um horário perdido é ignorado, nunca executado atrasado.
 
+**Ligar computador** abre, pelo Tailscale, o endereço de um equipamento seu (Arduino, ESP32, Raspberry Pi) que liga o PC. A montagem do equipamento é sua: veja [o que ele precisa fazer](ligar-computador.md).
+
 **Pareamento extra**: Ver tela, Captura, Desligar, Agendar desligamento e o chat das integrações exigem um código gerado no PC (painel › Aparelhos, ou `paradgma remote access authorize`), que libera o aparelho por 24 horas.
 
 **Terminal** abre o `cmd` do PC no celular. Vem **desligado** (ative com `[terminal] enabled = true` no `api/config.toml`) e cada acesso exige uma senha gerada no PC com `paradgma remote terminal authorize`, válida só para o aparelho que pediu. A sessão fecha junto com o pop-up (ou em 30 min), o PC mostra um aviso enquanto o terminal está aberto e a IA nunca usa o terminal. Detalhes em [seguranca.md](seguranca.md#terminal-remoto).

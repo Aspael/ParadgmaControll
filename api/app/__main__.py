@@ -413,7 +413,7 @@ def cmd_remote_access(args: argparse.Namespace) -> None:
     code, _expires = access_service.create_code(found[0].device_id, cfg.code_minutes)
     print()
     print(f'  Código para "{found[0].device_name}":  {code[:4]} {code[4:]}')
-    print(f"  Digite no celular em até {cfg.code_minutes} minutos. Libera ver tela, captura e desligamento por {cfg.hours} h.")
+    print(f"  Digite no celular em até {cfg.code_minutes} minutos. Libera ver tela, captura, desligamento e o chat com a IA por {cfg.hours} h.")
     print("  Só passe o código se foi você quem pediu.")
     print()
 

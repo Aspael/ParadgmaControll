@@ -14,6 +14,7 @@ dependencies = [
     "mss>=10.2.0",
     "pillow>=13.0.0",
     "pywinpty>=2.0 ; sys_platform == 'win32'",
+    "websockets>=15",
 ]
 
 # Comando "paradgma" (paradgma start, paradgma pair, paradgma devices...).

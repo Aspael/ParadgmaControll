@@ -24,6 +24,10 @@ public_url = ""              # link do PC na tailnet, ex.: "https://meu-pc.tailX
 # Botão "Iniciar servidor" no celular (OpenCode e Ollama). Vem DESLIGADO: com true,
 # qualquer aparelho pareado pode abrir esses servidores no PC. Vale na hora, sem reiniciar.
 allow_start = false          # true = libera o botão
+# Chat com Claude Code, Codex e OpenCode: por padrão só lê ou edita arquivos das pastas
+# de [permissions]. Com true, a IA também pode rodar comandos no PC pelo chat do celular,
+# o que na prática dá controle do PC, como o terminal remoto. Vem DESLIGADO.
+allow_commands = false
 opencode_url = ""            # endereço do "opencode --server" (PC ou tailnet)
 codex_url = ""               # ex.: "ws://127.0.0.1:4500" ("codex app-server --listen ws://127.0.0.1:4500")
 ollama_url = ""              # vazio = "http://127.0.0.1:11434"

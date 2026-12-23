@@ -29,7 +29,7 @@ export function AccessSheet({
   );
 }
 
-function AccessForm({ status, onGranted }: { status: AccessStatus; onGranted: (status: AccessStatus) => void }) {
+export function AccessForm({ status, onGranted }: { status: AccessStatus; onGranted: (status: AccessStatus) => void }) {
   const [asked, setAsked] = useState(status.pending);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ function AccessForm({ status, onGranted }: { status: AccessStatus; onGranted: (s
       {!asked ? (
         <>
           <p className="text-sm leading-relaxed text-muted">
-            Ver tela, Captura, Desligar e Agendar desligamento precisam de um código gerado no PC. Ele libera este aparelho
+            Ver tela, Captura, Desligar, Agendar desligamento e o chat com a IA precisam de um código gerado no PC. Ele libera este aparelho
             por <span className="font-medium text-text">{status.hours} horas</span>.
           </p>
           <button

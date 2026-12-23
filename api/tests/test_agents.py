@@ -168,8 +168,10 @@ def real_config(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.parametrize("integration_id", ["opencode", "codex", "ollama"])
 def test_connect_and_disconnect(
-    paired: TestClient, isolated_config: Path, http_server: str, real_config: None, integration_id: str
+    paired: TestClient, isolated_config: Path, http_server: str, real_config: None, integration_id: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(a, "handshake", lambda integration_id, url: None)  # ver test_session_adapters.py
     isolated_config.write_text("[agents]\n# meu comentário\n", encoding="utf-8")
     url = http_server.replace("http", "ws") if integration_id == "codex" else http_server
     r = paired.post(f"/api/integrations/{integration_id}/connect", json={"url": f" {url}/ "}, headers=ORIGIN)

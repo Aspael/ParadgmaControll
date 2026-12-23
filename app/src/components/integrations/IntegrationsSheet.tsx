@@ -9,6 +9,8 @@ import {
   stopIntegration,
 } from "@/lib/api";
 import type { Integration, IntegrationId } from "@/lib/types";
+import { ChatSheet } from "@/components/integrations/ChatSheet";
+import { SessionBanner } from "@/components/integrations/SessionBanner";
 import { NeurixTab } from "@/components/integrations/NeurixTab";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
@@ -231,6 +233,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<IntegrationId | null>(null);
+  const [chatting, setChatting] = useState<IntegrationId | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("programs");
 
@@ -375,18 +378,24 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
               )}
               <p className="leading-relaxed text-muted">{CATALOG[current.id].setup}</p>
             </div>
+            <Button className="w-full" onClick={() => setChatting(current.id)}>
+              Conversar
+            </Button>
+            {(current.connected || current.running || (current.id === "claude_code" && current.installed)) && (
+              <SessionBanner key={`session-${current.id}-${current.server?.url ?? ""}`} id={current.id} />
+            )}
             <ul className="space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
               <li className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Sem terminal livre: a integração só usa as ferramentas do Paradgma.
+                No chat, a IA só mexe nas pastas liberadas no PC e começa em só leitura.
               </li>
               <li className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Ações de risco médio ou alto pedem sua confirmação aqui no celular.
+                O que o nível escolhido não permite é negado, sem perguntar.
               </li>
               <li className="flex gap-2">
                 <Icon name="history" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                Tudo que a integração fizer fica no histórico.
+                O histórico registra cada conversa, sem guardar o texto.
               </li>
             </ul>
             <ServerControl key={`server-${current.id}`} item={current} onChange={update} />
@@ -397,6 +406,8 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
           </div>
         )}
       </Sheet>
+
+      <ChatSheet id={chatting} name={chatting ? CATALOG[chatting].name : ""} onClose={() => setChatting(null)} />
     </>
   );
 }

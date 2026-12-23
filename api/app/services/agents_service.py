@@ -2,7 +2,8 @@
 
 A detecção é só LEITURA: procura os programas no PATH, pergunta a versão e o
 estado com comandos que não mudam nada, e testa os servidores do config.toml
-([agents]). Conectar = testar o endereço informado e guardá-lo no config.toml;
+([agents]). Conectar = testar o endereço informado, fazer o handshake
+(session_adapters) e guardá-lo no config.toml;
 desconectar = apagar esse endereço.
 
 Iniciar o servidor (OpenCode e Ollama): só com [agents] allow_start = true, que
@@ -372,7 +373,20 @@ def connect(integration_id: str, url: str) -> dict:
         raise ConnectError("Informe só o endereço e a porta, sem caminho.")
     if not probe(integration_id, url):
         raise ConnectError(f"O {name} não respondeu em {url}. Confira se o servidor está aberto e a porta.")
+    handshake(integration_id, url)
     return _save(integration_id, url)
+
+
+def handshake(integration_id: str, url: str) -> None:
+    """Porta aberta não basta: o programa precisa se apresentar no protocolo dele."""
+    from app.services import session_adapters
+
+    try:
+        session_adapters.handshake(integration_id, url)
+    except session_adapters.Locked:
+        pass  # é mesmo o OpenCode, com senha: conecta, e o banner explica o que falta
+    except session_adapters.HandshakeError as err:
+        raise ConnectError(str(err)) from None
 
 
 def disconnect(integration_id: str) -> dict:

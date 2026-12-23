@@ -306,5 +306,6 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - **Mesmo nível de quem já está no PC.** O painel roda com o usuário do Windows que o abriu, o mesmo que já poderia rodar `paradgma pair` num terminal. As páginas do painel são servidas só em `127.0.0.1`, numa porta aleatória.
 - **QR Code de pareamento:** o código vai no fragmento da URL (`https://meu-pc.tailXXXX.ts.net/pair/#CODIGO`), que o navegador **não envia** ao servidor; a tela de pareamento o lê, apaga da barra de endereço e só pareia depois do toque em **Parear**. Ele continua valendo 5 minutos e uma vez só.
 - **Chave da IA:** gravada na variável de ambiente do usuário do Windows (`PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY`), nunca no `config.toml`, e o painel nunca a mostra de volta.
+- **Aviso de versão nova:** o painel consulta a API pública do GitHub uma vez por dia, sem enviar dados do PC (o GitHub vê o IP, como em qualquer acesso). Só abre a página de releases: não baixa nem executa nada. Desliga em **Configuração › Este PC**.
 - **Edição do `config.toml` limitada:** o painel só muda `ai.provider`, `terminal.enabled` e `terminal.shell`; se o arquivo ficar inválido, volta ao conteúdo anterior.
 - **Instala sem administrador**, só para o usuário atual. "Iniciar com o Windows" usa a chave `Run` do próprio usuário e sai ao desinstalar.

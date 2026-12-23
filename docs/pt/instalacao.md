@@ -161,4 +161,4 @@ uv run --project api --extra desktop --group build python scripts/build_release.
 
 Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup 6](https://jrsoftware.org/isdl.php) instalado). `--skip-web` reaproveita o `app/out` já compilado.
 
-Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.2.0`) e envie (`git push origin v0.2.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.
+Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.3.0`) e envie (`git push origin v0.3.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.

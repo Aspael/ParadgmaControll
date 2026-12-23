@@ -48,7 +48,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 O Paradgma no PC fica no **ícone da bandeja**, com o servidor rodando (e reiniciando sozinho se cair). Clicar no ícone abre o painel, com o mesmo visual e os mesmos temas do app do celular:
 
-- **Início:** o nome, a versão e os avisos que pedem atenção.
+- **Início:** o nome, a versão e os avisos que pedem atenção, como **versão nova disponível**, com o botão **Baixar** (a bandeja avisa uma vez por versão).
 - **Servidor:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**.
 - **Conectar celular:** gera o código de pareamento com **QR Code** e contagem regressiva. A câmera do celular abre a tela de pareamento já com o código preenchido.
 - **Aparelhos:** os celulares pareados e quando foram vistos; **Remover** tira o acesso na hora. **Principal** torna um deles o celular principal, que não precisa mais de código para ver tela, capturar, desligar e usar o chat.

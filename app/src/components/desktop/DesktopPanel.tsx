@@ -10,6 +10,7 @@ import {
   type PairedDevice,
   type TailscaleInfo,
   type TerminalRequest,
+  type UpdateInfo,
 } from "@/lib/desktop";
 import { setTheme, THEMES, type ThemeId } from "@/lib/theme";
 import { cn, Spinner } from "@/components/ui/primitives";
@@ -30,6 +31,7 @@ export type PanelContext = {
   api: DesktopApi;
   status: DesktopStatus;
   tailscale: TailscaleInfo | null;
+  update: UpdateInfo | null;
   devices: PairedDevice[];
   requests: TerminalRequest[];
   access: AccessInfo;
@@ -37,6 +39,7 @@ export type PanelContext = {
   go: (id: SectionId) => void;
   refresh: () => Promise<void>;
   refreshTailscale: () => Promise<void>;
+  refreshUpdate: () => Promise<void>;
   run: <T>(action: () => Promise<T>, success?: string) => Promise<T | undefined>;
   notify: (message: string, tone?: "ok" | "error") => void;
   restartNeeded: boolean;
@@ -49,6 +52,7 @@ export function DesktopPanel() {
   const [api, setApi] = useState<DesktopApi | null | undefined>(undefined);
   const [status, setStatus] = useState<DesktopStatus | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleInfo | null>(null);
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [requests, setRequests] = useState<TerminalRequest[]>([]);
   const [access, setAccess] = useState<AccessInfo>({ requests: [], grants: [], primary: null });
@@ -91,6 +95,11 @@ export function DesktopPanel() {
     }
   }, [api, notify]);
 
+  const refreshUpdate = useCallback(async () => {
+    // O aviso é opcional: uma falha aqui não vira erro na tela.
+    if (api) setUpdate(await api.update().catch(() => null));
+  }, [api]);
+
   const run = useCallback(
     async <T,>(action: () => Promise<T>, success?: string): Promise<T | undefined> => {
       try {
@@ -124,9 +133,12 @@ export function DesktopPanel() {
     const first = setTimeout(() => {
       tick();
       void refreshTailscale();
+      void refreshUpdate();
     }, 0);
     const fast = setInterval(tick, 3000);
     const slow = setInterval(() => void refreshTailscale(), 20000);
+    // O Python consulta o GitHub no máximo uma vez por dia.
+    const updates = setInterval(() => void refreshUpdate(), 3600_000);
     const clock = setInterval(() => setNow(Date.now()), 1000);
     const onSection = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
@@ -139,10 +151,11 @@ export function DesktopPanel() {
       clearInterval(fast);
       clearInterval(slow);
       clearInterval(clock);
+      clearInterval(updates);
       window.removeEventListener("paradgma:desktop", onSection);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [api, refresh, refreshTailscale]);
+  }, [api, refresh, refreshTailscale, refreshUpdate]);
 
   if (api === null) return <OutsidePanel />;
   if (!api || !status) {
@@ -157,6 +170,7 @@ export function DesktopPanel() {
     api,
     status,
     tailscale,
+    update,
     devices,
     requests,
     access,
@@ -164,6 +178,7 @@ export function DesktopPanel() {
     go: setSection,
     refresh,
     refreshTailscale,
+    refreshUpdate,
     run,
     notify,
     restartNeeded,

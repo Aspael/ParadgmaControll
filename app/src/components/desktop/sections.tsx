@@ -85,9 +85,14 @@ function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelC
 
 // ------------------------------------------------------------------ Início
 export function HomeSection({ ctx }: { ctx: PanelContext }) {
-  const { status, access, requests } = ctx;
+  const { api, status, access, requests, update, run } = ctx;
   return (
     <>
+      {update && (
+        <Notice action="Baixar" onClick={() => void run(() => api.open_url(update.url))}>
+          <b>Versão {update.version} disponível.</b> Instale por cima: seus aparelhos e configurações continuam salvos.
+        </Notice>
+      )}
       {status.server.state === "stopped" && (
         <Notice action="Abrir Servidor" onClick={() => ctx.go("server")}>
           O servidor está parado: o celular não consegue se conectar.
@@ -685,7 +690,15 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Este PC" info={<p>Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.</p>}>
+        <Card title="Este PC" info={
+            <>
+              <p>Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.</p>
+              <p>
+                O aviso de versão nova consulta o GitHub uma vez por dia. Ele não envia dados deste PC e não instala nada
+                sozinho.
+              </p>
+            </>
+          }>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm">Iniciar com o Windows</p>
@@ -701,6 +714,17 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                   : ctx.notify("Disponível só no Paradgma.exe.", "error")
               }
               label="Iniciar com o Windows"
+            />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <p className="text-sm">Avisar quando houver versão nova</p>
+            <Switch
+              checked={status.updateCheck}
+              onChange={async (on) => {
+                await run(() => api.set_update_check(on), on ? "Aviso de versão nova ligado." : "Aviso de versão nova desligado.");
+                await ctx.refreshUpdate();
+              }}
+              label="Avisar quando houver versão nova"
             />
           </div>
           <div className="mt-4">

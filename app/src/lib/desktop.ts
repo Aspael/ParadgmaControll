@@ -18,7 +18,11 @@ export type DesktopStatus = {
   pairingMinutes: number;
   autostart: { supported: boolean; enabled: boolean };
   theme: string;
+  updateCheck: boolean;
 };
+
+/** Versão mais nova publicada no GitHub. */
+export type UpdateInfo = { version: string; url: string };
 
 export type TailscaleInfo = {
   mode: string;
@@ -67,6 +71,8 @@ export type EditableOption = "ai.provider" | "terminal.enabled" | "terminal.shel
 
 export type DesktopApi = {
   status(): Promise<DesktopStatus>;
+  update(): Promise<UpdateInfo | null>;
+  set_update_check(on: boolean): Promise<void>;
   tailscale(): Promise<TailscaleInfo>;
   tailscale_up(): Promise<TailscaleInfo>;
   tailscale_down(): Promise<TailscaleInfo>;

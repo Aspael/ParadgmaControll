@@ -1,4 +1,10 @@
-## Novidades da 0.2.0
+## Novidades da 0.3.0
+
+- **Aviso de versão nova:** quando sair uma versão, o Início mostra um aviso com o botão **Baixar**, e a bandeja avisa uma vez. A consulta ao GitHub é feita uma vez por dia, não envia dados do PC e pode ser desligada em **Configuração › Este PC**.
+
+Quem está na 0.1.0 ou na 0.2.0 precisa baixar esta versão manualmente. Instale por cima: aparelhos e configurações continuam salvos.
+
+### Já na 0.2.0
 
 - **Corrigido:** a janela do CMD não fica mais piscando enquanto o Paradgma está aberto.
 - **Painel novo:** PARADGMA no centro, com a versão embaixo, e menu no topo só com texto. Servidor e endereço do celular agora ficam no menu **Servidor**, e as explicações abrem no botão **i**.
@@ -24,4 +30,4 @@ Requisitos: Windows 10 ou 11 (64 bits) com o WebView2, que já vem no Windows 11
 
 ---
 
-**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.
+**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.3.0: the panel tells you when a new version is available. Since 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.

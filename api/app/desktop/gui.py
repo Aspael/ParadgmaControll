@@ -207,6 +207,8 @@ class DesktopApp:
                     if key not in self._seen_requests:
                         self._seen_requests.add(key)
                         self._notify(f"{r.device_name} pediu para ver a tela, desligar e usar o chat com a IA. Abra o painel, em Aparelhos.")
+                if version := self.api._new_update():
+                    self._notify(f"A versão {version} do Paradgma está disponível. Abra o painel para baixar.")
                 if self.tray is not None:
                     self.tray.title = f"Paradgma: servidor {labels.get(self.server.state(), '')}"
             except Exception:  # noqa: BLE001 (o vigia nunca derruba o painel)

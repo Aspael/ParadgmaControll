@@ -48,7 +48,7 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 Paradgma on the PC lives in the **tray icon**, with the server running (and restarting itself if it crashes). Clicking the icon opens the panel, with the same look and themes as the phone app (the interface is in Portuguese):
 
-- **Início** (home): the name, the version and the notices that need attention.
+- **Início** (home): the name, the version and the notices that need attention, such as **a new version available**, with a **Baixar** (download) button (the tray notifies once per version).
 - **Servidor** (server): the server (start, restart, stop), the phone address and what Tailscale is missing, with a **Publish on the tailnet** button.
 - **Conectar celular** (connect phone): generates the pairing code with a **QR code** and a countdown. The phone camera opens the pairing screen with the code already filled in.
 - **Aparelhos** (devices): paired phones and when they were last seen; **Remover** (remove) revokes access immediately. **Principal** makes one of them the main phone, which no longer needs a code to view the screen, take screenshots, shut down and use the chat.

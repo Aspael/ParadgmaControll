@@ -260,3 +260,9 @@ def test_internal_commands_run_window_modules(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(indicator, "main", lambda: called.append("indicator"))
     cli.main(["_screen-indicator"])
     assert called == ["indicator"]
+
+
+def test_allow_start_applies_without_restart(isolated: Path, api: PanelApi) -> None:
+    assert api.status()["agents"] == {"allowStart": False}
+    assert api.set_option("agents.allow_start", True) == {"restartNeeded": False}
+    assert api.status()["agents"] == {"allowStart": True}

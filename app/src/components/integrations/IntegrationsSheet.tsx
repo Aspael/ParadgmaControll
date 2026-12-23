@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getIntegrations, setIntegrationConnected } from "@/lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  connectIntegration,
+  disconnectIntegration,
+  getIntegrations,
+  startIntegration,
+  stopIntegration,
+} from "@/lib/api";
 import type { Integration, IntegrationId } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
-import { Sheet } from "@/components/ui/Sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
 // Ícones oficiais de cada projeto em public/integrations/.
-const CATALOG: Record<IntegrationId, { name: string; logo: string; how: string; setup: string }> = {
+const CATALOG: Record<
+  IntegrationId,
+  // address: endereço padrão do servidor. Sem ele, a integração é só detectada.
+  { name: string; logo: string; how: string; setup: string; address?: string }
+> = {
   claude_code: {
     name: "Claude Code",
     logo: "/integrations/claude.svg",
@@ -19,26 +29,27 @@ const CATALOG: Record<IntegrationId, { name: string; logo: string; how: string; 
     name: "Codex",
     logo: "/integrations/codex.svg",
     how: "O Codex acessa as ferramentas do Paradgma como um servidor MCP.",
-    setup: "Instale o Codex CLI no PC e entre na sua conta com codex login.",
+    setup: "No PC, rode: codex app-server --listen ws://127.0.0.1:4500",
+    address: "ws://127.0.0.1:4500",
   },
   opencode: {
     name: "OpenCode",
     logo: "/integrations/opencode.svg",
     how: "O OpenCode acessa as ferramentas do Paradgma como um servidor MCP.",
-    setup:
-      "Servidor no PC: opencode service start. Servidor remoto: coloque o endereço de opencode --server em [agents] opencode_url no api/config.toml.",
+    setup: "No PC, rode: opencode serve --port 4096",
+    address: "http://127.0.0.1:4096",
   },
   ollama: {
     name: "Ollama",
     logo: "/integrations/ollama.svg",
     how: "O Ollama roda modelos de IA no seu próprio PC, sem depender da nuvem.",
-    setup: "Abra o aplicativo do Ollama no PC ou rode ollama serve.",
+    setup: "Abra o aplicativo do Ollama no PC ou rode: ollama serve",
+    address: "http://127.0.0.1:11434",
   },
 };
 
 /** Uma linha de status: versão, sessões e servidor. */
 function statusText(it: Integration): string {
-  if (it.unsupported) return "Em breve";
   const parts: string[] = [];
   if (it.installed) parts.push(it.version ? `v${it.version}` : "instalado");
   if (it.id === "claude_code" && it.installed) {
@@ -58,7 +69,6 @@ function detected(it: Integration): boolean {
 }
 
 function StatusDot({ it }: { it: Integration }) {
-  if (it.unsupported) return null;
   const color = it.running || it.server?.online ? "bg-ok" : detected(it) ? "bg-muted" : "bg-border";
   const label = it.running || it.server?.online ? "ativo" : detected(it) ? "detectado" : "não encontrado";
   return <span className={cn("size-2 shrink-0 rounded-full", color)} title={label} aria-label={label} />;
@@ -79,12 +89,136 @@ function Mark({ id, size = "md" }: { id: IntegrationId; size?: "md" | "lg" }) {
   );
 }
 
+/** Iniciar/parar o servidor no PC, sempre com confirmação. */
+function ServerControl({ item, onChange }: { item: Integration; onChange: (item: Integration) => void }) {
+  const { name } = CATALOG[item.id];
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const stopping = item.canStop;
+
+  async function confirm() {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await (stopping ? stopIntegration(item.id) : startIntegration(item.id)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível falar com o PC.");
+    } finally {
+      setBusy(false);
+      setAsking(false);
+    }
+  }
+
+  if (item.start === "disabled") {
+    return (
+      <p className="text-xs leading-relaxed text-muted">
+        Para iniciar o servidor daqui, ligue <b className="text-text">Iniciar servidores pelo celular</b> no painel do PC,
+        em Configuração.
+      </p>
+    );
+  }
+  if (item.start === "address") {
+    return <p className="text-xs leading-relaxed text-muted">Para iniciar o servidor daqui, desconecte o endereço salvo.</p>;
+  }
+  if (item.start !== "ready" && !stopping) return null;
+
+  return (
+    <div className="space-y-2">
+      <Button
+        variant={stopping ? "outline" : "primary"}
+        className={cn("w-full", stopping && "text-critical")}
+        onClick={() => setAsking(true)}
+        disabled={busy}
+      >
+        {busy ? <Spinner /> : stopping ? "Parar servidor" : "Iniciar servidor"}
+      </Button>
+      {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
+      <ConfirmSheet
+        open={asking}
+        title={stopping ? `Parar o ${name}?` : `Iniciar o ${name}?`}
+        danger={stopping}
+        busy={busy}
+        confirmLabel={stopping ? "Sim, parar" : "Sim, iniciar"}
+        onCancel={() => setAsking(false)}
+        onConfirm={confirm}
+        message={
+          stopping
+            ? "O servidor será encerrado no PC. O que estiver em andamento nele é interrompido."
+            : "O servidor abre no seu PC, só em 127.0.0.1, e continua aberto até você parar."
+        }
+      />
+    </div>
+  );
+}
+
+/** Endereço do servidor: a API testa e guarda no config.toml do PC. */
+function AddressForm({ item, onChange }: { item: Integration; onChange: (item: Integration) => void }) {
+  const { name, address = "" } = CATALOG[item.id];
+  const [url, setUrl] = useState(item.server?.url ?? address);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(action: () => Promise<Integration>) {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await action());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível alterar a conexão.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    void run(() => connectIntegration(item.id, url.trim()));
+  }
+
+  const saved = item.connected && url.trim() === item.server?.url;
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <label className="block space-y-1.5 text-xs font-medium">
+        <span>Endereço do servidor</span>
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={300}
+          placeholder={address}
+          className="w-full rounded-xl border border-border bg-surface px-4 py-3 font-mono text-base outline-none focus:border-accent"
+        />
+      </label>
+      {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
+      {!saved && (
+        <Button type="submit" variant={item.start === "ready" ? "outline" : "primary"} className="w-full" disabled={busy || !url.trim()}>
+          {busy ? <Spinner /> : item.connected ? "Salvar endereço" : `Conectar ao ${name}`}
+        </Button>
+      )}
+      {item.connected && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full text-critical"
+          disabled={busy}
+          onClick={() => run(() => disconnectIntegration(item.id))}
+        >
+          {busy && saved ? <Spinner /> : "Desconectar"}
+        </Button>
+      )}
+    </form>
+  );
+}
+
 /** Pop-up "Integrações": Claude Code, Codex, OpenCode e Ollama. */
 export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<IntegrationId | null>(null);
-  const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -112,19 +246,8 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
 
   const current = items?.find((i) => i.id === selected) ?? null;
 
-  async function toggle() {
-    if (!current) return;
-    setBusy(true);
-    try {
-      await setIntegrationConnected(current.id, !current.connected);
-      setItems((list) => list?.map((i) => (i.id === current.id ? { ...i, connected: !i.connected } : i)) ?? null);
-      setSelected(null);
-    } catch {
-      setError(`Ainda não é possível conectar o ${CATALOG[current.id].name}.`);
-      setSelected(null);
-    } finally {
-      setBusy(false);
-    }
+  function update(item: Integration) {
+    setItems((list) => list?.map((i) => (i.id === item.id ? item : i)) ?? null);
   }
 
   return (
@@ -173,11 +296,11 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
                     </p>
                   </div>
                   <Button
-                    variant={it.connected ? "outline" : "primary"}
+                    variant={it.connected || it.running || !info.address ? "outline" : "primary"}
                     className="min-h-9 shrink-0 px-4"
                     onClick={() => setSelected(it.id)}
                   >
-                    {it.connected ? "Gerenciar" : detected(it) ? "Entrar" : "Ver"}
+                    {it.connected || it.canStop ? "Gerenciar" : !info.address || it.running ? "Ver" : "Conectar"}
                   </Button>
                 </li>
               );
@@ -219,24 +342,11 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
                 Tudo que a integração fizer fica no histórico.
               </li>
             </ul>
-            <Button
-              variant={current.connected ? "outline" : "primary"}
-              className={cn("w-full", current.connected && "text-critical")}
-              onClick={toggle}
-              disabled={busy || (!current.connected && !detected(current))}
-            >
-              {busy ? (
-                <Spinner />
-              ) : current.connected ? (
-                "Desconectar"
-              ) : detected(current) ? (
-                `Entrar com ${CATALOG[current.id].name}`
-              ) : current.unsupported ? (
-                "Em breve"
-              ) : (
-                "Não encontrado no PC"
-              )}
-            </Button>
+            <ServerControl key={`server-${current.id}`} item={current} onChange={update} />
+            {/* Servidor local já detectado: não precisa de endereço. */}
+            {CATALOG[current.id].address && (current.connected || !current.running) && (
+              <AddressForm key={current.id} item={current} onChange={update} />
+            )}
           </div>
         )}
       </Sheet>

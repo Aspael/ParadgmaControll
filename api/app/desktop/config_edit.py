@@ -1,4 +1,4 @@
-"""Muda opções do config.toml pelo painel, sem perder os comentários do arquivo.
+"""Muda opções do config.toml pelo painel e pela tela Integrações, sem perder os comentários do arquivo.
 
 Só as opções da lista EDITABLE podem ser mudadas por aqui; o resto se edita no
 próprio arquivo (botão "Abrir config.toml"). Depois de gravar, o arquivo é
@@ -8,16 +8,24 @@ validado: se ficar inválido, volta ao conteúdo anterior.
 from __future__ import annotations
 
 import shutil
+import threading
 
 import tomlkit
 
 from app.core.config import EXAMPLE_PATH, ConfigError, config_path, load_settings
 
-# opção -> valores aceitos (None = qualquer booleano)
-EDITABLE: dict[str, tuple[object, ...] | None] = {
+_lock = threading.Lock()
+
+# opção -> valores aceitos (None = qualquer booleano; str = qualquer texto,
+# já validado por quem chama)
+EDITABLE: dict[str, tuple[object, ...] | type[str] | None] = {
     "ai.provider": ("", "openai", "anthropic"),
     "terminal.enabled": None,
     "terminal.shell": ("cmd", "powershell"),
+    "agents.allow_start": None,
+    "agents.opencode_url": str,
+    "agents.codex_url": str,
+    "agents.ollama_url": str,
 }
 
 
@@ -42,9 +50,17 @@ def set_option(key: str, value: object) -> None:
     if allowed is None:
         if not isinstance(value, bool):
             raise ConfigEditError(f"{key} precisa ser verdadeiro ou falso.")
-    elif value not in allowed:
+    elif allowed is str:
+        if not isinstance(value, str):
+            raise ConfigEditError(f"{key} precisa ser um texto.")
+    elif value not in allowed:  # type: ignore[operator]
         raise ConfigEditError(f"Valor inválido para {key}.")
 
+    with _lock:
+        _write(key, value)
+
+
+def _write(key: str, value: object) -> None:
     ensure_config()
     path = config_path()
     before = path.read_text(encoding="utf-8") if path.is_file() else ""

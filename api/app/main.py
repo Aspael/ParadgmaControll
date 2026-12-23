@@ -83,7 +83,7 @@ def https_redirect_url(request: Request) -> str | None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Amostra a CPU em segundo plano (regra "CPU alta por 5 minutos").
     metrics_service.sampler.start()
-    # Detecta os agentes já no início: a tela "Agentes" abre sem esperar.
+    # Detecta as integrações já no início: a tela "Integrações" abre sem esperar.
     threading.Thread(target=agents_service.detect_all, name="agents-warmup", daemon=True).start()
     yield
     metrics_service.sampler.stop()

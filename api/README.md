@@ -67,7 +67,7 @@ Todas exigem um aparelho pareado, menos `/api/health` e `/api/pair`. Requisiçõ
 | `GET /api/apps/{id}/icon` | Ícone real do programa (PNG extraído do .exe, em cache) |
 | `GET /api/tasks` | Histórico de ações |
 | `POST /api/tasks`, `GET /api/dashboard/insight` | **503** até a IA ser implementada |
-| `GET /api/integrations` | Agentes (v0.4): conectar responde **501** |
+| `GET /api/integrations` | Integrações detectadas; `POST .../{id}/connect` testa e guarda o endereço (Codex, OpenCode, Ollama) |
 
 ## Primeira vez
 

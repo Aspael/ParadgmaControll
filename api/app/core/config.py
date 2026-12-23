@@ -174,9 +174,13 @@ class NetworkConfig(_Section):
 
 
 class AgentsConfig(_Section):
-    """Servidores dos agentes (tela "Agentes"). Só do próprio PC ou da tailnet."""
+    """Servidores das integrações (tela "Integrações"). Só do próprio PC ou da tailnet."""
 
+    # Deixa o celular iniciar o servidor do OpenCode e do Ollama. Só se liga no PC.
+    allow_start: bool = False
     opencode_url: str = ""   # endereço do "opencode --server"
+    codex_url: str = ""      # ex.: ws://127.0.0.1:4500 ("codex app-server --listen")
+    ollama_url: str = ""     # vazio = http://127.0.0.1:11434
     langgraph_url: str = ""  # ex.: http://127.0.0.1:2024 ("langgraph dev")
 
 

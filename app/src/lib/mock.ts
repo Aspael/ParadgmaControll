@@ -8,6 +8,8 @@ import type {
   InstalledApp,
   Insight,
   Integration,
+  IntegrationId,
+  SessionBanner,
   NeurixCost,
   NeurixHardware,
   NeurixOptimized,
@@ -181,6 +183,45 @@ export async function runMockTask(
 
 // Integrações (Claude Code, Codex, OpenCode e Ollama). Estado só da demonstração.
 const notFound = { connected: false, installed: false, version: null, running: false, sessions: 0, busySessions: 0, server: null, start: null, canStop: false } as const;
+export function mockSessionBanner(id: IntegrationId): SessionBanner {
+  const all = ["session", "model", "permission", "sandbox", "context", "cost", "state", "approval"] as const;
+  const without = (...missing: string[]) => all.map((c) => ({ id: c, ok: !missing.includes(c), note: null }));
+  const base: SessionBanner = {
+    id, protocol: "demonstração", version: null, state: "idle", sessionId: "00000000-0000-4000-8000-000000000000",
+    sessions: [], model: null, permission: null, sandbox: null, context: null, cost: null, tokens: null, extras: [],
+    note: null, capabilities: without(), pollSeconds: 5,
+  };
+  if (id === "claude_code") {
+    return {
+      ...base, state: "streaming", model: "claude-opus-5-6", permission: { id: "accept_edits", native: "acceptEdits" },
+      context: { used: 182_000, limit: 1_000_000 }, cost: { usd: 2.41, kind: "estimated" },
+      tokens: { input: 96_000, cached: 3_200_000, output: 41_000 }, capabilities: without("sandbox"),
+      extras: [{ label: "Regras do usuário", value: "4 permitir · 1 perguntar · 2 negar" }, { label: "Hooks do usuário", value: "1" }],
+    };
+  }
+  if (id === "codex") {
+    return {
+      ...base, state: "awaiting_approval", model: "gpt-6.3-astra", permission: { id: "ask", native: "on-request" },
+      sandbox: { id: "workspace_write", native: "workspace-write", network: false },
+      context: { used: 48_000, limit: 256_000 }, tokens: { input: 60_000, cached: 210_000, output: 12_000 },
+      capabilities: without("cost"),
+    };
+  }
+  if (id === "ollama") {
+    return {
+      ...base, state: "ready", sessionId: null, model: "qwen3:4b", context: { used: null, limit: 8192 },
+      cost: { usd: 0, kind: "local" }, extras: [{ label: "Quantização", value: "Q4_K_M" }],
+      capabilities: without("session", "permission", "sandbox", "state", "approval"),
+    };
+  }
+  return {
+    ...base, model: "opencode/modelo-gratuito", permission: { id: "plan", native: "agente plan" },
+    context: { used: 76_000, limit: 200_000 }, cost: { usd: 0, kind: "reported" },
+    tokens: { input: 192_000, cached: 3_800_000, output: 43_000 }, capabilities: without("sandbox"),
+    extras: [{ label: "Agente", value: "plan" }],
+  };
+}
+
 export const mockIntegrations: Integration[] = [
   { ...notFound, id: "claude_code", installed: true, version: "2.1.353", running: true, sessions: 2, busySessions: 1 },
   { ...notFound, id: "codex", installed: true },

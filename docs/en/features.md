@@ -28,7 +28,9 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 **Agendar desligamento** (schedule shutdown) shuts the PC down on the chosen day and time (one schedule at a time, can be changed or cancelled). The PC warns 60 seconds before. Paradgma must be running and the PC awake at that time; a missed time is skipped, never run late.
 
-**Extra pairing**: Ver tela, Captura, Desligar and Agendar desligamento need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours.
+**Ligar computador** (turn the PC on) opens, over Tailscale, the address of a device of yours (Arduino, ESP32, Raspberry Pi) that turns the PC on. Building the device is up to you: see [what it must do](power-on.md).
+
+**Extra pairing**: Ver tela, Captura, Desligar, Agendar desligamento and the integrations chat need a code generated on the PC (panel › Aparelhos, or `paradgma remote access authorize`), which unlocks the device for 24 hours.
 
 **Terminal** opens the PC's `cmd` on the phone. It is **disabled by default** (enable it with `[terminal] enabled = true` in `api/config.toml`) and every access needs a password generated on the PC with `paradgma remote terminal authorize`, valid only for the device that asked. The session closes with the pop-up (or after 30 min), the PC shows a warning while the terminal is open and the AI never uses the terminal. Details in [security.md](security.md#remote-terminal).
 
@@ -37,6 +39,8 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 - **Mini chat**: the center button of the bottom bar; plain-language requests that the AI handles with the MVP tools.
 - **Integrações** (integrations): Claude Code, Codex and Ollama. Claude Code is detected automatically (version and sessions). Codex and Ollama connect through the server address: Paradgma checks that it really is that program and saves the address. Only addresses on the PC itself or the tailnet are accepted. The Ollama server can also be started and stopped from the phone, if you allow it in the PC panel. For now the connection shows whether the server is up; talking to the integration from the app is not available yet.
+- **Session banner**: when connecting, Paradgma does a handshake with the program (an open port is not enough) and shows what it reports: model, permission mode, sandbox (Codex), session ID, context used, cost and state (idle, streaming, awaiting approval, reconnecting). Whatever the program does not report is shown as unavailable. It is read-only: it never sends prompts or answers approvals, and session text, titles and folders do not leave the PC. The Claude Code cost is estimated from API prices.
+- **Chat**: the **Conversar** button in each integration, showing model, permission, folder, session, tools used and cost. Levels: **Só leitura** (read-only, default), **Editar arquivos** (edit files) and **Arquivos e comandos** (files and commands, only with `[agents] allow_commands = true` on the PC). Folders come from `[permissions]`. Ollama runs on the PC and can query usage, processes and programs. Needs the PC code.
 - **Integrações › Neurix**: uses the [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) package on the PC. **Custo** (cost) compares what a text costs on each model (BRL and USD), **Otimizar** (optimize) finds wasted tokens and **Meu PC** (my PC) shows the hardware, the largest model that runs well and the installed models.
 
 

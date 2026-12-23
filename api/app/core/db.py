@@ -71,6 +71,11 @@ CREATE TABLE IF NOT EXISTS shutdown_schedule (
     at        TEXT NOT NULL,
     device_id TEXT
 );
+-- Ligar computador: endereço do equipamento da pessoa, no máximo um.
+CREATE TABLE IF NOT EXISTS wake_device (
+    id  INTEGER PRIMARY KEY CHECK (id = 1),
+    url TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS terminal_control (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL

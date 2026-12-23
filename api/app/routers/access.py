@@ -57,7 +57,7 @@ def status(device: CurrentDevice) -> AccessOut:
 def request_access(device: CurrentDevice) -> None:
     access_service.request_access(device.id, device.name)
     print(
-        f'\n[acesso] "{device.name}" pediu para ver a tela, capturar e desligar.\n'
+        f'\n[acesso] "{device.name}" pediu para ver a tela, capturar, desligar e conversar com a IA do PC.\n'
         "         Para liberar: no painel do Paradgma, Aparelhos > Gerar código,\n"
         "         ou rode em outro terminal: paradgma remote access authorize\n",
         flush=True,

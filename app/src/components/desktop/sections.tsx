@@ -305,14 +305,14 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">Código para {granted.deviceName}</p>
           <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(granted.code)}</p>
           <p className="mt-3 text-sm text-muted">
-            Digite no celular em até <b className="text-text">{formatCountdown(left)}</b>. Libera ver tela, captura e
-            desligamento por {granted.hours} horas.
+            Digite no celular em até <b className="text-text">{formatCountdown(left)}</b>. Libera ver tela, captura,
+            desligamento e o chat com a IA (que pode editar arquivos) por {granted.hours} horas.
           </p>
         </Card>
       )}
 
       {access.requests.length > 0 && (
-        <Card title="Pedidos para ver tela, capturar e desligar" icon="monitor" className="mb-4">
+        <Card title="Pedidos de liberação" icon="monitor" className="mb-4">
           <ul className="divide-y divide-border">
             {access.requests.map((r) => (
               <li key={r.deviceId} className="flex items-center gap-4 py-3">
@@ -358,7 +358,7 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                   </p>
                   {grantOf(d.id) && (
                     <p className="text-xs text-ok">
-                      Tela, captura e desligamento liberados até{" "}
+                      Tela, captura, desligamento e chat liberados até{" "}
                       {new Date(grantOf(d.id)!.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                     </p>
                   )}

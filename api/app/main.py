@@ -1,3 +1,4 @@
+import mimetypes
 import os
 import threading
 from collections.abc import AsyncIterator
@@ -13,8 +14,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, bundle_dir, get_settings, is_frozen
 from app.core.security import OriginGuard
-from app.routers import access, auth, health, neurix, pc, screen, system, tasks, terminal
-from app.services import agents_service, metrics_service, schedule_service, screen_service, tailscale_service, terminal_service
+from app.routers import access, auth, chat, health, neurix, pc, screen, system, tasks, terminal, wake
+from app.services import agents_service, chat_service, metrics_service, schedule_service, screen_service, tailscale_service, terminal_service
+
+# O Python 3.12 não conhece .webp: sem isto as imagens sairiam como text/plain.
+mimetypes.add_type("image/webp", ".webp")
 
 
 def web_dir() -> Path:
@@ -91,6 +95,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     schedule_service.scheduler.stop()
     screen_service.indicator.close()  # tira a faixa de aviso do PC ao encerrar
     screen_service.chat_window.close()
+    chat_service.stop_all()
     terminal_service.manager.close_all("O servidor do Paradgma foi encerrado.")
 
 
@@ -113,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Todas as rotas ficam sob /api. Sem CORS: o front-end é servido na mesma origem.
     # Só /health e /pair funcionam sem sessão; o resto exige aparelho pareado.
-    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router, access.router):
+    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router, access.router, chat.router, wake.router):
         app.include_router(router, prefix="/api")
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

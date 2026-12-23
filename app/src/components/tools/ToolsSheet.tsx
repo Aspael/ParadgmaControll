@@ -11,9 +11,11 @@ import { RemoteScreenSheet } from "./RemoteScreenSheet";
 import { ScheduleSheet, formatSchedule } from "./ScheduleSheet";
 import { TerminalSheet } from "./TerminalSheet";
 import { VolumeSheet } from "./VolumeSheet";
+import { WakeInfoSheet } from "./WakeInfoSheet";
+import { WakeSheet } from "./WakeSheet";
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
-type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown" | "schedule";
+type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown" | "schedule" | "wake";
 type ConfirmId = "suspend" | "shutdown" | "screenshot" | "screen";
 type PairedTool = "screen" | "screenshot" | "shutdown" | "schedule";
 
@@ -26,6 +28,7 @@ const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] =
   { id: "suspend", label: "Suspender", icon: "moon", danger: true },
   { id: "shutdown", label: "Desligar", icon: "power", danger: true },
   { id: "schedule", label: "Agendar desligamento", icon: "clock", danger: true },
+  { id: "wake", label: "Ligar computador", icon: "power" },
 ];
 
 const SHUTDOWN_DELAY = 60;
@@ -41,6 +44,8 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const [notice, setNotice] = useState<Notice>(null);
   const [shot, setShot] = useState<Screenshot | null>(null);
   const [access, setAccess] = useState<{ tool: PairedTool; status: AccessStatus } | null>(null);
+  const [wakeOpen, setWakeOpen] = useState(false);
+  const [wakeInfoOpen, setWakeInfoOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [schedule, setSchedule] = useState<ShutdownSchedule>({ at: null, warning: false });
   const [shutdownAt, setShutdownAt] = useState<number | null>(null);
@@ -84,6 +89,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
     if (id === "volume") return setVolumeOpen(true);
     // O próprio pop-up do terminal pede a permissão (senha gerada no PC).
     if (id === "terminal") return setTerminalOpen(true);
+    if (id === "wake") return setWakeOpen(true);
     // Risco baixo: executa direto.
     if (id === "lock") return void run("lock", lockPc, "PC bloqueado.");
     // Risco médio/alto: pop-up de confirmação antes.
@@ -181,7 +187,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
         <ul className="grid grid-cols-3 gap-3 pb-2">
           {TOOLS.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} className="relative">
               <button
                 type="button"
                 onClick={() => onTool(t.id)}
@@ -198,6 +204,16 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 </span>
                 <span className="text-center text-xs font-semibold">{t.label}</span>
               </button>
+              {t.id === "wake" && (
+                <button
+                  type="button"
+                  onClick={() => setWakeInfoOpen(true)}
+                  aria-label="Como funciona o Ligar computador"
+                  className="absolute top-0 right-0 grid size-9 place-items-center rounded-full text-accent hover:bg-surface"
+                >
+                  <Icon name="info" className="size-5" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -206,6 +222,10 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
       <VolumeSheet open={volumeOpen} onClose={() => setVolumeOpen(false)} />
 
       <RemoteScreenSheet open={screenOpen} onClose={() => setScreenOpen(false)} />
+
+      <WakeSheet open={wakeOpen} onClose={() => setWakeOpen(false)} onInfo={() => setWakeInfoOpen(true)} />
+
+      <WakeInfoSheet open={wakeInfoOpen} onClose={() => setWakeInfoOpen(false)} />
 
       <TerminalSheet open={terminalOpen} onClose={() => setTerminalOpen(false)} />
 

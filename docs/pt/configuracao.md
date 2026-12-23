@@ -42,6 +42,7 @@ Servidores que a API consulta para a tela **Integrações**. Só são aceitos en
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `allow_start` | `false` | `true` deixa o celular iniciar o servidor do OpenCode e do Ollama. Também se liga no painel do PC, em **Configuração**. Vale na hora, sem reiniciar |
+| `allow_commands` | `false` | `true` libera o nível **Arquivos e comandos** no chat: a IA roda comandos no PC a pedido do celular, o que na prática dá controle do PC. Vale na hora |
 | `opencode_url` | `""` | O mesmo endereço usado em `opencode --server <URL>` |
 | `codex_url` | `""` | Servidor do Codex: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Servidor do Ollama. Vazio = `http://127.0.0.1:11434` |
@@ -94,6 +95,14 @@ Código do PC que libera Ver tela, Captura, Desligar e Agendar desligamento em u
 |---|---|---|
 | `hours` | `24` | Por quantas horas o código libera o aparelho (1 a 720) |
 | `code_minutes` | `5` | Validade do código gerado no PC (1 a 30) |
+
+### `[wake]`
+
+Endereço do equipamento que liga o PC, usado em **Ferramentas › Ligar computador**. O que ele precisa responder está em [ligar-computador.md](ligar-computador.md).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `url` | `""` | Ex.: `"http://192.168.0.50/ligar?chave=SUA_CHAVE"`. Vazio = usa o endereço salvo pelo app. Preenchido, vale no lugar dele e o app não muda. Só `*.ts.net`, `100.64.0.0/10` e IPs de rede local. Vale na hora |
 
 ### `[dev]`
 

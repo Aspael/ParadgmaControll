@@ -24,6 +24,10 @@ public_url = ""              # link do PC na tailnet, ex.: "https://meu-pc.tailX
 # Botão "Iniciar servidor" no celular (OpenCode e Ollama). Vem DESLIGADO: com true,
 # qualquer aparelho pareado pode abrir esses servidores no PC. Vale na hora, sem reiniciar.
 allow_start = false          # true = libera o botão
+# Chat com Claude Code, Codex e OpenCode: por padrão só lê ou edita arquivos das pastas
+# de [permissions]. Com true, a IA também pode rodar comandos no PC pelo chat do celular,
+# o que na prática dá controle do PC, como o terminal remoto. Vem DESLIGADO.
+allow_commands = false
 opencode_url = ""            # endereço do "opencode --server" (PC ou tailnet)
 codex_url = ""               # ex.: "ws://127.0.0.1:4500" ("codex app-server --listen ws://127.0.0.1:4500")
 ollama_url = ""              # vazio = "http://127.0.0.1:11434"
@@ -62,6 +66,16 @@ code_minutes = 5             # validade da senha
 # no PC (painel > Aparelhos, ou "paradgma remote access authorize").
 hours = 24                   # por quanto tempo o código libera o aparelho (1 a 720)
 code_minutes = 5             # validade do código para digitar no celular
+
+[wake]
+# Ligar computador: endpoint do SEU equipamento (Arduino com Wi-Fi, ESP32, Raspberry Pi),
+# que fica sempre ligado e liga o PC ao receber um GET. O celular abre esse endereço
+# direto, pelo Tailscale. O passo a passo está no app: Ferramentas > (i) em Ligar computador.
+# Exemplos:
+#   url = "https://ligador.tailXXXX.ts.net/ligar?chave=SUA_CHAVE"   # Tailscale no equipamento
+#   url = "http://192.168.0.50/ligar?chave=SUA_CHAVE"               # placa na rede de casa (subnet router)
+# Só aceita *.ts.net, 100.64.0.0/10 e IPs de rede local. Vale na hora, sem reiniciar.
+url = ""                     # vazio = usa o endereço salvo pelo app; preenchido = o app não muda
 
 [dev]
 debug = false                # true = /api/docs e recarregamento automático

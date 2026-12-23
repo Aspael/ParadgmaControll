@@ -206,7 +206,7 @@ class DesktopApp:
                     key = f"{r.device_id}:{r.requested_at}"
                     if key not in self._seen_requests:
                         self._seen_requests.add(key)
-                        self._notify(f"{r.device_name} pediu para ver a tela, capturar e desligar. Abra o painel, em Aparelhos.")
+                        self._notify(f"{r.device_name} pediu para ver a tela, desligar e usar o chat com a IA. Abra o painel, em Aparelhos.")
                 if self.tray is not None:
                     self.tray.title = f"Paradgma: servidor {labels.get(self.server.state(), '')}"
             except Exception:  # noqa: BLE001 (o vigia nunca derruba o painel)

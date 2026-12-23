@@ -1,10 +1,12 @@
 """Histórico, tarefas da IA e integrações com agentes."""
 
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.core.security import CurrentDevice
-from app.services import agents_service, history_service
+from app.services import agents_service, history_service, session_adapters
 
 router = APIRouter()
 
@@ -60,6 +62,17 @@ def disconnect_integration(integration_id: str, _: CurrentDevice) -> dict:
         return agents_service.disconnect(integration_id)
     except agents_service.ConnectError as err:
         raise HTTPException(409, str(err)) from None
+
+
+@router.get("/integrations/{integration_id}/session", tags=["integrations"])
+def integration_session(
+    integration_id: str, _: CurrentDevice,
+    session: Annotated[str | None, Query(max_length=80, pattern=r"^[A-Za-z0-9_\-]+$")] = None,
+) -> dict:
+    """Handshake com o programa e o banner da sessão (só leitura)."""
+    if integration_id not in session_adapters.ADAPTERS:
+        raise HTTPException(404, "Integração não encontrada.")
+    return session_adapters.session_banner(integration_id, session)
 
 
 def _server_action(integration_id: str, device: CurrentDevice, verb: str, done: str) -> dict:

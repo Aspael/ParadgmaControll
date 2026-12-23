@@ -137,6 +137,74 @@ export interface Integration {
   canStop: boolean;
 }
 
+export type SessionState =
+  | "idle"
+  | "ready"
+  | "streaming"
+  | "awaiting_approval"
+  | "awaiting_input"
+  | "reconnecting"
+  | "no_session"
+  | "locked"
+  | "offline"
+  | "error";
+
+/** Recurso pedido no handshake; ok = false quando o programa não informa. */
+export interface SessionCapability {
+  id: "session" | "model" | "permission" | "sandbox" | "context" | "cost" | "state" | "approval";
+  ok: boolean;
+  note: string | null;
+}
+
+/** Mesmo formato para todos os programas; cada adaptador da API preenche o que o seu informa. */
+export interface SessionBanner {
+  id: IntegrationId;
+  protocol: string;
+  version: string | null;
+  state: SessionState;
+  sessionId: string | null;
+  sessions: { id: string; state: SessionState }[];
+  model: string | null;
+  /** native = o nome que o próprio programa usa. */
+  permission: { id: string; native: string } | null;
+  sandbox: { id: string; native: string; network: boolean } | null;
+  context: { used: number | null; limit: number } | null;
+  cost: { usd: number; kind: "reported" | "estimated" | "local" } | null;
+  tokens: { input: number; cached: number; output: number } | null;
+  /** Só daquele programa: regras e hooks, agente, quantização... */
+  extras: { label: string; value: string }[];
+  note: string | null;
+  capabilities: SessionCapability[];
+  pollSeconds: number;
+}
+
+/** Evento do chat, igual para todos os programas (a API traduz a saída de cada um). */
+export type ChatEvent =
+  | { type: "user.message"; text: string }
+  | { type: "session.start"; sessionId: string | null; model: string | null; tools: string[] }
+  | { type: "message.delta"; text: string }
+  | { type: "message.end" }
+  | { type: "tool.call"; id: string; name: string; input: string }
+  | { type: "tool.result"; id: string; ok: boolean; output: string }
+  | { type: "tool.denied"; name: string }
+  | { type: "usage"; used: number | null; limit: number | null; cost: number | null; costKind: string | null }
+  | { type: "error"; text: string }
+  | { type: "turn.end"; ok: boolean; stopped: boolean };
+
+/** read = só lê; edit = altera arquivos da pasta; commands = também roda comandos. */
+export type ChatLevel = "read" | "edit" | "commands";
+
+export interface ChatOptions {
+  ready: boolean;
+  reason: string | null;
+  models: string[];
+  levels: ChatLevel[];
+  folders: string[];
+  /** Comandos existem neste programa, mas estão desligados no config.toml do PC. */
+  commandsLocked: boolean;
+  current: { id: string; sessionId: string | null; folder: string | null; busy: boolean } | null;
+}
+
 /** Neurix (npm aspael-neurix), rodando no PC. */
 export interface NeurixStatus {
   available: boolean;

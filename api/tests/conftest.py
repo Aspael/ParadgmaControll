@@ -8,7 +8,7 @@ from app.core import security
 from app.core.config import get_settings
 from app.main import create_app
 from app.routers import access as access_router
-from app.services import access_service, agents_service, auth_service, pc_service, schedule_service, screen_service
+from app.services import access_service, agents_service, auth_service, chat_service, pc_service, schedule_service, screen_service, session_adapters
 
 ORIGIN = {"Origin": "http://127.0.0.1"}
 
@@ -91,6 +91,10 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setattr(agents_service, "which", lambda name: None)
     monkeypatch.setattr(agents_service, "OLLAMA_DEFAULT_URL", "http://127.0.0.1:1")
     agents_service.clear_cache()
+    session_adapters.reset()
+    chat_service.stop_all()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    monkeypatch.delenv("OPENCODE_SERVER_PASSWORD", raising=False)
     for var in ("PARADGMA_NETWORK__PORT", "PARADGMA_DEV__DEBUG", "PARADGMA_AI__PROVIDER"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(pc_service, "backend", FakeBackend())

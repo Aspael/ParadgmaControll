@@ -158,6 +158,11 @@ MVP endpoints:
 | `GET` · `POST` | `/api/access` · `/request` · `/redeem` | Timed unlock: without it, remote screen, screenshot, `/power/shutdown` and `PUT /power/schedule` answer **403** |
 | `POST` | `/api/screenshot` | Captures the screen and returns the image URL (confirmation first) |
 | `GET` | `/api/integrations?refresh=` | Integrations **detected** on the PC (read-only, 15 s cache): Claude Code (`claude --version`, sessions from `claude agents --json`), Codex, OpenCode and Ollama (`--version` and the server saved in `[agents]`) |
+| `GET` | `/api/integrations/{id}/session?session=` | Handshake and session banner (read-only): state, model, permission, sandbox, context, cost and the negotiated capabilities. One adapter per program in `session_adapters.py`; if the connection drops, it returns the last banner as `reconnecting` for 60 s, then `offline` |
+| `GET` | `/api/integrations/{id}/chat` | Chat options: models, permission levels, folders and the current conversation |
+| `POST` | `/api/integrations/{id}/chat/messages` · `/stop` | Sends a message (`text`, `chat`, `model`, `level`, `folder`) · interrupts the answer |
+| `GET` | `/api/integrations/{id}/chat/events?chat=&after=` | Long-polling events, the same for every program: `session.start`, `message.delta`, `message.end`, `tool.call`, `tool.result`, `tool.denied`, `usage`, `error`, `turn.end` (`chat_service.py` translates `claude -p --output-format stream-json`, `codex exec --json`, `opencode run --format json` and Ollama's `/api/chat`) |
+| `GET` · `PUT` · `DELETE` | `/api/wake` | Address of the device that turns the PC on ([guide](power-on.md)). The phone opens it directly; the PC never does |
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Connects Codex, OpenCode or Ollama by address: `{"url": "..."}`. The API tests the server and saves it in `[agents]` in `config.toml`; `disconnect` clears it. Refused or unresponsive address → **409** |
 | `POST` | `/api/integrations/{id}/start` · `/stop` | Starts the OpenCode or Ollama server (requires `[agents] allow_start`, otherwise **403**) · stops it, only if Paradgma started it |
 | `GET` · `POST` | `/api/neurix` · `/cost` · `/optimize` · `/hardware` | Neurix tab: the API runs the `aspael-neurix` MCP server with the PC's Node.js, over standard input/output, and closes it after each query |

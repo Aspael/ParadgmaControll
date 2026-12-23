@@ -178,6 +178,8 @@ class AgentsConfig(_Section):
 
     # Deixa o celular iniciar o servidor do OpenCode e do Ollama. Só se liga no PC.
     allow_start: bool = False
+    # Deixa o chat do celular rodar comandos no PC (nível "arquivos e comandos").
+    allow_commands: bool = False
     opencode_url: str = ""   # endereço do "opencode --server"
     codex_url: str = ""      # ex.: ws://127.0.0.1:4500 ("codex app-server --listen")
     ollama_url: str = ""     # vazio = http://127.0.0.1:11434
@@ -223,6 +225,43 @@ class AccessConfig(_Section):
     code_minutes: int = Field(5, ge=1, le=30)    # validade do código gerado no PC
 
 
+# Tailscale (100.64.0.0/10) e redes de casa, que a tailnet alcança por um subnet router.
+_WAKE_NETWORKS = [ipaddress.ip_network(n) for n in ("100.64.0.0/10", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+
+def check_wake_url(url: str) -> str:
+    """Endereço do equipamento que liga o PC. As mensagens não repetem o valor: ele pode levar uma chave."""
+    url = url.strip()
+    try:
+        parts = urlsplit(url)
+        parts.port  # noqa: B018 - porta inválida levanta ValueError
+    except ValueError:
+        raise ValueError("Endereço inválido.") from None
+    host = (parts.hostname or "").lower()
+    if parts.scheme not in ("http", "https") or not host or "@" in parts.netloc or not url.isprintable() or " " in url or "\\" in url:
+        raise ValueError("Endereço inválido: use http:// ou https://, sem usuário e senha.")
+    if not host.endswith(".ts.net"):
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            ip = None
+        if ip is None or not any(ip in net for net in _WAKE_NETWORKS):
+            raise ValueError("Use um endereço da sua tailnet (*.ts.net ou 100.x.x.x) ou da rede de casa.")
+    return url
+
+
+class WakeConfig(_Section):
+    """Ligar computador (docs/pt/ligar-computador.md)."""
+
+    # Endpoint do equipamento que liga o PC. Vazio = o endereço salvo pelo app.
+    url: str = Field("", max_length=300)
+
+    @field_validator("url")
+    @classmethod
+    def _check_url(cls, v: str) -> str:
+        return check_wake_url(v) if v.strip() else ""
+
+
 class DevConfig(_Section):
     # Documentação em /api/docs e recarregamento automático. Nunca em uso normal.
     debug: bool = False
@@ -241,6 +280,7 @@ class Settings(BaseSettings):
     history: HistoryConfig = HistoryConfig()
     terminal: TerminalConfig = TerminalConfig()
     access: AccessConfig = AccessConfig()
+    wake: WakeConfig = WakeConfig()
     dev: DevConfig = DevConfig()
 
     @classmethod

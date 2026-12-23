@@ -10,6 +10,7 @@ import {
   mockHistory,
   mockInsight,
   mockIntegrations,
+  mockSessionBanner,
   mockNeurix,
   mockProcesses,
   mockVolume,
@@ -30,6 +31,10 @@ import type {
   ScreenMessage,
   ScreenSession,
   Screenshot,
+  SessionBanner,
+  ChatEvent,
+  ChatLevel,
+  ChatOptions,
   ShutdownSchedule,
   AccessStatus,
   TaskEvent,
@@ -220,6 +225,116 @@ export async function getIntegrations(refresh = false): Promise<Integration[]> {
 }
 
 /** Testa o endereço do servidor e guarda no config.toml do PC. Devolve o estado atualizado. */
+/** Handshake com o programa no PC e o banner da sessão. */
+export async function getSessionBanner(id: IntegrationId, session: string | null): Promise<SessionBanner> {
+  if (isDemoMode()) return delay(400).then(() => mockSessionBanner(id));
+  return request(`/api/integrations/${id}/session${session ? `?session=${encodeURIComponent(session)}` : ""}`);
+}
+
+// --- Ligar computador ---
+
+/** fixed: definido no config.toml do PC, o celular não muda. */
+export type WakeDevice = { url: string | null; fixed: boolean };
+
+let demoWakeUrl: string | null = null;
+// Cópia no celular: o botão continua funcionando se o PC desligar com o app aberto.
+const WAKE_KEY = "paradgma-wake-url";
+
+function rememberWake(device: WakeDevice): WakeDevice {
+  const { url } = device;
+  if (url) localStorage.setItem(WAKE_KEY, url);
+  else localStorage.removeItem(WAKE_KEY);
+  return device;
+}
+
+export async function getWakeUrl(): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: demoWakeUrl, fixed: false }));
+  try {
+    // Com o PC desligado o pedido pode ficar preso: 4 s bastam.
+    return rememberWake(await request<WakeDevice>("/api/wake", { signal: AbortSignal.timeout(4000) }));
+  } catch (e) {
+    const saved = localStorage.getItem(WAKE_KEY);
+    if (saved) return { url: saved, fixed: false };
+    throw e;
+  }
+}
+
+export async function saveWakeUrl(url: string): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: (demoWakeUrl = url), fixed: false }));
+  return rememberWake(await request<WakeDevice>("/api/wake", { method: "PUT", body: JSON.stringify({ url }) }));
+}
+
+export async function removeWakeUrl(): Promise<WakeDevice> {
+  if (isDemoMode()) return delay().then(() => ({ url: (demoWakeUrl = null), fixed: false }));
+  await request("/api/wake", { method: "DELETE" });
+  return rememberWake({ url: null, fixed: false });
+}
+
+// --- Chat com os programas de IA ---
+
+const demoAiChat = { id: null as string | null, events: [] as ChatEvent[], busy: false };
+
+export async function getChatOptions(id: IntegrationId): Promise<ChatOptions> {
+  if (isDemoMode()) {
+    await delay(300);
+    demoAiChat.id = null;
+    demoAiChat.events = [];
+    return {
+      ready: true, reason: null, models: id === "ollama" ? ["qwen3:4b"] : ["modelo-a", "modelo-b"],
+      levels: id === "ollama" ? ["read"] : ["read", "edit"], folders: ["vazia", "Documentos"],
+      commandsLocked: id !== "ollama", current: null,
+    };
+  }
+  return request(`/api/integrations/${id}/chat`);
+}
+
+export async function sendChat(
+  id: IntegrationId,
+  body: { chat: string | null; text: string; model: string | null; level: ChatLevel; folder: string | null },
+): Promise<{ id: string }> {
+  if (isDemoMode()) {
+    demoAiChat.id ??= "demo";
+    demoAiChat.busy = true;
+    const steps: ChatEvent[] = [
+      { type: "user.message", text: body.text },
+      { type: "session.start", sessionId: "demonstracao", model: body.model ?? "modelo-a", tools: ["Read"] },
+      { type: "tool.call", id: String(demoAiChat.events.length), name: "Read", input: "notas.txt" },
+      { type: "tool.result", id: String(demoAiChat.events.length), ok: true, output: "Exemplo de arquivo." },
+      ..."Modo demonstração: nada foi enviado ao PC.".split(/(?<= )/).map((text): ChatEvent => ({ type: "message.delta", text })),
+      { type: "message.end" },
+      { type: "usage", used: 12_000, limit: 200_000, cost: 0.01, costKind: "estimated" },
+      { type: "turn.end", ok: true, stopped: false },
+    ];
+    void (async () => {
+      for (const step of steps) {
+        demoAiChat.events.push(step);
+        await delay(120);
+      }
+      demoAiChat.busy = false;
+    })();
+    return { id: demoAiChat.id };
+  }
+  return request(`/api/integrations/${id}/chat/messages`, { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function readChat(
+  id: IntegrationId,
+  chat: string,
+  after: number,
+  signal: AbortSignal,
+): Promise<{ events: ChatEvent[]; next: number; busy: boolean }> {
+  if (isDemoMode()) {
+    await delay(150);
+    return { events: demoAiChat.events.slice(after), next: demoAiChat.events.length, busy: demoAiChat.busy };
+  }
+  return request(`/api/integrations/${id}/chat/events?chat=${encodeURIComponent(chat)}&after=${after}`, { signal });
+}
+
+export async function stopChat(id: IntegrationId, chat: string): Promise<void> {
+  if (isDemoMode()) return;
+  return request(`/api/integrations/${id}/chat/stop`, { method: "POST", body: JSON.stringify({ chat }) });
+}
+
 export async function connectIntegration(id: IntegrationId, url: string): Promise<Integration> {
   if (isDemoMode()) return demoIntegration(id, { connected: true, running: true, server: { url, online: true, error: null } });
   return request(`/api/integrations/${id}/connect`, { method: "POST", body: JSON.stringify({ url }) });

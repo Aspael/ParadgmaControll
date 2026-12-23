@@ -42,6 +42,7 @@ Servers the API checks for the **Integrações** (Integrations) screen. Only add
 | Option | Default | Description |
 |---|---|---|
 | `allow_start` | `false` | `true` lets the phone start the OpenCode and Ollama servers. It can also be turned on in the PC panel, under **Configuração** (Settings). Applies right away, no restart |
+| `allow_commands` | `false` | `true` unlocks the **Arquivos e comandos** level in the chat: the AI runs commands on the PC when asked from the phone, which in practice gives control of the PC. Applies immediately |
 | `opencode_url` | `""` | The same address used in `opencode --server <URL>` |
 | `codex_url` | `""` | Codex server: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Ollama server. Empty = `http://127.0.0.1:11434` |
@@ -94,6 +95,14 @@ PC code that unlocks view screen, screenshot, shutdown and scheduled shutdown on
 |---|---|---|
 | `hours` | `24` | How many hours the code unlocks the device for (1 to 720) |
 | `code_minutes` | `5` | How long the code generated on the PC is valid (1 to 30) |
+
+### `[wake]`
+
+Address of the device that turns the PC on, used in **Ferramentas › Ligar computador**. What it must answer is in [power-on.md](power-on.md).
+
+| Option | Default | Description |
+|---|---|---|
+| `url` | `""` | E.g. `"http://192.168.0.50/ligar?chave=YOUR_KEY"`. Empty = uses the address saved from the app. When set, it replaces that one and the app cannot change it. Only `*.ts.net`, `100.64.0.0/10` and local network IPs. Applies right away |
 
 ### `[dev]`
 

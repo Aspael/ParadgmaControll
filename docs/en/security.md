@@ -124,7 +124,7 @@ The decision to execute is made by the code, according to the tool's risk level.
 
 **Shutting down or putting the computer to sleep** ends the remote access itself. The confirmation card must say so explicitly. Shutdown is scheduled with a 60-second delay and can be cancelled on the PC (`shutdown /a`). In a tainted task (see below), these actions still require confirmation like any `HIGH` action.
 
-**Timed unlock.** Viewing the screen, taking screenshots, shutting down and scheduling need, besides pairing, a code generated on the PC: single use, valid for 5 minutes, tied to the device that asked, stored only as a hash, with limited attempts. It unlocks the device for 24 hours (`[access] hours`) and can be removed in the panel or with `paradgma remote access revoke`. Cancelling a shutdown does not need the unlock. A shutdown that is already scheduled stays valid after the unlock ends.
+**Timed unlock.** Viewing the screen, taking screenshots, shutting down, scheduling and using the integrations chat need, besides pairing, a code generated on the PC: single use, valid for 5 minutes, tied to the device that asked, stored only as a hash, with limited attempts. It unlocks the device for 24 hours (`[access] hours`) and can be removed in the panel or with `paradgma remote access revoke`. Cancelling a shutdown does not need the unlock. A shutdown that is already scheduled stays valid after the unlock ends.
 
 ### 6. Prompt injection
 
@@ -284,6 +284,15 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - The phone only chooses *which* server: the commands are fixed (`opencode service start`, `ollama serve`), with no shell, and every start or stop asks for confirmation and goes into the history.
 - The server listens only on `127.0.0.1`. If the OpenCode service is configured for the network, starting is refused.
 - The started server does not receive the `PARADGMA_*` variables (AI keys), and Paradgma only stops what it started itself.
+
+## Integrations chat
+
+- Needs a device unlocked with the PC code. The text goes through the program's standard input, never the command line, and is not kept in Paradgma's history (each program keeps its own session).
+- **Levels:** read-only (default), edit files and, only with `[agents] allow_commands = true`, commands. Whatever the level does not allow is denied, without asking on the phone.
+- **Folders:** the phone can only choose among those in `[permissions]`. Claude Code and OpenCode are confined to the folder. **Codex** relies on its sandbox: in read-only it cannot write, but it can run read commands and read files **outside** the folder.
+- In Claude Code and OpenCode, reading `.env` files directly is denied. Claude Code connectors (MCP), such as e-mail and calendar, are left out.
+- What is read goes to the provider of the chosen model; only Ollama runs everything on the PC. Ollama's tools are three fixed queries without arguments.
+- At most two answers at a time, limited to 10 minutes each.
 
 ## Neurix
 

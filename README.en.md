@@ -156,6 +156,7 @@ Download the **installer** (or the portable version) from the **[releases page](
 |---|---|
 | [Installation and use](docs/en/installation.md) | Requirements, installation, main commands and basic configuration |
 | [Features](docs/en/features.md) | What each screen does, in detail |
+| [AI chat](docs/en/ai-chat.md) | Edit files from the phone, permissions and revert |
 | [Tailscale](docs/en/tailscale.md) | Phone access from anywhere, step by step |
 | [Commands](docs/en/commands.md) | Every `paradgma` command |
 | [Configuration](docs/en/configuration.md) | Every `api/config.toml` option |

@@ -178,6 +178,8 @@ export interface SessionBanner {
   pollSeconds: number;
 }
 
+export type ChangedFile = { path: string; kind: "created" | "modified" | "deleted"; can: boolean };
+
 /** Evento do chat, igual para todos os programas (a API traduz a saída de cada um). */
 export type ChatEvent =
   | { type: "user.message"; text: string }
@@ -188,6 +190,9 @@ export type ChatEvent =
   | { type: "tool.result"; id: string; ok: boolean; output: string }
   | { type: "tool.denied"; name: string }
   | { type: "usage"; used: number | null; limit: number | null; cost: number | null; costKind: string | null }
+  /** Arquivos que a resposta mudou; commands = comandos também rodaram (fora da pasta não são vistos). */
+  | { type: "changes"; turn: number; total: number; commands: boolean; files: ChangedFile[] }
+  | { type: "changes.reverted"; turn: number; done: number[]; failed: { index: number; reason: string }[] }
   | { type: "error"; text: string }
   | { type: "turn.end"; ok: boolean; stopped: boolean };
 

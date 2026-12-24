@@ -54,6 +54,22 @@ def events(
         raise HTTPException(err.status, str(err)) from None
 
 
+class RevertIn(BaseModel):
+    chat: str = Field(max_length=40)
+    turn: int = Field(ge=0)
+    files: list[int] | None = Field(default=None, min_length=1, max_length=chat_service.MAX_CHANGES)
+
+
+@router.post("/revert")
+def revert(integration_id: str, body: RevertIn, device: GrantedDevice) -> dict:
+    """Reverte os arquivos alterados numa resposta; files = posições na lista (vazio = todos)."""
+    _known(integration_id)
+    try:
+        return chat_service.revert(device.id, integration_id, body.chat, body.turn, body.files)
+    except chat_service.ChatError as err:
+        raise HTTPException(err.status, str(err)) from None
+
+
 class StopIn(BaseModel):
     chat: str = Field(max_length=40)
 

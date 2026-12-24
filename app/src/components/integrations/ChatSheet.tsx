@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { getAccess, getChatOptions, readChat, sendChat, stopChat } from "@/lib/api";
+import { getAccess, getChatOptions, readChat, revertChat, sendChat, stopChat } from "@/lib/api";
 import type { AccessStatus, ChatEvent, ChatLevel, ChatOptions, IntegrationId } from "@/lib/types";
 import { AccessForm } from "@/components/tools/AccessSheet";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
+import { ChangesCard, type Changes } from "./ChangesCard";
 import { Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
 const LEVEL: Record<ChatLevel, string> = {
@@ -17,6 +18,7 @@ const LEVEL: Record<ChatLevel, string> = {
 
 type Item =
   | { kind: "user" | "assistant" | "error" | "note"; text: string }
+  | { kind: "changes"; changes: Changes }
   | { kind: "tool"; id: string; name: string; input: string; ok: boolean | null; output: string };
 
 type View = {
@@ -30,6 +32,7 @@ type View = {
 function buildView(events: ChatEvent[]): View {
   const view: View = { items: [], sessionId: null, model: null, usage: null };
   const tools = new Map<string, Extract<Item, { kind: "tool" }>>();
+  const changes = new Map<number, Changes>();
   let open: Extract<Item, { kind: "user" | "assistant" | "error" | "note" }> | null = null;
   for (const e of events) {
     if (e.type === "message.delta") {
@@ -54,7 +57,17 @@ function buildView(events: ChatEvent[]): View {
       const tool = tools.get(e.id);
       if (tool) Object.assign(tool, { ok: e.ok, output: e.output });
     } else if (e.type === "tool.denied") view.items.push({ kind: "note", text: `${e.name} foi negado: o nível atual não permite.` });
-    else if (e.type === "error") view.items.push({ kind: "error", text: e.text });
+    else if (e.type === "changes") {
+      const item: Changes = { turn: e.turn, total: e.total, commands: e.commands, files: e.files, reverted: [], failed: {} };
+      changes.set(e.turn, item);
+      view.items.push({ kind: "changes", changes: item });
+    } else if (e.type === "changes.reverted") {
+      const item = changes.get(e.turn);
+      if (item) {
+        item.reverted = [...new Set([...item.reverted, ...e.done])];
+        item.failed = Object.fromEntries(e.failed.map((f) => [f.index, f.reason]));
+      }
+    } else if (e.type === "error") view.items.push({ kind: "error", text: e.text });
     else if (e.type === "turn.end" && e.stopped) view.items.push({ kind: "note", text: "Resposta interrompida." });
   }
   return view;
@@ -158,6 +171,17 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
     }
   }
 
+  async function revert(changes: Changes, files: number[] | null) {
+    if (!chat) return;
+    setError(null);
+    try {
+      await revertChat(id, chat, changes.turn, files);
+      setTurn((n) => n + 1);
+    } catch (err) {
+      setError(message(err, "Não foi possível falar com o PC."));
+    }
+  }
+
   function restart() {
     setChat(null);
     setEvents([]);
@@ -222,7 +246,8 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
         </div>
         {level === "full" && (
           <p role="status" className="leading-relaxed text-critical">
-            A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes.
+            A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. O que ela fizer por
+            comandos fora da pasta não dá para reverter.
           </p>
         )}
         {chat && session && <p className="truncate font-mono text-[11px] text-muted">Sessão {session}</p>}
@@ -243,7 +268,9 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           </p>
         )}
         {view.items.map((item, i) =>
-          item.kind === "tool" ? (
+          item.kind === "changes" ? (
+            <ChangesCard key={i} changes={item.changes} disabled={busy} onRevert={(files) => revert(item.changes, files)} />
+          ) : item.kind === "tool" ? (
             <details key={i} className="rounded-lg bg-surface-2 px-3 py-2 text-xs">
               <summary className="flex cursor-pointer items-center gap-2">
                 {item.ok === null && busy ? (

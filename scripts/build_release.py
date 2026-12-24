@@ -6,7 +6,7 @@ Passos:
 1. compila o app do celular e o painel do PC (Next.js, modo real) em app/out;
 2. gera dist/Paradgma/Paradgma.exe com o PyInstaller (uma pasta, sem console);
 3. compacta a versão portátil: release/Paradgma-<versão>-portable.zip;
-4. gera o instalador release/Paradgma-<versão>-setup.exe, se o Inno Setup 6
+4. gera o instalador release/Paradgma-<versão>-setup.exe, se o Inno Setup 6.7+
    (ISCC.exe) estiver instalado;
 5. escreve release/SHA256SUMS.txt.
 

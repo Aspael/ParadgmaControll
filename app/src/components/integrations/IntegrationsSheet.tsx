@@ -387,7 +387,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
             <ul className="space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
               <li className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                No chat, a IA só mexe nas pastas liberadas no PC e começa em só leitura.
+                No chat, a IA começa em só leitura e só mexe nas pastas liberadas no PC, a menos que você ligue o acesso completo nele.
               </li>
               <li className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-3.5 shrink-0 text-accent" />

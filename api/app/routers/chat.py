@@ -29,7 +29,7 @@ class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=chat_service.MAX_TEXT)
     chat: str | None = Field(default=None, max_length=40)
     model: str | None = Field(default=None, max_length=100)
-    level: Literal["read", "edit", "commands"] = "read"
+    level: Literal["read", "edit", "commands", "full"] = "read"
     folder: str | None = Field(default=None, max_length=260)
 
 
@@ -50,6 +50,22 @@ def events(
     """Long-polling: responde assim que houver evento novo."""
     try:
         return chat_service.read(device.id, integration_id, chat, after, wait)
+    except chat_service.ChatError as err:
+        raise HTTPException(err.status, str(err)) from None
+
+
+class RevertIn(BaseModel):
+    chat: str = Field(max_length=40)
+    turn: int = Field(ge=0)
+    files: list[int] | None = Field(default=None, min_length=1, max_length=chat_service.MAX_CHANGES)
+
+
+@router.post("/revert")
+def revert(integration_id: str, body: RevertIn, device: GrantedDevice) -> dict:
+    """Reverte os arquivos alterados numa resposta; files = posições na lista (vazio = todos)."""
+    _known(integration_id)
+    try:
+        return chat_service.revert(device.id, integration_id, body.chat, body.turn, body.files)
     except chat_service.ChatError as err:
         raise HTTPException(err.status, str(err)) from None
 

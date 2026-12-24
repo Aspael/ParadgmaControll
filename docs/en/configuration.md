@@ -43,6 +43,7 @@ Servers the API checks for the **Integrações** (Integrations) screen. Only add
 |---|---|---|
 | `allow_start` | `false` | `true` lets the phone start the OpenCode and Ollama servers. It can also be turned on in the PC panel, under **Configuração** (Settings). Applies right away, no restart |
 | `allow_commands` | `false` | `true` unlocks the **Arquivos e comandos** level in the chat: the AI runs commands on the PC when asked from the phone, which in practice gives control of the PC. Applies immediately |
+| `allow_full` | `false` | `true` unlocks the **Acesso completo ao PC** (full PC access) level in the chat: Claude Code, Codex and OpenCode read, change and delete files in any folder and run commands, without asking. It can also be turned on in the PC panel, under **Configuração** (Settings). Applies immediately |
 | `opencode_url` | `""` | The same address used in `opencode --server <URL>` |
 | `codex_url` | `""` | Codex server: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Ollama server. Empty = `http://127.0.0.1:11434` |

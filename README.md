@@ -156,6 +156,7 @@ Baixe o **instalador** (ou a versão portátil) na **[página de releases](https
 |---|---|
 | [Instalação e uso](docs/pt/instalacao.md) | Requisitos, instalação, comandos principais e configuração básica |
 | [Funcionalidades](docs/pt/funcionalidades.md) | O que cada tela faz, em detalhe |
+| [Chat com a IA](docs/pt/chat-ia.md) | Editar arquivos pelo celular, permissões e reverter |
 | [Tailscale](docs/pt/tailscale.md) | Acesso pelo celular de qualquer lugar, passo a passo |
 | [Comandos](docs/pt/comandos.md) | Todos os comandos `paradgma` |
 | [Configuração](docs/pt/configuracao.md) | Todas as opções do `api/config.toml` |

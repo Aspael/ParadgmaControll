@@ -23,6 +23,7 @@ EDITABLE: dict[str, tuple[object, ...] | type[str] | None] = {
     "terminal.enabled": None,
     "terminal.shell": ("cmd", "powershell"),
     "agents.allow_start": None,
+    "agents.allow_full": None,
     "agents.opencode_url": str,
     "agents.codex_url": str,
     "agents.ollama_url": str,

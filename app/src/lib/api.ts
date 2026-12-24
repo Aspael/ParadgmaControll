@@ -272,6 +272,10 @@ export async function removeWakeUrl(): Promise<WakeDevice> {
 
 // --- Chat com os programas de IA ---
 
+const demoChanges = (turn: number): ChatEvent => ({
+  type: "changes", turn, total: 2, commands: false,
+  files: [{ path: "notas.txt", kind: "modified", can: true }, { path: "lista.txt", kind: "created", can: true }],
+});
 const demoAiChat = { id: null as string | null, events: [] as ChatEvent[], busy: false };
 
 export async function getChatOptions(id: IntegrationId): Promise<ChatOptions> {
@@ -303,6 +307,7 @@ export async function sendChat(
       ..."Modo demonstração: nada foi enviado ao PC.".split(/(?<= )/).map((text): ChatEvent => ({ type: "message.delta", text })),
       { type: "message.end" },
       { type: "usage", used: 12_000, limit: 200_000, cost: 0.01, costKind: "estimated" },
+      ...(body.level === "read" ? [] : [demoChanges(demoAiChat.events.filter((e) => e.type === "changes").length)]),
       { type: "turn.end", ok: true, stopped: false },
     ];
     void (async () => {
@@ -333,6 +338,15 @@ export async function readChat(
 export async function stopChat(id: IntegrationId, chat: string): Promise<void> {
   if (isDemoMode()) return;
   return request(`/api/integrations/${id}/chat/stop`, { method: "POST", body: JSON.stringify({ chat }) });
+}
+
+/** files = posições na lista do evento "changes"; null = todos. O resultado chega como evento. */
+export async function revertChat(id: IntegrationId, chat: string, turn: number, files: number[] | null): Promise<void> {
+  if (isDemoMode()) {
+    demoAiChat.events.push({ type: "changes.reverted", turn, done: files ?? [0, 1], failed: [] });
+    return;
+  }
+  await request(`/api/integrations/${id}/chat/revert`, { method: "POST", body: JSON.stringify({ chat, turn, files }) });
 }
 
 export async function connectIntegration(id: IntegrationId, url: string): Promise<Integration> {

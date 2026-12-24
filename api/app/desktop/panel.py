@@ -125,7 +125,10 @@ class PanelApi:
                 "shell": settings.terminal.shell if settings else "cmd",
                 "codeMinutes": settings.terminal.code_minutes if settings else 5,
             },
-            "agents": {"allowStart": settings.agents.allow_start if settings else False},
+            "agents": {
+                "allowStart": settings.agents.allow_start if settings else False,
+                "allowFull": settings.agents.allow_full if settings else False,
+            },
             "pairingMinutes": settings.auth.pairing_code_minutes if settings else 5,
             "autostart": {
                 "supported": winreg_utils.autostart_supported(),

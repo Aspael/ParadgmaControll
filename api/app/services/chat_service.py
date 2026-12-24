@@ -2,7 +2,7 @@
 
 Cada programa responde do seu jeito; os adaptadores traduzem para:
   user.message · session.start · message.delta · message.end · tool.call ·
-  tool.result · tool.denied · usage · error · turn.end
+  tool.result · tool.denied · usage · changes · changes.reverted · error · turn.end
 
 - Claude Code: `claude -p --output-format stream-json --verbose --include-partial-messages`
 - Codex: `codex exec --json` (sem pedaços: cada mensagem chega inteira)
@@ -15,6 +15,8 @@ Segurança:
 - modelo, sessão e pasta são validados ou escolhidos de listas do PC;
 - LEVELS limita as ferramentas: "read" só lê, "edit" altera arquivos da pasta e
   "commands" (terminal) só existe com [agents] allow_commands = true;
+- "full" (o PC inteiro, sem perguntar) só existe com [agents] allow_full = true,
+  ligado no próprio PC: a API não tem rota para isso;
 - os conectores (MCP) do usuário no Claude Code ficam de fora.
 """
 
@@ -34,13 +36,15 @@ from typing import Any
 
 from app.core.config import ConfigError, data_dir, get_settings, load_settings
 from app.services import agents_service, history_service, session_adapters
+from app.services.undo_service import Undo, UndoError
 
 NAMES = {"claude_code": "Claude Code", "codex": "Codex", "opencode": "OpenCode", "ollama": "Ollama"}
 PROGRAMS = {"claude_code": "claude", "codex": "codex", "opencode": "opencode"}
-LEVELS = ("read", "edit", "commands")
+LEVELS = ("read", "edit", "commands", "full")
 MAX_TEXT = 8000
 MAX_EVENTS = 4000
 MAX_OUTPUT = 2000          # saída de ferramenta mostrada no celular
+MAX_CHANGES = 200          # arquivos alterados mostrados no celular
 MAX_TURNS = 2              # respostas ao mesmo tempo (memória do PC)
 TURN_SECONDS = 600
 TOOL_ROUNDS = 5            # idas e voltas de ferramenta no Ollama
@@ -69,6 +73,7 @@ class Chat:
         self.messages: list[dict] = []  # histórico do Ollama (os outros guardam a sessão)
         self.calls: set[str] = set()
         self.cost = 0.0
+        self.undo: Undo | None = None  # criado na primeira resposta que pode alterar arquivos
         self.events: list[dict] = []
         self.first = 0  # número do primeiro evento guardado
         self.changed = threading.Condition()
@@ -106,6 +111,18 @@ class Chat:
             return {"events": self.events[start - self.first:], "next": self.first + len(self.events), "busy": self.busy}
 
 
+def _track(chat: Chat, action: str, path: Any = None, **values: Any) -> None:
+    """Conta ao "reverter" o que a IA leu, alterou ou rodou."""
+    if chat.undo is None:
+        return
+    if action == "command":
+        chat.undo.commands = True
+    elif action == "read":
+        chat.undo.saw(path)
+    else:
+        chat.undo.wrote(path, **values)
+
+
 # --- Tradutores: uma linha do programa → eventos --------------------------------------
 
 def _input_text(value: Any) -> str:
@@ -138,9 +155,19 @@ def claude_line(chat: Chat, e: dict) -> None:
         elif event.get("type") == "message_stop":
             chat.emit("message.end")
     elif kind in ("assistant", "user"):
+        result = e.get("tool_use_result")
+        if isinstance(result, dict):
+            if isinstance(result.get("file"), dict):
+                _track(chat, "read", result["file"].get("filePath"))
+            elif "structuredPatch" in result:  # Edit e Write
+                original = result.get("originalFile")
+                _track(chat, "write", result.get("filePath"), created=result.get("type") == "create",
+                       original=original if isinstance(original, str) else None)
         content = (e.get("message") or {}).get("content")
         for block in content if isinstance(content, list) else []:
             if block.get("type") == "tool_use":  # o texto já chegou em pedaços
+                if block["name"] == "Bash":
+                    _track(chat, "command")
                 chat.tool_call(block["id"], block["name"], _input_text(block.get("input")))
             elif block.get("type") == "tool_result":
                 chat.tool_result(block["tool_use_id"], not block.get("is_error"), _result_text(block.get("content")))
@@ -181,6 +208,12 @@ def codex_line(chat: Chat, e: dict) -> None:
         elif what in ("command_execution", "file_change", "mcp_tool_call", "web_search"):
             files = [str(c.get("path")) for c in item.get("changes") or [] if isinstance(c, dict)]
             name = {"command_execution": "shell", "file_change": "apply_patch"}.get(what) or str(item.get("tool") or what)
+            if what == "command_execution":
+                _track(chat, "command")
+            elif what == "file_change" and done and item.get("status") not in ("failed", "declined"):
+                for change in item.get("changes") or []:
+                    if isinstance(change, dict):
+                        _track(chat, "write", change.get("path"), created=change.get("kind") == "add")
             # O número do item recomeça a cada resposta: o turno entra no id.
             call_id = f"{len(chat.messages)}-{call_id}"
             chat.tool_call(call_id, name, item.get("command") or ", ".join(files) or item.get("query") or "")
@@ -200,6 +233,14 @@ def opencode_line(chat: Chat, e: dict) -> None:
         state = part.get("state") or {}
         chat.tool_call(str(part.get("id")), str(part.get("tool")), _input_text(state.get("input")))
         ok = state.get("status") == "completed"
+        tool, values = part.get("tool"), state.get("input") if isinstance(state.get("input"), dict) else {}
+        path = values.get("path") or values.get("filePath")
+        if tool in ("bash", "shell"):
+            _track(chat, "command")
+        elif ok and tool == "read":
+            _track(chat, "read", path)
+        elif ok and tool in ("edit", "write"):
+            _track(chat, "write", path, created=str(state.get("output")).startswith("Created"))
         chat.tool_result(str(part.get("id")), ok, state.get("output") if ok else state.get("error") or "")
     elif kind == "step_finish":
         tokens = part.get("tokens") or {}
@@ -222,6 +263,7 @@ def _work_dir() -> Path:
 
 
 CLAUDE_TOOLS = {"read": "Read,Glob,Grep", "edit": "Read,Glob,Grep,Edit,Write", "commands": "Read,Glob,Grep,Edit,Write,Bash"}
+CLAUDE_TOOLS["full"] = CLAUDE_TOOLS["commands"]
 
 
 def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
@@ -235,6 +277,8 @@ def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str]
     ]
     if level == "commands":
         args += ["--allowedTools", "Bash"]
+    elif level == "full":  # liberadas sem caminho: valem fora da pasta da conversa
+        args += ["--allowedTools", CLAUDE_TOOLS["full"]]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -244,8 +288,8 @@ def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str]
 
 def codex_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
     # O Codex sempre tem shell, mas dentro do sandbox: em "read" ele não escreve nada.
-    args = ["exec", "--json", "--skip-git-repo-check", "-c", "approval_policy=never",
-            "--sandbox", "read-only" if level == "read" else "workspace-write"]
+    sandbox = {"read": "read-only", "full": "danger-full-access"}.get(level, "workspace-write")
+    args = ["exec", "--json", "--skip-git-repo-check", "-c", "approval_policy=never", "--sandbox", sandbox]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -256,6 +300,7 @@ def codex_command(chat: Chat, model: str | None, level: str) -> tuple[list[str],
 OPENCODE_ACTIONS = {"read": ("read", "glob", "grep", "list")}
 OPENCODE_ACTIONS["edit"] = (*OPENCODE_ACTIONS["read"], "edit", "write")
 OPENCODE_ACTIONS["commands"] = (*OPENCODE_ACTIONS["edit"], "shell", "bash")
+OPENCODE_ACTIONS["full"] = (*OPENCODE_ACTIONS["commands"], "external_directory")
 
 
 def opencode_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
@@ -448,18 +493,19 @@ def folders() -> dict[str, Path]:
     return found
 
 
-def commands_allowed() -> bool:
-    """[agents] allow_commands do config.toml, lido na hora (vale sem reiniciar)."""
+def _unlocked() -> list[str]:
+    """Níveis liberados em [agents] do config.toml, lido na hora (vale sem reiniciar)."""
     try:
-        return load_settings().agents.allow_commands
+        agents = load_settings().agents
     except ConfigError:
-        return False
+        return []
+    return [level for level, on in (("commands", agents.allow_commands), ("full", agents.allow_full)) if on]
 
 
 def levels(integration_id: str) -> list[str]:
     if integration_id == "ollama":
         return ["read"]
-    return list(LEVELS if commands_allowed() else LEVELS[:2])
+    return [*LEVELS[:2], *_unlocked()]
 
 
 _models: dict[str, tuple[float, list[str]]] = {}
@@ -504,7 +550,7 @@ def options(integration_id: str) -> dict:
             reason = "Inicie o Ollama e baixe um modelo no PC, por exemplo: ollama pull qwen3:4b"
     return {
         "ready": reason is None, "reason": reason, "models": found, "levels": levels(integration_id),
-        "folders": list(folders()), "commandsLocked": integration_id != "ollama" and not commands_allowed(),
+        "folders": list(folders()), "commandsLocked": integration_id != "ollama" and not _unlocked(),
     }
 
 
@@ -538,6 +584,7 @@ def send(device_id: str, integration_id: str, chat_id: str | None, text: str, mo
         raise ChatError(422, "Nome de modelo inválido.")
     if level not in levels(integration_id):
         raise ChatError(403, "Esse nível está desligado no PC.")
+    replaced = None
     with _lock:
         if chat_id:
             chat = _get(device_id, integration_id, chat_id)
@@ -548,6 +595,7 @@ def send(device_id: str, integration_id: str, chat_id: str | None, text: str, mo
             old = _chats.get((device_id, integration_id))
             if old and old.busy:
                 raise ChatError(409, "Pare a resposta atual antes de começar outra conversa.")
+            replaced = old
             chat = Chat(device_id, integration_id, path)
         if chat.busy:
             raise ChatError(409, "Espere a resposta atual terminar ou toque em parar.")
@@ -555,8 +603,11 @@ def send(device_id: str, integration_id: str, chat_id: str | None, text: str, mo
             raise ChatError(429, "O PC já está respondendo em outras conversas. Aguarde.")
         _chats[(device_id, integration_id)] = chat
         chat.busy, chat.stopping = True, False
+    if replaced and replaced.undo:
+        replaced.undo.close()
     # O texto da conversa não vai para o histórico, só o fato de ter havido uma.
-    labels = {"read": "só leitura", "edit": "editar arquivos", "commands": "arquivos e comandos"}
+    labels = {"read": "só leitura", "edit": "editar arquivos", "commands": "arquivos e comandos",
+              "full": "acesso completo ao PC"}
     task = history_service.record(device_id, f"Chat com {NAMES[integration_id]} ({labels[level]})")
     chat.emit("user.message", text=text)
     threading.Thread(target=_turn, args=(chat, text, model, level, task), name="chat-turn", daemon=True).start()
@@ -564,18 +615,28 @@ def send(device_id: str, integration_id: str, chat_id: str | None, text: str, mo
 
 
 def _turn(chat: Chat, text: str, model: str | None, level: str, task: str) -> None:
-    error = None
+    error, tracking = None, False
     try:
         if chat.integration_id == "ollama":
             _run_ollama(chat, text, model, level)
         else:
             if chat.integration_id == "codex":
                 chat.messages.append({})  # conta as respostas (ids dos itens)
+            if level != "read":
+                if chat.undo is None:
+                    chat.undo = Undo(chat.folder, _work_dir() / "undo" / chat.id)
+                chat.undo.begin()
+                tracking = True
             _run_cli(chat, text, model, level)
     except ChatError as err:
         error = str(err)
     except Exception:  # noqa: BLE001 - a conversa não pode ficar presa em "respondendo"
         error = "Erro inesperado ao falar com o programa."
+    if tracking:
+        try:
+            _emit_changes(chat)
+        except Exception:  # noqa: BLE001 - a resposta vale mesmo sem a lista
+            chat.emit("error", text="Não foi possível listar os arquivos alterados. Esta resposta não pode ser revertida.")
     if chat.stopping:
         history_service.finish(task, "cancelled", "Interrompido no celular.")
     else:
@@ -585,6 +646,38 @@ def _turn(chat: Chat, text: str, model: str | None, level: str, task: str) -> No
     with chat.changed:
         chat.busy = False
     chat.emit("turn.end", ok=error is None and not chat.stopping, stopped=chat.stopping)
+
+
+def _emit_changes(chat: Chat) -> None:
+    changes = chat.undo.finish()
+    if changes:
+        chat.emit(
+            "changes", turn=len(chat.undo.turns) - 1, total=len(changes), commands=chat.undo.commands,
+            files=[{"path": chat.undo.label(c.path), "kind": c.kind, "can": c.can} for c in changes[:MAX_CHANGES]])
+
+
+def revert(device_id: str, integration_id: str, chat_id: str, turn: int, files: list[int] | None) -> dict:
+    """Volta os arquivos de uma resposta (todos ou só os escolhidos)."""
+    with _lock:
+        chat = _get(device_id, integration_id, chat_id)
+        if chat.busy:
+            raise ChatError(409, "Espere a resposta atual terminar ou toque em parar.")
+        if chat.undo is None:
+            raise ChatError(404, "Essas mudanças não existem mais.")
+        chat.busy = True  # nenhuma resposta começa no meio
+    try:
+        done, failed = chat.undo.revert(turn, files)
+        history_service.finish(
+            history_service.record(device_id, f"Reverter mudanças do {NAMES[integration_id]}"),
+            "completed" if done or not failed else "failed",
+            f"{len(done)} arquivo(s) revertido(s), {len(failed)} não.")
+        chat.emit("changes.reverted", turn=turn, done=done, failed=failed)
+        return {"done": done, "failed": failed}
+    except UndoError as err:
+        raise ChatError(404, str(err)) from None
+    finally:
+        with chat.changed:
+            chat.busy = False
 
 
 def read(device_id: str, integration_id: str, chat_id: str, after: int, wait: float) -> dict:
@@ -604,5 +697,7 @@ def stop_all() -> None:
         chat.stopping = True
         if chat.proc:
             agents_service._kill_tree(chat.proc)
+        if chat.undo:
+            chat.undo.close()
     _chats.clear()
     _models.clear()

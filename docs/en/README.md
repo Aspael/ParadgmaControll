@@ -8,6 +8,7 @@ Start with the [project README](../../README.en.md). Then pick what you need:
 |---|---|
 | Install it and get started | [Installation and use](installation.md) |
 | Know what each screen does | [Features](features.md) |
+| Edit files with the AI from my phone and revert | [AI chat](ai-chat.md) |
 | See every `paradgma` command | [Commands](commands.md) |
 | Change port, AI, network or agents | [Configuration (`api/config.toml`)](configuration.md) |
 | Use it from my phone, anywhere | [Tailscale](tailscale.md) |

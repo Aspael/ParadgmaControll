@@ -262,10 +262,12 @@ def test_internal_commands_run_window_modules(monkeypatch: pytest.MonkeyPatch) -
     assert called == ["indicator"]
 
 
-def test_allow_start_applies_without_restart(isolated: Path, api: PanelApi) -> None:
-    assert api.status()["agents"] == {"allowStart": False}
-    assert api.set_option("agents.allow_start", True) == {"restartNeeded": False}
-    assert api.status()["agents"] == {"allowStart": True}
+@pytest.mark.parametrize(("option", "field"), [("allow_start", "allowStart"), ("allow_full", "allowFull")])
+def test_agent_switches_apply_without_restart(isolated: Path, api: PanelApi, option: str, field: str) -> None:
+    off = {"allowStart": False, "allowFull": False}
+    assert api.status()["agents"] == off
+    assert api.set_option(f"agents.{option}", True) == {"restartNeeded": False}
+    assert api.status()["agents"] == {**off, field: True}
 
 
 def test_no_console_window_from_the_exe() -> None:

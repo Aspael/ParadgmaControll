@@ -1,8 +1,15 @@
-## Novidades da 0.3.0
+## Novidades da 0.3.1
+
+- **Reverter:** quando a IA do chat muda arquivos, a resposta mostra a lista do que foi criado, alterado ou apagado, com o botão **Reverter** para voltar tudo ou só alguns arquivos.
+- **Acesso completo ao PC:** novo nível de permissão no chat, para o Claude Code, o Codex e o OpenCode. A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. Vem **desligado** e só se liga no PC, em **Configuração › Integrações**.
+
+O Reverter não cobre tudo, como o que comandos mudam fora da pasta escolhida, e não substitui um backup. Veja o [guia do chat](https://github.com/Aspael/ParadgmaControll/blob/v0.3.1/docs/pt/chat-ia.md).
+
+Instale por cima: aparelhos e configurações continuam salvos. Quem está na 0.1.0 ou na 0.2.0 não recebe aviso e precisa baixar manualmente.
+
+### Já na 0.3.0
 
 - **Aviso de versão nova:** quando sair uma versão, o Início mostra um aviso com o botão **Baixar**, e a bandeja avisa uma vez. A consulta ao GitHub é feita uma vez por dia, não envia dados do PC e pode ser desligada em **Configuração › Este PC**.
-
-Quem está na 0.1.0 ou na 0.2.0 precisa baixar esta versão manualmente. Instale por cima: aparelhos e configurações continuam salvos.
 
 ### Já na 0.2.0
 
@@ -30,4 +37,4 @@ Requisitos: Windows 10 ou 11 (64 bits) com o WebView2, que já vem no Windows 11
 
 ---
 
-**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.3.0: the panel tells you when a new version is available. Since 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.
+**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.3.1: revert the files the AI changed in the chat, and an optional full PC access level (off by default, turned on only at the PC). Since 0.3.0: the panel tells you when a new version is available. Since 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.

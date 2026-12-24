@@ -587,6 +587,11 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
             <p>
               Com a opção ligada, aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado
               se não usa.
+              <br />
+              <br />
+              Com o acesso completo, o chat do celular ganha o nível &quot;Acesso completo ao PC&quot;: o Claude Code, o Codex e o
+              OpenCode podem ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. Só
+              aparelhos liberados com o código usam o chat.
             </p>
           }
         >
@@ -598,6 +603,16 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                 void setOption("agents.allow_start", on, on ? "O celular pode iniciar servidores." : "Início pelo celular desligado.")
               }
               label="Iniciar servidores pelo celular"
+            />
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-4">
+            <p className="text-sm">Acesso completo da IA ao PC</p>
+            <Switch
+              checked={status.agents.allowFull}
+              onChange={(on: boolean) =>
+                void setOption("agents.allow_full", on, on ? "A IA do chat pode acessar o PC inteiro." : "Acesso completo desligado.")
+              }
+              label="Acesso completo da IA ao PC"
             />
           </div>
         </Card>

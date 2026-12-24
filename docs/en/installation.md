@@ -58,11 +58,44 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
    - **Terminal remoto** (remote terminal): on/off and the password when the phone asks for access (the tray notifies you);
    - **Configuração** (settings): AI provider and key, terminal, start with Windows, theme and shortcuts to `config.toml` and the logs.
 
-**Uninstalling:** Windows Settings › Apps › Installed apps › Paradgma. The program, its shortcuts and the Windows startup entry are removed; `config.toml` and the paired devices stay in `%APPDATA%\Paradgma`. To erase everything, delete that folder afterwards.
-
 Closing the window only hides the panel: Paradgma stays in the tray. To quit: right-click the icon › **Sair** (Quit).
 
 `Paradgma.exe` also accepts the same `paradgma` commands in a terminal, for example `Paradgma.exe pair` or `Paradgma.exe devices`.
+
+#### Installer screens
+
+The installer follows the Windows light or dark theme and is also available in English (the screenshots are in Portuguese).
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-01-boas-vindas.webp" width="400" alt="Welcome"><br><sub>Welcome</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-02-atalhos.webp" width="400" alt="Shortcuts and Windows startup"><br><sub>Shortcuts and Windows startup</sub></td>
+</tr>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-04-instalando-programas.webp" width="400" alt="Installing, with the feature tour"><br><sub>Installing, with the feature tour</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-05-tudo-pronto.webp" width="400" alt="All set"><br><sub>All set</sub></td>
+</tr>
+</table>
+
+In the dark theme:
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/escuro-01-boas-vindas.webp" width="400" alt="Welcome (dark theme)"><br><sub>Welcome (dark theme)</sub></td>
+  <td align="center" width="50%"><img src="../../print/escuro-05-tudo-pronto.webp" width="400" alt="All set (dark theme)"><br><sub>All set (dark theme)</sub></td>
+</tr>
+</table>
+
+#### Uninstalling
+
+Windows Settings › Apps › Installed apps › Paradgma. The program, its shortcuts and the Windows startup entry are removed; `config.toml` and the paired devices stay in `%APPDATA%\Paradgma`. To erase everything, delete that folder afterwards.
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-06-desinstalar.webp" width="400" alt="Confirmation"><br><sub>Confirmation</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-08-ate-a-proxima.webp" width="400" alt="See you next time!"><br><sub>See you next time!</sub></td>
+</tr>
+</table>
 
 ### From source
 

@@ -29,7 +29,7 @@ class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=chat_service.MAX_TEXT)
     chat: str | None = Field(default=None, max_length=40)
     model: str | None = Field(default=None, max_length=100)
-    level: Literal["read", "edit", "commands"] = "read"
+    level: Literal["read", "edit", "commands", "full"] = "read"
     folder: str | None = Field(default=None, max_length=260)
 
 

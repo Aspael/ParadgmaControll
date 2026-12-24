@@ -12,6 +12,7 @@ const LEVEL: Record<ChatLevel, string> = {
   read: "Só leitura",
   edit: "Editar arquivos",
   commands: "Arquivos e comandos",
+  full: "Acesso completo ao PC",
 };
 
 type Item =
@@ -219,6 +220,11 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             </label>
           )}
         </div>
+        {level === "full" && (
+          <p role="status" className="leading-relaxed text-critical">
+            A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes.
+          </p>
+        )}
         {chat && session && <p className="truncate font-mono text-[11px] text-muted">Sessão {session}</p>}
       </header>
 
@@ -230,8 +236,8 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
               : "Peça algo sobre os arquivos da pasta escolhida."}
             {options.commandsLocked && (
               <span className="mt-2 block text-xs">
-                Rodar comandos está desligado. Para liberar, use <span className="font-mono text-text">allow_commands = true</span> em{" "}
-                <span className="font-mono text-text">[agents]</span> no config.toml do PC.
+                A IA só alcança a pasta escolhida. Para liberar o PC inteiro, ligue Acesso completo da IA no painel do PC, em
+                Configuração.
               </span>
             )}
           </p>

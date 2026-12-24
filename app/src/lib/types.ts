@@ -191,8 +191,8 @@ export type ChatEvent =
   | { type: "error"; text: string }
   | { type: "turn.end"; ok: boolean; stopped: boolean };
 
-/** read = só lê; edit = altera arquivos da pasta; commands = também roda comandos. */
-export type ChatLevel = "read" | "edit" | "commands";
+/** read = só lê; edit = altera arquivos da pasta; commands = também roda comandos; full = o PC inteiro. */
+export type ChatLevel = "read" | "edit" | "commands" | "full";
 
 export interface ChatOptions {
   ready: boolean;
@@ -200,7 +200,7 @@ export interface ChatOptions {
   models: string[];
   levels: ChatLevel[];
   folders: string[];
-  /** Comandos existem neste programa, mas estão desligados no config.toml do PC. */
+  /** Este programa aceita comandos e acesso completo, mas os dois estão desligados no PC. */
   commandsLocked: boolean;
   current: { id: string; sessionId: string | null; folder: string | null; busy: boolean } | null;
 }

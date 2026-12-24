@@ -14,7 +14,7 @@ export type DesktopStatus = {
   mode: "tailscale" | "local" | "lan" | null;
   ai: { provider: "" | "openai" | "anthropic"; keyVar: string | null; keyConfigured: boolean };
   terminal: { enabled: boolean; shell: "cmd" | "powershell"; codeMinutes: number };
-  agents: { allowStart: boolean };
+  agents: { allowStart: boolean; allowFull: boolean };
   pairingMinutes: number;
   autostart: { supported: boolean; enabled: boolean };
   theme: string;
@@ -67,7 +67,7 @@ export type TerminalCode = {
   shell: string;
 };
 
-export type EditableOption = "ai.provider" | "terminal.enabled" | "terminal.shell" | "agents.allow_start";
+export type EditableOption = "ai.provider" | "terminal.enabled" | "terminal.shell" | "agents.allow_start" | "agents.allow_full";
 
 export type DesktopApi = {
   status(): Promise<DesktopStatus>;

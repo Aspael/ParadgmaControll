@@ -15,6 +15,8 @@ Segurança:
 - modelo, sessão e pasta são validados ou escolhidos de listas do PC;
 - LEVELS limita as ferramentas: "read" só lê, "edit" altera arquivos da pasta e
   "commands" (terminal) só existe com [agents] allow_commands = true;
+- "full" (o PC inteiro, sem perguntar) só existe com [agents] allow_full = true,
+  ligado no próprio PC: a API não tem rota para isso;
 - os conectores (MCP) do usuário no Claude Code ficam de fora.
 """
 
@@ -37,7 +39,7 @@ from app.services import agents_service, history_service, session_adapters
 
 NAMES = {"claude_code": "Claude Code", "codex": "Codex", "opencode": "OpenCode", "ollama": "Ollama"}
 PROGRAMS = {"claude_code": "claude", "codex": "codex", "opencode": "opencode"}
-LEVELS = ("read", "edit", "commands")
+LEVELS = ("read", "edit", "commands", "full")
 MAX_TEXT = 8000
 MAX_EVENTS = 4000
 MAX_OUTPUT = 2000          # saída de ferramenta mostrada no celular
@@ -222,6 +224,7 @@ def _work_dir() -> Path:
 
 
 CLAUDE_TOOLS = {"read": "Read,Glob,Grep", "edit": "Read,Glob,Grep,Edit,Write", "commands": "Read,Glob,Grep,Edit,Write,Bash"}
+CLAUDE_TOOLS["full"] = CLAUDE_TOOLS["commands"]
 
 
 def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
@@ -235,6 +238,8 @@ def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str]
     ]
     if level == "commands":
         args += ["--allowedTools", "Bash"]
+    elif level == "full":  # liberadas sem caminho: valem fora da pasta da conversa
+        args += ["--allowedTools", CLAUDE_TOOLS["full"]]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -244,8 +249,8 @@ def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str]
 
 def codex_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
     # O Codex sempre tem shell, mas dentro do sandbox: em "read" ele não escreve nada.
-    args = ["exec", "--json", "--skip-git-repo-check", "-c", "approval_policy=never",
-            "--sandbox", "read-only" if level == "read" else "workspace-write"]
+    sandbox = {"read": "read-only", "full": "danger-full-access"}.get(level, "workspace-write")
+    args = ["exec", "--json", "--skip-git-repo-check", "-c", "approval_policy=never", "--sandbox", sandbox]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -256,6 +261,7 @@ def codex_command(chat: Chat, model: str | None, level: str) -> tuple[list[str],
 OPENCODE_ACTIONS = {"read": ("read", "glob", "grep", "list")}
 OPENCODE_ACTIONS["edit"] = (*OPENCODE_ACTIONS["read"], "edit", "write")
 OPENCODE_ACTIONS["commands"] = (*OPENCODE_ACTIONS["edit"], "shell", "bash")
+OPENCODE_ACTIONS["full"] = (*OPENCODE_ACTIONS["commands"], "external_directory")
 
 
 def opencode_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
@@ -448,18 +454,19 @@ def folders() -> dict[str, Path]:
     return found
 
 
-def commands_allowed() -> bool:
-    """[agents] allow_commands do config.toml, lido na hora (vale sem reiniciar)."""
+def _unlocked() -> list[str]:
+    """Níveis liberados em [agents] do config.toml, lido na hora (vale sem reiniciar)."""
     try:
-        return load_settings().agents.allow_commands
+        agents = load_settings().agents
     except ConfigError:
-        return False
+        return []
+    return [level for level, on in (("commands", agents.allow_commands), ("full", agents.allow_full)) if on]
 
 
 def levels(integration_id: str) -> list[str]:
     if integration_id == "ollama":
         return ["read"]
-    return list(LEVELS if commands_allowed() else LEVELS[:2])
+    return [*LEVELS[:2], *_unlocked()]
 
 
 _models: dict[str, tuple[float, list[str]]] = {}
@@ -504,7 +511,7 @@ def options(integration_id: str) -> dict:
             reason = "Inicie o Ollama e baixe um modelo no PC, por exemplo: ollama pull qwen3:4b"
     return {
         "ready": reason is None, "reason": reason, "models": found, "levels": levels(integration_id),
-        "folders": list(folders()), "commandsLocked": integration_id != "ollama" and not commands_allowed(),
+        "folders": list(folders()), "commandsLocked": integration_id != "ollama" and not _unlocked(),
     }
 
 
@@ -556,7 +563,8 @@ def send(device_id: str, integration_id: str, chat_id: str | None, text: str, mo
         _chats[(device_id, integration_id)] = chat
         chat.busy, chat.stopping = True, False
     # O texto da conversa não vai para o histórico, só o fato de ter havido uma.
-    labels = {"read": "só leitura", "edit": "editar arquivos", "commands": "arquivos e comandos"}
+    labels = {"read": "só leitura", "edit": "editar arquivos", "commands": "arquivos e comandos",
+              "full": "acesso completo ao PC"}
     task = history_service.record(device_id, f"Chat com {NAMES[integration_id]} ({labels[level]})")
     chat.emit("user.message", text=text)
     threading.Thread(target=_turn, args=(chat, text, model, level, task), name="chat-turn", daemon=True).start()

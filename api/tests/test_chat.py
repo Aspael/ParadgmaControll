@@ -183,6 +183,26 @@ def test_commands_only_when_allowed_on_pc(granted: TestClient, program: dict, is
     assert args[args.index("--allowedTools") + 1] == "Bash"
 
 
+def test_full_access_only_when_allowed_on_pc(granted: TestClient, program: dict, isolated_config: Path) -> None:
+    assert post(granted, level="full").status_code == 403
+    isolated_config.write_text("[agents]\nallow_commands = true\n", encoding="utf-8")
+    assert post(granted, level="full").status_code == 403  # comandos não liberam o PC inteiro
+    isolated_config.write_text("[agents]\nallow_full = true\n", encoding="utf-8")
+    out = granted.get("/api/integrations/claude_code/chat").json()
+    assert out["levels"] == ["read", "edit", "full"] and out["commandsLocked"] is False
+    assert post(granted, "ollama", level="full", model="qwen3:4b").status_code == 403
+
+    for integration, lines in (("claude_code", CLAUDE), ("codex", CODEX), ("opencode", OPENCODE)):
+        program["lines"] = lines
+        collect(granted, post(granted, integration, level="full").json()["id"], integration)
+    claude, codex, opencode = program["calls"]
+    assert claude[0][claude[0].index("--allowedTools") + 1] == "Read,Glob,Grep,Edit,Write,Bash"
+    assert codex[0][codex[0].index("--sandbox") + 1] == "danger-full-access"
+    rules = json.loads(opencode[2]["OPENCODE_CONFIG_CONTENT"])
+    assert rules["permission"]["external_directory"] == "allow" and rules["permission"]["bash"] == "allow"
+    assert "acesso completo" in json.dumps(granted.get("/api/tasks").json(), ensure_ascii=False)
+
+
 def test_invalid_input(granted: TestClient, program: dict) -> None:
     for bad in ("--dangerously-skip-permissions", "x & calc", "a b", ""):
         assert post(granted, model=bad).status_code == (200 if bad == "" else 422), bad

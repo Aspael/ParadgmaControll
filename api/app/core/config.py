@@ -180,6 +180,8 @@ class AgentsConfig(_Section):
     allow_start: bool = False
     # Deixa o chat do celular rodar comandos no PC (nível "arquivos e comandos").
     allow_commands: bool = False
+    # Deixa o chat do celular alcançar o PC inteiro (nível "acesso completo"). Só se liga no PC.
+    allow_full: bool = False
     opencode_url: str = ""   # endereço do "opencode --server"
     codex_url: str = ""      # ex.: ws://127.0.0.1:4500 ("codex app-server --listen")
     ollama_url: str = ""     # vazio = http://127.0.0.1:11434

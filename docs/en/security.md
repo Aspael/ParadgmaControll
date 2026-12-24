@@ -289,8 +289,9 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 
 - Needs a device unlocked with the PC code. The text goes through the program's standard input, never the command line, and is not kept in Paradgma's history (each program keeps its own session).
 - **Levels:** read-only (default), edit files and, only with `[agents] allow_commands = true`, commands. Whatever the level does not allow is denied, without asking on the phone.
-- **Folders:** the phone can only choose among those in `[permissions]`. Claude Code and OpenCode are confined to the folder. **Codex** relies on its sandbox: in read-only it cannot write, but it can run read commands and read files **outside** the folder.
-- In Claude Code and OpenCode, reading `.env` files directly is denied. Claude Code connectors (MCP), such as e-mail and calendar, are left out.
+- **Full PC access:** a separate level, off by default. It can only be allowed on the PC (panel or `[agents] allow_full`); the API has no route to turn it on. With it the AI can do whatever your Windows user can, in any folder and without asking, and there is no undo. Malicious text in a file it reads may try to give the AI orders, so turn it on only when needed. Each use goes into the history, without the conversation text.
+- **Folders:** the phone can only choose among those in `[permissions]`. Claude Code and OpenCode are confined to the folder in the read-only and edit files levels. **Codex** relies on its sandbox: in read-only it cannot write, but it can run read commands and read files **outside** the folder.
+- In Claude Code and OpenCode, reading `.env` files directly is denied (with commands or full access, a command can still read them). Claude Code connectors (MCP), such as e-mail and calendar, are left out.
 - What is read goes to the provider of the chosen model; only Ollama runs everything on the PC. Ollama's tools are three fixed queries without arguments.
 - At most two answers at a time, limited to 10 minutes each.
 

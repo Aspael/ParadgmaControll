@@ -289,8 +289,9 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 
 - Exige o aparelho liberado com o código do PC. O texto vai pela entrada padrão do programa, nunca na linha de comando, e não fica no histórico do Paradgma (cada programa guarda a própria sessão).
 - **Níveis:** só leitura (padrão), editar arquivos e, só com `[agents] allow_commands = true`, comandos. O que o nível não permite é negado, sem pergunta no celular.
-- **Pastas:** o celular só escolhe entre as de `[permissions]`. Claude Code e OpenCode ficam presos à pasta. O **Codex** protege por sandbox: em só leitura ele não escreve, mas pode rodar comandos de leitura e ler arquivos **fora** da pasta.
-- No Claude Code e no OpenCode a leitura direta de `.env` é negada. Os conectores (MCP) do Claude Code, como e-mail e agenda, ficam de fora.
+- **Acesso completo ao PC:** nível à parte, desligado por padrão. Só se libera no PC (painel ou `[agents] allow_full`); a API não tem rota para ligar essa opção. Com ele a IA faz o que o seu usuário do Windows pode fazer, em qualquer pasta e sem perguntar, e não há desfazer. Um texto malicioso num arquivo lido pode tentar dar ordens à IA, então ligue só quando precisar. Cada uso fica no Histórico, sem o texto da conversa.
+- **Pastas:** o celular só escolhe entre as de `[permissions]`. Claude Code e OpenCode ficam presos à pasta nos níveis só leitura e editar arquivos. O **Codex** protege por sandbox: em só leitura ele não escreve, mas pode rodar comandos de leitura e ler arquivos **fora** da pasta.
+- No Claude Code e no OpenCode a leitura direta de `.env` é negada (com comandos ou acesso completo, um comando ainda pode ler). Os conectores (MCP) do Claude Code, como e-mail e agenda, ficam de fora.
 - O conteúdo lido vai para o provedor do modelo escolhido; só o Ollama roda tudo no PC. As ferramentas do Ollama são três consultas fixas, sem argumentos.
 - No máximo duas respostas ao mesmo tempo, com limite de 10 minutos cada.
 

@@ -58,6 +58,8 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
    - **Terminal remoto** (remote terminal): on/off and the password when the phone asks for access (the tray notifies you);
    - **Configuração** (settings): AI provider and key, terminal, start with Windows, theme and shortcuts to `config.toml` and the logs.
 
+**Uninstalling:** Windows Settings › Apps › Installed apps › Paradgma. The program, its shortcuts and the Windows startup entry are removed; `config.toml` and the paired devices stay in `%APPDATA%\Paradgma`. To erase everything, delete that folder afterwards.
+
 Closing the window only hides the panel: Paradgma stays in the tray. To quit: right-click the icon › **Sair** (Quit).
 
 `Paradgma.exe` also accepts the same `paradgma` commands in a terminal, for example `Paradgma.exe pair` or `Paradgma.exe devices`.
@@ -143,7 +145,7 @@ Paradgma/
 │   ├── pt/         # Documentation in Portuguese
 │   ├── en/         # Documentation in English
 │   └── assets/     # Banner, animation and screenshots
-├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec) and installer (installer.iss)
+├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec), installer (installer.iss) and its images
 ├── scripts/
 │   ├── run.mjs           # npm run dev / npm start
 │   └── build_release.py  # builds the .exe, the portable .zip and the installer
@@ -159,6 +161,8 @@ From the project root, with uv and Node.js:
 uv run --project api --extra desktop --group build python scripts/build_release.py
 ```
 
-It creates `dist/Paradgma/Paradgma.exe` and, in `release/`, `Paradgma-<version>-portable.zip`, `SHA256SUMS.txt` and the installer `Paradgma-<version>-setup.exe` (the latter only with [Inno Setup 6](https://jrsoftware.org/isdl.php) installed). `--skip-web` reuses the already built `app/out`.
+It creates `dist/Paradgma/Paradgma.exe` and, in `release/`, `Paradgma-<version>-portable.zip`, `SHA256SUMS.txt` and the installer `Paradgma-<version>-setup.exe` (the latter only with [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 or newer). `--skip-web` reuses the already built `app/out`.
 
-To publish: bump `__version__` in `api/app/__init__.py`, create the tag (`git tag v0.3.1`) and push it (`git push origin v0.3.1`). The **Release** GitHub Actions workflow runs the tests, builds everything on Windows and publishes the release page with the files. Run by hand (Actions › Release › Run workflow), it only builds: the files are under *Artifacts*.
+The images of the install and uninstall screens live in `packaging/installer/`. Only when changing the art, regenerate them with Chrome or Edge installed: `uv run --project api --extra desktop python scripts/build_installer_art.py`.
+
+To publish: bump `__version__` in `api/app/__init__.py`, create the tag (`git tag v0.3.2`) and push it (`git push origin v0.3.2`). The **Release** GitHub Actions workflow runs the tests, builds everything on Windows and publishes the release page with the files. Run by hand (Actions › Release › Run workflow), it only builds: the files are under *Artifacts*.

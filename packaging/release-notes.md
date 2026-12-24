@@ -1,11 +1,18 @@
-## Novidades da 0.3.1
+## Novidades da 0.3.2
+
+- **Instalação nova:** o instalador mostra o que dá para fazer com o Paradgma, apresenta as funcionalidades enquanto instala e termina com os passos para conectar o celular. Acompanha o tema claro ou escuro do Windows.
+- **Desinstalação nova:** telas próprias, que explicam o que sai e o que continua salvo, com um "Até a próxima!" no fim.
+
+O programa em si é o mesmo da 0.3.1.
+
+Instale por cima: aparelhos e configurações continuam salvos. Quem está na 0.1.0 ou na 0.2.0 não recebe aviso e precisa baixar manualmente.
+
+### Já na 0.3.1
 
 - **Reverter:** quando a IA do chat muda arquivos, a resposta mostra a lista do que foi criado, alterado ou apagado, com o botão **Reverter** para voltar tudo ou só alguns arquivos.
 - **Acesso completo ao PC:** novo nível de permissão no chat, para o Claude Code, o Codex e o OpenCode. A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. Vem **desligado** e só se liga no PC, em **Configuração › Integrações**.
 
 O Reverter não cobre tudo, como o que comandos mudam fora da pasta escolhida, e não substitui um backup. Veja o [guia do chat](https://github.com/Aspael/ParadgmaControll/blob/v0.3.1/docs/pt/chat-ia.md).
-
-Instale por cima: aparelhos e configurações continuam salvos. Quem está na 0.1.0 ou na 0.2.0 não recebe aviso e precisa baixar manualmente.
 
 ### Já na 0.3.0
 
@@ -37,4 +44,4 @@ Requisitos: Windows 10 ou 11 (64 bits) com o WebView2, que já vem no Windows 11
 
 ---
 
-**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.3.1: revert the files the AI changed in the chat, and an optional full PC access level (off by default, turned on only at the PC). Since 0.3.0: the panel tells you when a new version is available. Since 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.
+**English:** download the setup (recommended) or the portable zip, open Paradgma, install [Tailscale](https://tailscale.com/download) on the PC and the phone, then click **Conectar celular** (Connect phone) and scan the QR code. New in 0.3.2: redesigned install and uninstall screens. Since 0.3.1: revert the files the AI changed in the chat, and an optional full PC access level (off by default, turned on only at the PC). Since 0.3.0: the panel tells you when a new version is available. Since 0.2.0: no more flashing CMD window, a new panel layout, and a main phone that needs no code. The interface is in Portuguese.

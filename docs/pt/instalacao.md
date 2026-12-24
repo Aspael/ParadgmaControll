@@ -58,6 +58,8 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
    - **Terminal remoto:** liga/desliga e gera a senha quando o celular pede acesso (a bandeja avisa);
    - **Configuração:** provedor e chave da IA, terminal, iniciar com o Windows, tema e atalhos para o `config.toml` e os logs.
 
+**Desinstalar:** em Configurações do Windows › Aplicativos › Aplicativos instalados › Paradgma. O programa, os atalhos e o início com o Windows saem; o `config.toml` e os aparelhos pareados continuam em `%APPDATA%\Paradgma`. Para apagar tudo, exclua essa pasta depois.
+
 Fechar a janela só esconde o painel: o Paradgma continua na bandeja. Para encerrar: botão direito no ícone › **Sair**.
 
 O `Paradgma.exe` também aceita os mesmos comandos do `paradgma` num terminal, por exemplo `Paradgma.exe pair` ou `Paradgma.exe devices`.
@@ -143,7 +145,7 @@ Paradgma/
 │   ├── pt/         # Documentação em português
 │   ├── en/         # Documentation in English
 │   └── assets/     # Banner, animação e prints das telas
-├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec) e instalador (installer.iss)
+├── packaging/      # Paradgma.exe: PyInstaller (paradgma.spec), instalador (installer.iss) e as imagens dele
 ├── scripts/
 │   ├── run.mjs           # npm run dev / npm start
 │   └── build_release.py  # monta o .exe, o .zip portátil e o instalador
@@ -159,6 +161,8 @@ Na raiz do projeto, com o uv e o Node.js:
 uv run --project api --extra desktop --group build python scripts/build_release.py
 ```
 
-Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup 6](https://jrsoftware.org/isdl.php) instalado). `--skip-web` reaproveita o `app/out` já compilado.
+Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 ou mais novo). `--skip-web` reaproveita o `app/out` já compilado.
 
-Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.3.1`) e envie (`git push origin v0.3.1`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.
+As imagens das telas de instalação e desinstalação ficam em `packaging/installer/`. Só ao mudar a arte, gere de novo com o Chrome ou o Edge instalado: `uv run --project api --extra desktop python scripts/build_installer_art.py`.
+
+Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.3.2`) e envie (`git push origin v0.3.2`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.

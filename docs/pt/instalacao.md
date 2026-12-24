@@ -58,11 +58,44 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
    - **Terminal remoto:** liga/desliga e gera a senha quando o celular pede acesso (a bandeja avisa);
    - **Configuração:** provedor e chave da IA, terminal, iniciar com o Windows, tema e atalhos para o `config.toml` e os logs.
 
-**Desinstalar:** em Configurações do Windows › Aplicativos › Aplicativos instalados › Paradgma. O programa, os atalhos e o início com o Windows saem; o `config.toml` e os aparelhos pareados continuam em `%APPDATA%\Paradgma`. Para apagar tudo, exclua essa pasta depois.
-
 Fechar a janela só esconde o painel: o Paradgma continua na bandeja. Para encerrar: botão direito no ícone › **Sair**.
 
 O `Paradgma.exe` também aceita os mesmos comandos do `paradgma` num terminal, por exemplo `Paradgma.exe pair` ou `Paradgma.exe devices`.
+
+#### Telas da instalação
+
+O instalador acompanha o tema claro ou escuro do Windows.
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-01-boas-vindas.webp" width="400" alt="Boas-vindas"><br><sub>Boas-vindas</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-02-atalhos.webp" width="400" alt="Atalhos e início com o Windows"><br><sub>Atalhos e início com o Windows</sub></td>
+</tr>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-04-instalando-programas.webp" width="400" alt="Instalando, com as funcionalidades"><br><sub>Instalando, com as funcionalidades</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-05-tudo-pronto.webp" width="400" alt="Tudo pronto"><br><sub>Tudo pronto</sub></td>
+</tr>
+</table>
+
+No tema escuro:
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/escuro-01-boas-vindas.webp" width="400" alt="Boas-vindas (tema escuro)"><br><sub>Boas-vindas (tema escuro)</sub></td>
+  <td align="center" width="50%"><img src="../../print/escuro-05-tudo-pronto.webp" width="400" alt="Tudo pronto (tema escuro)"><br><sub>Tudo pronto (tema escuro)</sub></td>
+</tr>
+</table>
+
+#### Desinstalar
+
+Em Configurações do Windows › Aplicativos › Aplicativos instalados › Paradgma. O programa, os atalhos e o início com o Windows saem; o `config.toml` e os aparelhos pareados continuam em `%APPDATA%\Paradgma`. Para apagar tudo, exclua essa pasta depois.
+
+<table>
+<tr>
+  <td align="center" width="50%"><img src="../../print/claro-06-desinstalar.webp" width="400" alt="Confirmação"><br><sub>Confirmação</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-08-ate-a-proxima.webp" width="400" alt="Até a próxima!"><br><sub>Até a próxima!</sub></td>
+</tr>
+</table>
 
 ### Pelo código-fonte
 

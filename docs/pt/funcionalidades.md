@@ -43,6 +43,7 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 - **Chat**: botão **Conversar** em cada integração, com modelo, permissão, pasta, sessão, ferramentas usadas e custo na tela. Níveis: **Só leitura** (padrão), **Editar arquivos**, **Arquivos e comandos** (só com `[agents] allow_commands = true` no PC) e **Acesso completo ao PC** (só se ligado no painel do PC). Quando a IA altera arquivos, a resposta mostra quais e o botão **Reverter** ([guia](chat-ia.md)). As pastas são as de `[permissions]`. O Ollama roda no PC e pode consultar uso, processos e programas. Exige o código do PC.
 - **Integrações › Neurix**: usa o pacote [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) no PC. **Custo** compara quanto um texto custa em cada modelo (R$ e US$), **Otimizar** acha tokens desperdiçados e **Meu PC** mostra o hardware, o maior modelo que roda bem e os modelos instalados.
 - **Integrações › Ant**: um formulário com objetivo, orquestrador, workers, tarefas e bibliotecas vira um plano que o PC executa, uma tarefa por vez, com LangChain ou com os programas de IA. Ele pode repetir, parar num horário e esperar um agente encerrar para começar outro. O Neurix calcula o orçamento, e o plano fica também numa pasta do PC ([guia](modo-ant.md)).
+- **Integrações › MCP**: ferramentas a mais para os agentes: memória em `lessons.md`, páginas da web, Tailscale, Playwright e os que você adicionar ([guia](modo-ant.md#mcps)).
 
 
 ## Painel do PC (Paradgma.exe)

@@ -313,7 +313,12 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - Os programas de IA (Claude Code, Codex, OpenCode) seguem as mesmas regras do chat. Para eles a lane é uma instrução no prompt, não um bloqueio.
 - **As mudanças não têm botão de reverter.** Por padrão o plano usa uma pasta só dele. Se escolher uma pasta com projeto seu, use Git.
 - O quadro e os arquivos de `references/` são lidos por todos os workers: um texto malicioso lido por um pode chegar aos outros.
-- Os programas de IA usam as ferramentas do quadro por um servidor MCP em `127.0.0.1`, numa porta aleatória e com uma senha nova por tarefa, passada por variável de ambiente. Ele recusa pedidos vindos de páginas web, fecha no fim da tarefa e só dá acesso ao quadro daquele plano.
+- Os programas de IA usam as ferramentas do quadro por um servidor MCP em `127.0.0.1`, numa porta aleatória e com uma senha nova por tarefa, passada por variável de ambiente. Ele recusa pedidos vindos de páginas web, fecha no fim da tarefa e só dá acesso ao quadro daquele plano e aos MCPs ligados para aquele worker.
+- **MCPs** ([lista](modo-ant.md#mcps)): ver, ligar e adicionar exige o aparelho liberado. Um MCP de fora é um programa que roda com o seu usuário do Windows, então adicionar equivale a ter o terminal: só adicione de quem você confia. `[ant] allow_commands = false` também impede adicionar, ligar e usar os de fora.
+- O comando do MCP não passa por shell e não aceita `& | < > ^ % !`. O processo recebe só as variáveis básicas do Windows e as que você listou; as `PARADGMA_*` são recusadas. O banco guarda só o nome da variável, nunca a chave.
+- O MCP de páginas recusa o próprio PC, a rede de casa e a tailnet, também depois de um redirecionamento. O Playwright não tem esse bloqueio, porque serve para testar telas locais.
+- O MCP do Tailscale só consulta. Os nomes e IPs dos aparelhos vão para o provedor do modelo, por isso ele vem desligado.
+- O `lessons.md` é lido por todos os planos: uma lição maliciosa escrita num plano chega aos próximos. Confira o arquivo de vez em quando.
 - O prompt vai para o provedor do modelo escolhido. O rastreio do LangSmith fica desligado, mesmo que esteja ligado no Windows.
 
 ## Painel do PC (Paradgma.exe)

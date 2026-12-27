@@ -110,7 +110,7 @@ Endereço do equipamento que liga o PC, usado em **Ferramentas › Ligar computa
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `folder` | `""` | Onde ficam as pastas dos planos do [modo Ant](modo-ant.md). Vazio = `Documentos\Paradgma Ant` |
-| `allow_commands` | `true` | Libera no modo Ant o nível **Arquivos e comandos**: terminal, programas e sites. `false` desliga. O acesso completo segue `[agents] allow_full` |
+| `allow_commands` | `true` | Libera no modo Ant o nível **Arquivos e comandos**: terminal, programas, sites e [MCPs](modo-ant.md#mcps) de fora. `false` desliga. O acesso completo segue `[agents] allow_full` |
 
 ### `[database]`
 

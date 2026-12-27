@@ -105,6 +105,19 @@ Endereço do equipamento que liga o PC, usado em **Ferramentas › Ligar computa
 |---|---|---|
 | `url` | `""` | Ex.: `"http://192.168.0.50/ligar?chave=SUA_CHAVE"`. Vazio = usa o endereço salvo pelo app. Preenchido, vale no lugar dele e o app não muda. Só `*.ts.net`, `100.64.0.0/10` e IPs de rede local. Vale na hora |
 
+### `[ant]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `folder` | `""` | Onde ficam as pastas dos planos do [modo Ant](modo-ant.md). Vazio = `Documentos\Paradgma Ant` |
+| `allow_commands` | `true` | Libera no modo Ant o nível **Arquivos e comandos**: terminal, programas e sites. `false` desliga. O acesso completo segue `[agents] allow_full` |
+
+### `[database]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `url` | `""` | Vazio = SQLite. `postgresql://usuario@servidor:5432/banco` = [Postgres](banco-de-dados.md). A senha fica em `PARADGMA_DB_PASSWORD` |
+
 ### `[dev]`
 
 | Opção | Padrão | Descrição |

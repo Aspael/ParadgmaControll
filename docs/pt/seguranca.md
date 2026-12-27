@@ -299,9 +299,22 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 
 ## Neurix
 
-- O celular só alcança quatro consultas fixas do Neurix; nenhuma aceita caminho de arquivo, e as pastas do PC não aparecem na resposta.
+- O celular só alcança seis consultas fixas do Neurix; nenhuma aceita caminho de arquivo, e as pastas do PC não aparecem na resposta.
 - O texto vai pela entrada padrão do processo, nunca na linha de comando, e é calculado no PC. O Neurix usa a internet só para atualizar a tabela de preços e a cotação do dólar.
 - Roda um processo por vez, com tempo limite e sem as variáveis `PARADGMA_*`.
+
+## Modo Ant
+
+- Exige o aparelho liberado com o código do PC. As tarefas rodam em sequência, sem perguntar nada, dentro do nível escolhido.
+- **Arquivos e comandos** vem ligado e já escolhido no formulário. Com ele a IA usa o terminal com o seu usuário do Windows, o que na prática alcança mais que a pasta do plano. Um texto malicioso lido num arquivo ou site pode tentar dar ordens a ela. Para tarefas que só mexem em arquivos, escolha **Editar arquivos**; para desligar o nível, use `[ant] allow_commands = false`.
+- **Acesso completo** só aparece se `[agents] allow_full` estiver ligado no PC. A API não tem rota para ligar nenhum dos dois.
+- Os agentes do LangChain têm as ferramentas do quadro e as de listar, ler e escrever arquivos, presas à pasta de trabalho e à lane do worker (menos no acesso completo). Essas ferramentas bloqueiam arquivos `.env`; um comando ainda pode ler. O terminal deles não recebe as variáveis `PARADGMA_*` e cada comando tem tempo limite.
+- `abrir_programa` só abre o que está no Menu Iniciar e não é bloqueado na tela Programas; `abrir_site` só aceita `http` e `https`.
+- Os programas de IA (Claude Code, Codex, OpenCode) seguem as mesmas regras do chat. Para eles a lane é uma instrução no prompt, não um bloqueio.
+- **As mudanças não têm botão de reverter.** Por padrão o plano usa uma pasta só dele. Se escolher uma pasta com projeto seu, use Git.
+- O quadro e os arquivos de `references/` são lidos por todos os workers: um texto malicioso lido por um pode chegar aos outros.
+- Os programas de IA usam as ferramentas do quadro por um servidor MCP em `127.0.0.1`, numa porta aleatória e com uma senha nova por tarefa, passada por variável de ambiente. Ele recusa pedidos vindos de páginas web, fecha no fim da tarefa e só dá acesso ao quadro daquele plano.
+- O prompt vai para o provedor do modelo escolhido. O rastreio do LangSmith fica desligado, mesmo que esteja ligado no Windows.
 
 ## Painel do PC (Paradgma.exe)
 

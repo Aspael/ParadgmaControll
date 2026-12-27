@@ -299,9 +299,22 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 
 ## Neurix
 
-- The phone only reaches four fixed Neurix queries; none accepts a file path, and the PC's folders don't appear in the response.
+- The phone only reaches six fixed Neurix queries; none accepts a file path, and the PC's folders don't appear in the response.
 - The text goes through the process's standard input, never the command line, and is computed on the PC. Neurix uses the internet only to update the price table and the dollar rate.
 - One process runs at a time, with a timeout and without the `PARADGMA_*` variables.
+
+## Ant mode
+
+- Requires a device unlocked with the PC code. Tasks run in sequence, without asking anything, within the chosen level.
+- **Arquivos e comandos** (files and commands) is on by default and already selected in the form. With it the AI uses the terminal as your Windows user, which in practice reaches beyond the plan folder. Malicious text read in a file or website may try to give it orders. For tasks that only touch files, pick **Editar arquivos** (edit files); to turn the level off, use `[ant] allow_commands = false`.
+- **Acesso completo** (full access) only shows up if `[agents] allow_full` is on in the PC. The API has no route to turn either of them on.
+- LangChain agents have the board tools and those to list, read and write files, locked to the work folder and the worker's lane (except in full access). Those tools block `.env` files; a command can still read them. Their terminal does not get the `PARADGMA_*` variables and each command has a time limit.
+- `abrir_programa` only opens what is in the Start Menu and is not blocked in the Programs screen; `abrir_site` only accepts `http` and `https`.
+- The AI programs (Claude Code, Codex, OpenCode) follow the same rules as the chat. For them the lane is an instruction in the prompt, not a block.
+- **Changes have no revert button.** By default the plan uses a folder of its own. If you choose a folder with a project of yours, use Git.
+- The board and the files in `references/` are read by every worker: malicious text read by one can reach the others.
+- The AI programs use the board tools through an MCP server on `127.0.0.1`, on a random port and with a new password per task, passed in an environment variable. It refuses requests from web pages, closes when the task ends and only gives access to that plan's board.
+- The prompt goes to the provider of the chosen model. LangSmith tracing stays off, even if it is on in Windows.
 
 ## PC panel (Paradgma.exe)
 

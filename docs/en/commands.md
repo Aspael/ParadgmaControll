@@ -31,6 +31,7 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 | `paradgma build` | Rebuilds the phone app. Use it after updating the project (`git pull`) |
 | `paradgma generate` | Generates the **pairing code**: 8 characters, valid for 5 minutes, single use (like a 2FA code) |
 | `paradgma pair` | Same as `generate` |
+| `paradgma db` · `db to-postgres` · `db to-sqlite` | Tests the database · copies the data to Postgres · brings it back ([guide](database.md)) |
 | `paradgma devices` | Lists the paired devices (ID, name, last access) |
 | `paradgma devices revoke <id>` | Removes a device; it goes back to the pairing screen |
 | `paradgma remote terminal` | Remote terminal: tells whether it is enabled and which devices asked for access |
@@ -117,7 +118,7 @@ Between attempts the wait doubles (1 s, 2 s, 4 s… up to 30 s) and goes back to
 | `npm test` | API tests (pytest) | — |
 | `npm run pair` · `npm run devices` · `npm run tailscale -- status` | Shortcuts for the `paradgma` commands | — |
 
-The ports come from `api/config.toml` (`[network] port` and `[dev] app_port`).
+The ports come from `api/config.toml` (`[network] port` and `[dev] app_port`). If the API port is taken, for example by the installed Paradgma, `npm run dev` uses the next free one and `npm start` warns and stops.
 
 ## Tailscale (Tailscale's own commands)
 

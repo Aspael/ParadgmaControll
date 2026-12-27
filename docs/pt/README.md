@@ -9,6 +9,8 @@ Comece pelo [README do projeto](../../README.md). Depois, conforme o que você p
 | Instalar e começar a usar | [Instalação e uso](instalacao.md) |
 | Saber o que cada tela faz | [Funcionalidades](funcionalidades.md) |
 | Editar arquivos com a IA pelo celular e reverter | [Chat com a IA](chat-ia.md) |
+| Montar um plano com vários agentes | [Modo Ant](modo-ant.md) |
+| Trocar o SQLite pelo Postgres | [Banco de dados](banco-de-dados.md) |
 | Ver todos os comandos `paradgma` | [Comandos](comandos.md) |
 | Mudar porta, IA, rede ou agentes | [Configuração (`api/config.toml`)](configuracao.md) |
 | Acessar pelo celular, de qualquer lugar | [Tailscale](tailscale.md) |

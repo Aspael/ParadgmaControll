@@ -4,6 +4,14 @@
 
 In **Integrações › Ant** you describe a goal, choose the agents and the PC runs the tasks, one at a time. The agents work around a shared **board** (*blackboard* architecture). The device must be unlocked with the PC code, as in the chat.
 
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/15-ant-formulario.webp" width="220" alt="The form"><br><sub>The form</sub></td>
+  <td align="center"><img src="../assets/telas/16-ant-painel.webp" width="220" alt="Live panel"><br><sub>Live panel</sub></td>
+  <td align="center"><img src="../assets/telas/17-mcp.webp" width="220" alt="MCPs"><br><sub>MCPs</sub></td>
+</tr>
+</table>
+
 ## The form
 
 | Field | What it is for |

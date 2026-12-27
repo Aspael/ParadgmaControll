@@ -6,21 +6,42 @@ O que cada tela faz e como o Paradgma se protege. Prints em [`../assets/telas/`]
 
 ## Métricas do PC e análise da IA
 
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/01-inicio.webp" width="220" alt="Início"><br><sub>Início</sub></td>
+  <td align="center"><img src="../assets/telas/02-metricas.webp" width="220" alt="Métricas"><br><sub>Métricas do PC</sub></td>
+</tr>
+</table>
+
 - CPU, RAM, disco, bateria, rede e temperatura (quando o hardware expõe o sensor).
 - O **código** calcula os alertas com limites fixos (ex.: CPU acima de 90% por 5 minutos, disco com menos de 10% livre).
 - A **IA** só explica o alerta em linguagem simples e não executa nada a partir dessa análise.
 - Ações sugeridas são botões gerados pelo código (ex.: "Ver processos") e passam pelas mesmas regras de permissão.
 
-
 ## Processos e programas instalados
+
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/03-processos.webp" width="220" alt="Processos"><br><sub>Processos</sub></td>
+  <td align="center"><img src="../assets/telas/04-parar.webp" width="220" alt="Confirmação"><br><sub>Confirmação</sub></td>
+  <td align="center"><img src="../assets/telas/05-programas.webp" width="220" alt="Programas"><br><sub>Programas instalados</sub></td>
+</tr>
+</table>
 
 - Lista de programas do Menu Iniciar e do registro, com o **ícone real** de cada executável e uma **categoria** (navegador, editor, música, jogos…).
 - Cada categoria mostra **sugestões** fixas ("Pesquisar algo?", "Abrir o YouTube?"); tocar preenche a mini conversa.
 - **Terminais ficam fora**: `cmd`, PowerShell, Windows Terminal, WSL, Git Bash, editores de registro e executores de script não aparecem e não podem ser abertos pela IA.
 - Processos: só os do seu usuário podem ser parados, e processos do sistema são protegidos.
 
-
 ## Ferramentas, Ver tela e Terminal
+
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/06-ferramentas.webp" width="220" alt="Ferramentas"><br><sub>Ferramentas e energia</sub></td>
+  <td align="center"><img src="../assets/telas/08-ver-tela.webp" width="220" alt="Ver tela"><br><sub>Ver tela e chat</sub></td>
+  <td align="center"><img src="../assets/telas/14-terminal.webp" width="220" alt="Terminal"><br><sub>Terminal remoto</sub></td>
+</tr>
+</table>
 
 Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, **Ver tela**, **Captura** (com botão **Baixar**), **Suspender** e **Desligar**. As ações sensíveis pedem confirmação; desligar espera 60 segundos e pode ser cancelado.
 
@@ -34,19 +55,27 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 
 **Terminal** abre o `cmd` do PC no celular. Vem **desligado** (ative com `[terminal] enabled = true` no `api/config.toml`) e cada acesso exige uma senha gerada no PC com `paradgma remote terminal authorize`, válida só para o aparelho que pediu. A sessão fecha junto com o pop-up (ou em 30 min), o PC mostra um aviso enquanto o terminal está aberto e a IA nunca usa o terminal. Detalhes em [seguranca.md](seguranca.md#terminal-remoto).
 
-
 ## Mini conversa e Agentes
 
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/09-conversa.webp" width="220" alt="Mini conversa"><br><sub>Mini conversa</sub></td>
+  <td align="center"><img src="../assets/telas/10-integracoes.webp" width="220" alt="Integrações"><br><sub>Integrações</sub></td>
+  <td align="center"><img src="../assets/telas/19-neurix.webp" width="220" alt="Neurix"><br><sub>Neurix</sub></td>
+</tr>
+</table>
+
 - **Mini conversa**: botão central da barra; pedidos em linguagem natural que a IA resolve com as ferramentas do MVP.
-- **Integrações**: Claude Code, Codex e Ollama. O Claude Code é detectado sozinho (versão e sessões). Codex e Ollama se conectam pelo endereço do servidor: o Paradgma testa se é mesmo aquele programa e guarda o endereço. Só valem endereços do próprio PC ou da tailnet. O servidor do Ollama também pode ser iniciado e parado pelo celular, se você liberar no painel do PC. Por enquanto a conexão mostra se o servidor está no ar; conversar com a integração pelo app ainda não está disponível.
+- **Integrações**: Claude Code, Codex, OpenCode e Ollama. O Claude Code é detectado sozinho (versão e sessões). Codex, OpenCode e Ollama se conectam pelo endereço do servidor: o Paradgma testa se é mesmo aquele programa e guarda o endereço. Só valem endereços do próprio PC ou da tailnet. Os servidores do OpenCode e do Ollama também podem ser iniciados e parados pelo celular, se você liberar no painel do PC.
 - **Banner da sessão**: ao conectar, o Paradgma faz um handshake com o programa (não basta a porta estar aberta) e mostra o que ele informa: modelo, modo de permissão, sandbox (Codex), ID da sessão, contexto usado, custo e estado (parado, respondendo, esperando aprovação, reconectando). O que o programa não informa aparece como indisponível. É só leitura: não envia pedidos nem responde aprovações, e textos, títulos e pastas das sessões não saem do PC. O custo do Claude Code é estimado pelo preço de API.
 - **Chat**: botão **Conversar** em cada integração, com modelo, permissão, pasta, sessão, ferramentas usadas e custo na tela. Níveis: **Só leitura** (padrão), **Editar arquivos**, **Arquivos e comandos** (só com `[agents] allow_commands = true` no PC) e **Acesso completo ao PC** (só se ligado no painel do PC). Quando a IA altera arquivos, a resposta mostra quais e o botão **Reverter** ([guia](chat-ia.md)). As pastas são as de `[permissions]`. O Ollama roda no PC e pode consultar uso, processos e programas. Exige o código do PC.
 - **Integrações › Neurix**: usa o pacote [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) no PC. **Custo** compara quanto um texto custa em cada modelo (R$ e US$), **Otimizar** acha tokens desperdiçados e **Meu PC** mostra o hardware, o maior modelo que roda bem e os modelos instalados.
 - **Integrações › Ant**: um formulário com objetivo, orquestrador, workers, tarefas e bibliotecas vira um plano que o PC executa, uma tarefa por vez, com LangChain ou com os programas de IA. Ele pode repetir, parar num horário e esperar um agente encerrar para começar outro. O Neurix calcula o orçamento, e o plano fica também numa pasta do PC ([guia](modo-ant.md)).
 - **Integrações › MCP**: ferramentas a mais para os agentes: memória em `lessons.md`, páginas da web, Tailscale, Playwright e os que você adicionar ([guia](modo-ant.md#mcps)).
 
-
 ## Painel do PC (Paradgma.exe)
+
+<p align="center"><img src="../assets/telas/18-painel-pc.webp" width="700" alt="Painel do PC"></p>
 
 O Paradgma no PC fica no **ícone da bandeja**, com o servidor rodando (e reiniciando sozinho se cair). Clicar no ícone abre o painel, com o mesmo visual e os mesmos temas do app do celular:
 

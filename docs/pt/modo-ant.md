@@ -4,6 +4,14 @@
 
 Em **Integrações › Ant** você descreve um objetivo, escolhe os agentes e o PC executa as tarefas, uma de cada vez. Os agentes trabalham em volta de um **quadro** compartilhado (arquitetura *blackboard*). Exige o aparelho liberado com o código do PC, como o chat.
 
+<table>
+<tr>
+  <td align="center"><img src="../assets/telas/15-ant-formulario.webp" width="220" alt="O formulário"><br><sub>O formulário</sub></td>
+  <td align="center"><img src="../assets/telas/16-ant-painel.webp" width="220" alt="Painel ao vivo"><br><sub>Painel ao vivo</sub></td>
+  <td align="center"><img src="../assets/telas/17-mcp.webp" width="220" alt="MCPs"><br><sub>MCPs</sub></td>
+</tr>
+</table>
+
 ## O formulário
 
 | Campo | Para que serve |

@@ -9,6 +9,7 @@ from typing import Any
 
 from app.core.db import connect, iso, now
 from app.dbkit import Connection, IntegrityError, Row
+from app.services import ntfy_service
 
 MAX_EVENTS = 300  # por plano
 
@@ -199,6 +200,8 @@ def ask_approval(project_id: str, number: int, title: str) -> None:
         if asked:
             _emit(db, project_id, "approval.request", f"T{number} espera a sua aprovação: {title}", number, "approval")
     _changed()
+    if asked:
+        ntfy_service.notify("Modo Ant: aprovar tarefa", f"T{number} espera a sua aprovação.")
 
 
 def decide(project_id: str, number: int, approved: bool) -> bool:

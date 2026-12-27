@@ -20,7 +20,7 @@ from app.core.config import AI_KEY_VARS, ConfigError, ai_key_configured, data_di
 from app.core.db import iso
 from app.dbkit import DatabaseError
 from app.mcps import service as mcps
-from app.services import agents_service, chat_service, history_service, neurix_service
+from app.services import agents_service, chat_service, history_service, neurix_service, ntfy_service
 
 ROUNDS = 5             # chamadas ao modelo que uma tarefa costuma fazer (estimativa)
 OUTPUT_TOKENS = 800    # tokens de resposta por chamada (estimativa)
@@ -436,6 +436,8 @@ def _work(session: Session, history: str) -> None:
         else:
             status, text = "failed", error or "Sessão encerrada com tarefas por fazer"
         store.set_status(project_id, status, text)
+        if status != "stopped":  # quem interrompeu foi a pessoa
+            ntfy_service.notify(f"Modo Ant: {plan['name']}", text.partition(":")[0] + ".")
         board.write(project_id)
         history_service.finish(history, {"done": "completed", "stopped": "cancelled", "time": "cancelled"}.get(status, "failed"), text)
     finally:

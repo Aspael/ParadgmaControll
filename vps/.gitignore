@@ -1,0 +1,6 @@
+# Chaves e dados criados na VPS: nunca vão para o Git
+.env
+/wireguard/*
+!/wireguard/coredns/
+!/wireguard/templates/
+!.env.example

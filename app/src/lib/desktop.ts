@@ -11,7 +11,7 @@ export type DesktopStatus = {
   configError: string | null;
   dataDir: string;
   server: { state: ServerState; port: number | null; messages: string[] };
-  mode: "tailscale" | "local" | "lan" | null;
+  mode: "tailscale" | "vps" | "local" | "lan" | null;
   ai: { provider: "" | "openai" | "anthropic"; keyVar: string | null; keyConfigured: boolean };
   terminal: { enabled: boolean; shell: "cmd" | "powershell"; codeMinutes: number };
   agents: { allowStart: boolean; allowFull: boolean };

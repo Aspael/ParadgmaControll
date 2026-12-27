@@ -33,7 +33,7 @@ from app.core.config import (
 )
 from app.desktop import config_edit, winreg_utils
 from app.desktop.server import ServerController
-from app.services import access_service, auth_service, tailscale_service, terminal_service, update_service
+from app.services import access_service, auth_service, tailscale_service, terminal_service, update_service, vps_service
 from app.services.tailscale_service import TailscaleError
 
 THEMES = ("claro", "grafite", "carmesim", "amoled")
@@ -158,7 +158,11 @@ class PanelApi:
 
     def tailscale(self) -> dict[str, Any]:
         settings = self._settings()
-        if settings.network.mode != "tailscale":
+        if settings.network.mode == "vps":
+            vps = vps_service.get_status(settings.network)
+            out = {"mode": "vps", "installed": None, "ready": vps.ready, "url": vps.url,
+                   "problems": [vps.problem] if vps.problem else [], "warnings": []}
+        elif settings.network.mode != "tailscale":
             out = {"mode": settings.network.mode, "installed": None, "ready": False, "url": None,
                    "problems": [], "warnings": []}
         else:
@@ -191,8 +195,8 @@ class PanelApi:
         minutes = settings.auth.pairing_code_minutes
         code, expires = auth_service.create_pairing_code(minutes)
         info = self._tailscale_cache if self._tailscale_cache and self._tailscale_cache.get("ready") else self.tailscale()
-        # Na tailnet, só mostra o endereço (e o QR Code) se ele já funciona.
-        usable = info.get("ready") or info.get("mode") != "tailscale"
+        # Na tailnet e na VPS, só mostra o endereço (e o QR Code) se ele já funciona.
+        usable = info.get("ready") or info.get("mode") not in ("tailscale", "vps")
         url = info.get("phoneUrl") if usable else None
         # O código vai no fragmento (#): o navegador não o envia ao servidor.
         link = f"{url}/pair/#{code}" if url else None

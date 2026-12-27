@@ -72,7 +72,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       <Sheet
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Mini conversa"
+        title="Mini conversa" icon="chat"
         className="h-[88dvh] sm:h-[70dvh]"
         bodyClassName="flex flex-col"
       >

@@ -9,12 +9,13 @@ import {
   stopIntegration,
 } from "@/lib/api";
 import type { Integration, IntegrationId } from "@/lib/types";
+import { AntTab } from "@/components/integrations/AntTab";
 import { ChatSheet } from "@/components/integrations/ChatSheet";
 import { SessionBanner } from "@/components/integrations/SessionBanner";
 import { NeurixTab } from "@/components/integrations/NeurixTab";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
-import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { Badge, Button, Message, Skeleton, Spinner, Tabs, cn } from "@/components/ui/primitives";
 
 // Ícones oficiais de cada projeto em public/integrations/.
 const CATALOG: Record<
@@ -81,7 +82,7 @@ function Mark({ id, size = "md" }: { id: IntegrationId; size?: "md" | "lg" }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden border border-border bg-white shadow-sm",
+        "grid shrink-0 place-items-center overflow-hidden border border-border bg-white",
         size === "lg" ? "size-16 rounded-2xl" : "size-11 rounded-xl",
       )}
       aria-hidden
@@ -136,6 +137,7 @@ function ServerControl({ item, onChange }: { item: Integration; onChange: (item:
     <div className="space-y-2">
       <Button
         variant={stopping ? "outline" : "primary"}
+        icon={stopping ? "stop" : "play"}
         className={cn("w-full", stopping && "text-critical")}
         onClick={() => setAsking(true)}
         disabled={busy}
@@ -188,8 +190,8 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
   const saved = item.connected && url.trim() === item.server?.url;
   return (
     <form onSubmit={submit} className="space-y-3">
-      <label className="block space-y-1.5 text-xs font-medium">
-        <span>Endereço do servidor</span>
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span className="block">Endereço do servidor</span>
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -224,11 +226,12 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
 }
 
 const TABS = [
-  { id: "programs", label: "Programas" },
-  { id: "neurix", label: "Neurix" },
+  { id: "programs", label: "Programas", icon: "plug" },
+  { id: "neurix", label: "Neurix", icon: "coin" },
+  { id: "ant", label: "Ant", icon: "users" },
 ] as const;
 
-/** Pop-up "Integrações": programas de IA do PC e a aba Neurix. */
+/** Pop-up "Integrações": programas de IA do PC e as abas Neurix e Ant. */
 export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -268,34 +271,24 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title="Integrações">
-        <div role="tablist" aria-label="Integrações" className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`panel-${t.id}`}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                "min-h-10 rounded-lg text-sm font-medium transition",
-                tab === t.id ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
+      <Sheet open={open} onClose={onClose} title="Integrações" icon="plug">
+        <div className="mb-4">
+          <Tabs label="Integrações" tabs={TABS} value={tab} onChange={setTab} />
         </div>
 
         {tab === "neurix" && (
-          <div role="tabpanel" id="panel-neurix" aria-labelledby="tab-neurix">
+          <div role="tabpanel" aria-label="Neurix">
             <NeurixTab />
           </div>
         )}
 
-        <div role="tabpanel" id="panel-programs" aria-labelledby="tab-programs" hidden={tab !== "programs"}>
+        {tab === "ant" && (
+          <div role="tabpanel" aria-label="Ant">
+            <AntTab />
+          </div>
+        )}
+
+        <div role="tabpanel" aria-label="Programas" hidden={tab !== "programs"}>
           <div className="mb-4 flex items-start gap-3">
             <p className="flex-1 text-sm leading-relaxed text-muted">
               Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.
@@ -305,13 +298,13 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
               onClick={refresh}
               disabled={refreshing || !items}
               aria-label="Detectar de novo"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted hover:text-text disabled:opacity-50"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted hover:border-accent hover:text-accent disabled:opacity-50"
             >
               {refreshing ? <Spinner className="size-4" /> : <Icon name="refresh" className="size-4" />}
             </button>
           </div>
 
-          {error && <p className="mb-3 text-sm text-critical">{error}</p>}
+          {error && <Message tone="error" className="mb-3">{error}</Message>}
 
           {!items && !error && (
             <div className="space-y-2">
@@ -322,14 +315,14 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
           )}
 
           {items && (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border">
               {items.map((it) => {
                 const info = CATALOG[it.id];
                 return (
-                  <li key={it.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+                  <li key={it.id} className="flex items-center gap-3 py-3">
                     <Mark id={it.id} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 text-sm font-medium">
+                      <p className="flex items-center gap-2 text-base font-semibold">
                         <StatusDot it={it} />
                         {info.name}
                         {it.connected && <Badge className="border-ok/40 text-ok">conectado</Badge>}
@@ -359,7 +352,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
         </div>
       </Sheet>
 
-      <Sheet open={current !== null} onClose={() => setSelected(null)} title={current ? CATALOG[current.id].name : ""}>
+      <Sheet open={current !== null} onClose={() => setSelected(null)} title={current ? CATALOG[current.id].name : ""} icon="plug">
         {current && (
           <div className="space-y-4">
             <div className="flex items-center gap-4">
@@ -378,7 +371,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
               )}
               <p className="leading-relaxed text-muted">{CATALOG[current.id].setup}</p>
             </div>
-            <Button className="w-full" onClick={() => setChatting(current.id)}>
+            <Button icon="chat" className="w-full" onClick={() => setChatting(current.id)}>
               Conversar
             </Button>
             {(current.connected || current.running || (current.id === "claude_code" && current.installed)) && (

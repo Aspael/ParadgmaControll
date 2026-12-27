@@ -5,7 +5,7 @@ import { redeemAccess, requestAccess } from "@/lib/api";
 import type { AccessStatus } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Spinner } from "@/components/ui/primitives";
+import { Message, Spinner } from "@/components/ui/primitives";
 
 /**
  * Parear o aparelho com o PC para ver a tela, capturar e desligar:
@@ -23,7 +23,7 @@ export function AccessSheet({
   onGranted: (status: AccessStatus) => void;
 }) {
   return (
-    <Sheet open={status !== null} onClose={onClose} title="Parear com o PC">
+    <Sheet open={status !== null} onClose={onClose} title="Parear com o PC" icon="shield">
       {status && <AccessForm status={status} onGranted={onGranted} />}
     </Sheet>
   );
@@ -80,7 +80,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
         </>
       ) : (
         <form onSubmit={enter} className="space-y-3">
-          <div className="rounded-xl bg-accent/10 px-3 py-2.5 text-sm text-muted">
+          <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-muted">
             <p className="font-semibold text-text">Pedido enviado ao PC.</p>
             <p className="mt-1">No PC, abra o painel do Paradgma › Aparelhos › Gerar código, ou rode:</p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-xs text-text">
@@ -88,7 +88,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
             </pre>
             <p className="mt-2 text-xs">O código vale {status.codeMinutes} minutos, só uma vez e só neste aparelho.</p>
           </div>
-          <label className="block text-xs font-medium text-muted" htmlFor="access-code">
+          <label className="block text-sm font-medium" htmlFor="access-code">
             Código do PC
           </label>
           <input
@@ -123,9 +123,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
         </form>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-critical/10 px-3 py-2 text-sm text-critical">
-          {error}
-        </p>
+        <Message tone="error">{error}</Message>
       )}
     </div>
   );

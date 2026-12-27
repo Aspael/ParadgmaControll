@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getApps } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/lib/suggestions";
 import { APP_CATEGORIES, type AppCategory, type InstalledApp } from "@/lib/types";
-import { Skeleton, cn } from "@/components/ui/primitives";
+import { Empty, Message, Skeleton, cn } from "@/components/ui/primitives";
 import { AppCard } from "./AppCard";
 import { AppSheet } from "./AppSheet";
 
@@ -40,7 +40,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
 
   return (
     <div>
-      {error && <p className="text-sm text-critical">{error}</p>}
+      {error && <Message tone="error">{error}</Message>}
 
       {!apps && !error && (
         <div className="space-y-2">
@@ -58,7 +58,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar programa…"
             maxLength={60}
-            className="mb-3 w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-accent"
+            className="mb-3 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base outline-none placeholder:text-muted focus:border-accent"
           />
 
           <div className="scroll-x -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
@@ -68,7 +68,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
                 type="button"
                 onClick={() => setFilter(c)}
                 className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition",
+                  "min-h-9 shrink-0 rounded-lg px-3 text-sm font-medium transition-colors",
                   filter === c ? "bg-accent text-white" : "bg-surface-2 text-muted hover:text-text",
                 )}
               >
@@ -78,7 +78,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
           </div>
 
           {visible.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted">Nenhum programa encontrado.</p>
+            <Empty icon="apps">Nenhum programa com esse nome ou categoria.</Empty>
           ) : (
             <ul className="-mx-2">
               {visible.map((app) => (
@@ -91,13 +91,13 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="mt-3 w-full text-center text-xs font-medium text-accent hover:underline"
+              className="mt-2 min-h-11 w-full text-center text-sm font-semibold text-accent hover:underline"
             >
               {expanded ? "Mostrar menos" : `Ver todos (${filtered.length})`}
             </button>
           )}
 
-          <p className="mt-3 text-[11px] leading-snug text-muted">
+          <p className="mt-3 text-xs leading-snug text-muted">
             Terminais (cmd, PowerShell, WSL…) não aparecem e não podem ser abertos.
           </p>
         </>

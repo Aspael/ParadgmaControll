@@ -16,32 +16,21 @@ export const CATEGORY_ICONS: Record<AppCategory, IconName> = {
   other: "apps",
 };
 
-// Cores para o ícone gerado (quando não há ícone real do executável).
-const PALETTE = ["#ea580c", "#2563eb", "#16a34a", "#9333ea", "#db2777", "#0891b2", "#ca8a04", "#4f46e5"];
-
-function colorFor(name: string) {
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return PALETTE[hash % PALETTE.length];
-}
-
 /**
  * Ícone do programa. Com `iconUrl` (PNG extraído do .exe pelo back-end, mesma origem)
- * mostra a imagem; sem ela, ou se falhar, gera um ícone com a inicial e o símbolo da categoria.
+ * mostra a imagem; sem ela, ou se falhar, mostra o símbolo da categoria.
  */
 export function AppIcon({
-  name,
   category,
   iconUrl,
   size = "md",
 }: {
-  name: string;
   category: AppCategory;
   iconUrl: string | null;
   size?: "md" | "lg";
 }) {
   const [failed, setFailed] = useState(false);
-  const box = size === "lg" ? "size-16 rounded-2xl text-2xl" : "size-11 rounded-xl text-base";
+  const box = size === "lg" ? "size-16 rounded-2xl" : "size-11 rounded-xl";
 
   if (iconUrl && !failed) {
     return (
@@ -55,17 +44,9 @@ export function AppIcon({
     );
   }
 
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
   return (
-    <span
-      className={cn(box, "relative grid shrink-0 place-items-center font-bold text-white shadow-sm")}
-      style={{ background: colorFor(name) }}
-      aria-hidden
-    >
-      {initial}
-      <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border-2 border-surface bg-surface text-text">
-        <Icon name={CATEGORY_ICONS[category]} className="size-3" />
-      </span>
+    <span className={cn(box, "grid shrink-0 place-items-center bg-surface-2 text-accent")} aria-hidden>
+      <Icon name={CATEGORY_ICONS[category]} className={size === "lg" ? "size-8" : "size-5"} />
     </span>
   );
 }

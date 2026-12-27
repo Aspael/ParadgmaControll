@@ -1,10 +1,12 @@
+import { SessionIcon } from "@/components/integrations/SessionIcon";
+import { Logo } from "@/components/ui/Logo";
+
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur">
-      <div className="mx-auto max-w-xl px-4 py-3">
-        <span className="text-lg font-bold tracking-tight">
-          Paradgma
-        </span>
+    <header className="sticky top-0 z-20 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex min-h-14 max-w-xl items-center justify-between px-4 lg:max-w-5xl">
+        <Logo />
+        <SessionIcon />
       </div>
     </header>
   );

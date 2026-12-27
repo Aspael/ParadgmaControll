@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Icon } from "./Icon";
-import { cn } from "./primitives";
+import { Icon, type IconName } from "./Icon";
+import { Button, cn } from "./primitives";
 
 /**
  * Pop-up baseado em <dialog> nativo: foco preso dentro dele, Esc fecha, fundo escurecido.
@@ -13,6 +13,7 @@ export function Sheet({
   open,
   onClose,
   title,
+  icon,
   children,
   side = "bottom",
   className,
@@ -21,6 +22,8 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   title: ReactNode;
+  /** Ícone vermelho ao lado do título. */
+  icon?: IconName;
   children: ReactNode;
   side?: "bottom" | "right";
   className?: string;
@@ -43,7 +46,7 @@ export function Sheet({
       // Toque no fundo escurecido fecha o pop-up.
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
-        "sheet bg-surface p-0 text-text shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-[2px]",
+        "sheet bg-surface p-0 text-text backdrop:bg-black/60",
         side === "bottom" && [
           "fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-xl",
           "max-h-[88dvh] rounded-t-3xl border border-b-0 border-border",
@@ -60,21 +63,24 @@ export function Sheet({
         {side === "bottom" && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden />}
         <header
           className={cn(
-            "flex items-center justify-between gap-3 px-5 pb-2",
-            side === "right" ? "pt-[max(1rem,env(safe-area-inset-top))]" : "pt-3",
+            "flex items-center justify-between gap-3 border-b border-border py-2 pr-3 pl-5",
+            side === "right" && "pt-[max(0.5rem,env(safe-area-inset-top))]",
           )}
         >
-          <h2 className="min-w-0 truncate text-base font-semibold">{title}</h2>
+          <h2 className="flex min-w-0 items-center gap-2.5 text-lg font-bold tracking-tight">
+            {icon && <Icon name={icon} className="size-5 shrink-0 text-accent" />}
+            <span className="min-w-0 truncate">{title}</span>
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-text"
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-text"
           >
             <Icon name="x" className="size-5" />
           </button>
         </header>
-        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]", bodyClassName)}>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]", bodyClassName)}>
           {children}
         </div>
       </div>
@@ -105,27 +111,15 @@ export function ConfirmSheet({
   onCancel: () => void;
 }) {
   return (
-    <Sheet open={open} onClose={onCancel} title={title}>
+    <Sheet icon={danger ? "alert" : undefined} open={open} onClose={onCancel} title={title}>
       <div className="text-sm leading-relaxed text-muted">{message}</div>
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-11 rounded-xl border border-border text-sm font-medium hover:bg-surface-2"
-        >
+        <Button variant="outline" onClick={onCancel}>
           {cancelLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={busy}
-          className={cn(
-            "min-h-11 rounded-xl text-sm font-medium text-white transition disabled:opacity-50",
-            danger ? "bg-critical hover:brightness-110" : "bg-accent hover:bg-accent-strong",
-          )}
-        >
+        </Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={busy}>
           {busy ? "Aguarde…" : confirmLabel}
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

@@ -120,7 +120,7 @@ def test_claude_events_and_resume(granted: TestClient, program: dict) -> None:
 
     assert post(granted, chat=chat, level="edit").status_code == 200
     more = collect(granted, chat, after=len(events))
-    assert more[-2]["cost"] == 0.1  # soma da conversa
+    assert more[-2]["cost"] == 0.05  # o total informado já é o da conversa: não soma de novo
     args = program["calls"][1][0]
     assert args[args.index("--resume") + 1] == SID and args[args.index("--permission-mode") + 1] == "acceptEdits"
     assert "olá" not in json.dumps(granted.get("/api/tasks").json(), ensure_ascii=False)
@@ -268,3 +268,12 @@ def test_ollama_tool_loop(granted: TestClient, monkeypatch: pytest.MonkeyPatch) 
 def test_not_installed(granted: TestClient) -> None:
     out = granted.get("/api/integrations/codex/chat").json()
     assert out["ready"] is False and "não está instalado" in out["reason"]
+
+
+def test_claude_resumed_total_is_not_counted_twice(tmp_path: Path) -> None:
+    chat = c.Chat("a", "claude_code", tmp_path)
+    for total in (0.05, 0.07, 0.07):  # o total da conversa, como o Claude Code informa ao retomar
+        c.claude_line(chat, {"type": "result", "total_cost_usd": total})
+    assert [e["cost"] for e in chat.events] == [0.05, 0.07, 0.07]
+    c.claude_line(chat, {"type": "result", "total_cost_usd": 0.01})  # conversa que recomeçou do zero
+    assert chat.events[-1]["cost"] == 0.08

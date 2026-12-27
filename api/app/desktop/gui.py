@@ -108,7 +108,7 @@ def _start_page_server(on_show: Any) -> tuple[ThreadingHTTPServer, str]:
     return httpd, f"http://127.0.0.1:{port}"
 
 
-MISSING_PAGE = """<!doctype html><meta charset="utf-8"><body style="font-family:Segoe UI;padding:32px;background:#fffaf5;color:#2a1d14">
+MISSING_PAGE = """<!doctype html><meta charset="utf-8"><body style="font-family:Segoe UI;padding:32px;background:#f5f5f6;color:#18181b">
 <h2>Painel não encontrado</h2><p>A página do painel não foi compilada. No código-fonte, rode <code>paradgma build</code>
 (precisa do Node.js) e abra de novo.</p></body>"""
 
@@ -231,7 +231,7 @@ class DesktopApp:
             js_api=self.api,
             width=1120, height=780, min_size=(860, 620),
             hidden=self.minimized,
-            background_color="#fffaf5",
+            background_color="#f5f5f6",
         )
         self.window.events.closing += self._on_closing
         self._start_tray()

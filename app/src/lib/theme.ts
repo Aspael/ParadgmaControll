@@ -1,37 +1,23 @@
-// Temas da interface. O padrão é laranja e branco.
+// Temas da interface: base neutra com vermelho nas ações. O padrão é o Claro.
 // A escolha fica salva no navegador e é aplicada antes da primeira pintura
 // por um script inline no layout raiz (ver src/app/layout.tsx).
 
 export const THEMES = [
-  {
-    id: "laranja",
-    name: "Laranja",
-    description: "Claro, laranja e branco (padrão)",
-    swatch: ["#fffaf5", "#ea580c", "#2a1d14"],
-  },
-  {
-    id: "carmesim",
-    name: "Carmesim",
-    description: "Escuro com vermelho carmesim",
-    swatch: ["#120a0c", "#dc143c", "#f3e9eb"],
-  },
-  {
-    id: "amoled",
-    name: "AMOLED",
-    description: "Preto puro, economiza bateria em telas OLED",
-    swatch: ["#000000", "#f97316", "#f5f5f5"],
-  },
+  { id: "claro", name: "Claro", description: "Branco e vermelho (padrão)", swatch: ["#ffffff", "#c4122f", "#18181b"] },
+  { id: "grafite", name: "Grafite", description: "Cinza-escuro neutro, confortável à noite", swatch: ["#1e1e21", "#d11f3a", "#f3f3f4"] },
+  { id: "carmesim", name: "Carmesim", description: "Escuro com fundo vinho", swatch: ["#211114", "#d11f3a", "#f7ecee"] },
+  { id: "amoled", name: "AMOLED", description: "Preto puro, economiza bateria em telas OLED", swatch: ["#000000", "#d11f3a", "#f5f5f5"] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const DEFAULT_THEME: ThemeId = "laranja";
+export const DEFAULT_THEME: ThemeId = "claro";
 export const THEME_STORAGE_KEY = "paradgma.theme";
 const EVENT = "paradgma:theme";
 
 const isTheme = (value: string | null): value is ThemeId => THEMES.some((t) => t.id === value);
 
-/** Script executado no <head> antes da pintura. Só aceita ids da lista acima. */
+/** Script executado no <head> antes da pintura. Só aceita ids da lista: um tema antigo (laranja) cai no padrão. */
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
 )});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;

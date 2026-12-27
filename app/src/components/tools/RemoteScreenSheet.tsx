@@ -17,7 +17,7 @@ const SESSION_POLL_MS = 1500; // quem está vendo + mensagens novas
  */
 export function RemoteScreenSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Tela do PC" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
+    <Sheet open={open} onClose={onClose} title="Tela do PC" icon="monitor" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
       {open && <RemoteScreen />}
     </Sheet>
   );
@@ -147,20 +147,20 @@ function RemoteScreen() {
             )}
           </>
         ) : (
-          <div className="grid aspect-video place-items-center bg-gradient-to-br from-accent/80 to-accent-strong text-sm text-white">
+          <div className="grid aspect-video place-items-center bg-surface-2 text-sm text-muted">
             Tela simulada (modo demonstração)
           </div>
         )}
-        <span className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-          <span className={cn("size-1.5 rounded-full", frameError ? "bg-warning" : "bg-critical animate-pulse")} />
-          {frameError ? "reconectando…" : "AO VIVO"}
+        <span className="absolute top-2 left-2 flex items-center gap-1.5 rounded-lg bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
+          <span className={cn("size-1.5 rounded-full", frameError ? "bg-warning" : "bg-accent")} />
+          {frameError ? "Reconectando" : "Ao vivo"}
         </span>
         {src && (
           <button
             type="button"
             onClick={fullscreen}
             aria-label="Tela cheia"
-            className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/60 text-white"
+            className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-xl bg-black/75 text-white"
           >
             <Icon name="expand" className="size-4" />
           </button>
@@ -172,7 +172,7 @@ function RemoteScreen() {
           <h3 className="flex items-center gap-1.5 text-sm font-semibold">
             <Icon name="chat" className="size-4 text-accent" /> Chat
           </h3>
-          <span className="truncate text-[11px] text-muted">
+          <span className="truncate text-xs text-muted">
             {others.length === 0
               ? "Só você está vendo"
               : `Vendo também: ${others.map((v) => v.name).join(", ")}`}
@@ -187,16 +187,16 @@ function RemoteScreen() {
           )}
           {messages.map((m) => (
             <li key={m.id} className={cn("flex flex-col", m.mine ? "items-end" : "items-start")}>
-              {!m.mine && <span className="px-1 text-[10px] text-muted">{m.deviceName}</span>}
+              {!m.mine && <span className="px-1 text-xs text-muted">{m.deviceName}</span>}
               <p
                 className={cn(
                   "max-w-[85%] rounded-2xl px-3 py-1.5 text-sm break-words whitespace-pre-wrap",
-                  m.mine ? "bg-accent text-white" : "bg-surface text-text shadow-sm",
+                  m.mine ? "bg-accent text-white" : "bg-surface text-text",
                 )}
               >
                 {m.text}
               </p>
-              <time className="px-1 text-[10px] text-muted" dateTime={m.sentAt}>
+              <time className="px-1 text-xs text-muted" dateTime={m.sentAt}>
                 {new Date(m.sentAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
               </time>
             </li>
@@ -211,13 +211,13 @@ function RemoteScreen() {
             maxLength={500}
             placeholder="Mensagem…"
             aria-label="Mensagem"
-            className="min-w-0 flex-1 rounded-full border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+            className="min-w-0 flex-1 min-h-11 rounded-xl border border-border bg-surface px-3 text-base outline-none focus:border-accent"
           />
           <button
             type="submit"
             disabled={!text.trim() || sending}
             aria-label="Enviar"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white disabled:opacity-50"
+            className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white disabled:opacity-50"
           >
             {sending ? <Spinner className="size-4" /> : <Icon name="send" className="size-4" />}
           </button>

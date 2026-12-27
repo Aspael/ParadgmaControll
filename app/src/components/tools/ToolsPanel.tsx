@@ -5,7 +5,7 @@ import { cancelShutdown, getAccess, getShutdownSchedule, lockPc, shutdownPc, sus
 import type { AccessStatus, Screenshot, ShutdownSchedule } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
-import { Spinner, cn } from "@/components/ui/primitives";
+import { Button, Heading, Message, Spinner, cn } from "@/components/ui/primitives";
 import { AccessSheet } from "./AccessSheet";
 import { RemoteScreenSheet } from "./RemoteScreenSheet";
 import { ScheduleSheet, formatSchedule } from "./ScheduleSheet";
@@ -19,23 +19,31 @@ type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspen
 type ConfirmId = "suspend" | "shutdown" | "screenshot" | "screen";
 type PairedTool = "screen" | "screenshot" | "shutdown" | "schedule";
 
-const TOOLS: { id: ToolId; label: string; icon: IconName; danger?: boolean }[] = [
+const TOOLS: { id: ToolId | "apps"; label: string; icon: IconName }[] = [
   { id: "volume", label: "Volume", icon: "volume" },
   { id: "lock", label: "Bloquear", icon: "lock" },
   { id: "screen", label: "Ver tela", icon: "monitor" },
   { id: "screenshot", label: "Captura", icon: "camera" },
   { id: "terminal", label: "Terminal", icon: "terminal" },
-  { id: "suspend", label: "Suspender", icon: "moon", danger: true },
-  { id: "shutdown", label: "Desligar", icon: "power", danger: true },
-  { id: "schedule", label: "Agendar desligamento", icon: "clock", danger: true },
-  { id: "wake", label: "Ligar computador", icon: "power" },
+  { id: "apps", label: "Programas", icon: "apps" },
+];
+
+const POWER: { id: ToolId; label: string; icon: IconName }[] = [
+  { id: "suspend", label: "Suspender", icon: "moon" },
+  { id: "shutdown", label: "Desligar", icon: "power" },
+  { id: "schedule", label: "Agendar desligamento", icon: "clock" },
+  { id: "wake", label: "Ligar computador", icon: "plug" },
 ];
 
 const SHUTDOWN_DELAY = 60;
 
+const TILE =
+  "flex h-full items-center gap-2 rounded-xl border border-border bg-surface text-sm font-medium transition-colors hover:border-accent disabled:opacity-60";
+
 type Notice = { text: string; ok: boolean } | null;
 
-export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Ferramentas e energia, direto na tela inicial. */
+export function ToolsPanel({ onApps }: { onApps: () => void }) {
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmId | null>(null);
   const [screenOpen, setScreenOpen] = useState(false);
@@ -62,7 +70,6 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
   // Desligamento agendado (pode ter sido marcado por outro aparelho).
   useEffect(() => {
-    if (!open) return;
     let alive = true;
     getShutdownSchedule()
       .then((s) => alive && setSchedule(s))
@@ -70,7 +77,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
     return () => {
       alive = false;
     };
-  }, [open]);
+  }, []);
 
   async function run(id: ToolId, action: () => Promise<void>, success: string) {
     setBusy(id);
@@ -154,70 +161,79 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title="Ferramentas">
-        {notice && (
-          <p
-            role="status"
-            className={cn("mb-3 rounded-xl px-3 py-2 text-sm", notice.ok ? "bg-ok/10 text-ok" : "bg-critical/10 text-critical")}
-          >
-            {notice.text}
-          </p>
-        )}
-
-        {shutdownAt !== null && secondsLeft > 0 && (
-          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-critical/40 bg-critical/10 p-3">
-            <span className="text-sm">
-              Desligando em <span className="font-bold tabular-nums">{secondsLeft}s</span>
-            </span>
-            <button
-              type="button"
-              onClick={onCancelShutdown}
-              className="rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-critical shadow-sm"
-            >
-              Cancelar
-            </button>
+      <div className="space-y-6">
+        {(notice || (shutdownAt !== null && secondsLeft > 0)) && (
+          <div className="space-y-2">
+            {notice && <Message tone={notice.ok ? "ok" : "error"}>{notice.text}</Message>}
+            {shutdownAt !== null && secondsLeft > 0 && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-critical/50 bg-critical/10 py-1.5 pr-1.5 pl-3 text-sm">
+                <span className="flex items-center gap-2.5">
+                  <Icon name="power" className="size-4 text-critical" />
+                  <span>
+                    Desligando em <b className="tabular-nums">{secondsLeft}s</b>
+                  </span>
+                </span>
+                <Button variant="outline" onClick={onCancelShutdown}>
+                  Cancelar
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
-        {schedule.at && (
-          <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">
-            Desligamento agendado: <span className="font-medium text-text">{formatSchedule(schedule.at)}</span>
-          </p>
-        )}
-
-        <ul className="grid grid-cols-3 gap-3 pb-2">
-          {TOOLS.map((t) => (
-            <li key={t.id} className="relative">
-              <button
-                type="button"
-                onClick={() => onTool(t.id)}
-                disabled={busy !== null}
-                className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-surface-2 px-2 py-4 transition hover:border-accent/50 active:scale-95 disabled:opacity-60"
-              >
-                <span
-                  className={cn(
-                    "grid size-12 place-items-center rounded-2xl text-white shadow-md",
-                    t.danger ? "bg-critical" : "bg-gradient-to-br from-accent to-accent-strong",
-                  )}
-                >
-                  {busy === t.id ? <Spinner className="size-5" /> : <Icon name={t.icon} className="size-6" />}
-                </span>
-                <span className="text-center text-xs font-semibold">{t.label}</span>
-              </button>
-              {t.id === "wake" && (
+        <section className="space-y-2" aria-label="Ferramentas">
+          <Heading icon="tools">Ferramentas</Heading>
+          <ul className="grid grid-cols-3 gap-2">
+            {TOOLS.map((t) => (
+              <li key={t.id}>
                 <button
                   type="button"
-                  onClick={() => setWakeInfoOpen(true)}
-                  aria-label="Como funciona o Ligar computador"
-                  className="absolute top-0 right-0 grid size-9 place-items-center rounded-full text-accent hover:bg-surface"
+                  onClick={() => (t.id === "apps" ? onApps() : onTool(t.id))}
+                  disabled={busy !== null}
+                  className={cn(TILE, "min-h-22 w-full flex-col justify-center")}
                 >
-                  <Icon name="info" className="size-5" />
+                  {busy === t.id ? <Spinner className="size-6 text-accent" /> : <Icon name={t.icon} className="size-6 text-accent" />}
+                  {t.label}
                 </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Sheet>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="space-y-2" aria-label="Energia">
+          <Heading icon="power">Energia</Heading>
+          {schedule.at && (
+            <Message tone="info">
+              Desligamento agendado: <b>{formatSchedule(schedule.at)}</b>
+            </Message>
+          )}
+          <ul className="grid grid-cols-2 gap-2">
+            {POWER.map((t) => (
+              <li key={t.id} className="relative">
+                <button
+                  type="button"
+                  onClick={() => onTool(t.id)}
+                  disabled={busy !== null}
+                  className={cn(TILE, "min-h-14 w-full px-3 text-left", t.id === "wake" && "pr-11")}
+                >
+                  {busy === t.id ? <Spinner className="size-5 text-accent" /> : <Icon name={t.icon} className="size-5 shrink-0 text-accent" />}
+                  <span className="leading-tight">{t.label}</span>
+                </button>
+                {t.id === "wake" && (
+                  <button
+                    type="button"
+                    onClick={() => setWakeInfoOpen(true)}
+                    aria-label="Como funciona o Ligar computador"
+                    className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-muted hover:text-accent"
+                  >
+                    <Icon name="info" className="size-5" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <VolumeSheet open={volumeOpen} onClose={() => setVolumeOpen(false)} />
 
@@ -294,7 +310,7 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
         }
       />
 
-      <Sheet open={shot !== null} onClose={() => setShot(null)} title="Captura de tela">
+      <Sheet open={shot !== null} onClose={() => setShot(null)} title="Captura de tela" icon="camera">
         {shot && (
           <div className="space-y-2 pb-2">
             {shot.url ? (
@@ -306,18 +322,18 @@ export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] text-muted">{new Date(shot.takenAt).toLocaleString("pt-BR")}</p>
+              <p className="text-xs text-muted">{new Date(shot.takenAt).toLocaleString("pt-BR")}</p>
               {shot.url && (
                 <a
                   href={shot.url}
                   download={screenshotFileName(shot.takenAt)}
-                  className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95"
+                  className="flex items-center gap-1.5 min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
                 >
                   <Icon name="download" className="size-4" /> Baixar
                 </a>
               )}
             </div>
-            <p className="text-[11px] text-muted">A captura fica disponível por 10 minutos.</p>
+            <p className="text-xs text-muted">A captura fica disponível por 10 minutos.</p>
           </div>
         )}
       </Sheet>

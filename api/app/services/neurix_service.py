@@ -26,6 +26,7 @@ CALL_TIMEOUT = 60
 QUEUE_TIMEOUT = 20
 TOOLS = frozenset({
     "neurix_compare_models", "neurix_optimize_prompt", "neurix_detect_hardware", "neurix_installed_models",
+    "neurix_list_models", "neurix_estimate_cost",  # orçamento do modo Ant
 })
 _lock = threading.Lock()
 

@@ -45,11 +45,11 @@ export function AppSheet({
   }
 
   return (
-    <Sheet open={app !== null} onClose={onClose} title={name || "Programa"}>
+    <Sheet open={app !== null} onClose={onClose} title={name || "Programa"} icon="apps">
       {app && (
         <div className="space-y-5">
           <div className="flex items-center gap-4">
-            <AppIcon name={name} category={app.category} iconUrl={app.iconUrl} size="lg" />
+            <AppIcon category={app.category} iconUrl={app.iconUrl} size="lg" />
             <div className="min-w-0 space-y-1.5">
               {app.publisher && <p className="truncate text-sm text-muted">{cleanText(app.publisher)}</p>}
               <div className="flex flex-wrap gap-1.5">
@@ -60,21 +60,21 @@ export function AppSheet({
             </div>
           </div>
 
-          <Button className="w-full" onClick={handleOpen} disabled={status === "opening" || status === "opened"}>
+          <Button icon="monitor" className="w-full" onClick={handleOpen} disabled={status === "opening" || status === "opened"}>
             {status === "opening" ? <Spinner /> : status === "opened" ? "Aberto no PC" : "Abrir no PC"}
           </Button>
           {status === "error" && <p className="text-center text-xs text-critical">Não foi possível abrir.</p>}
 
           {suggestions.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Sugestões</p>
+              <p className="mb-2 text-sm font-semibold">Sugestões</p>
               <ul className="space-y-2">
                 {suggestions.map((s) => (
                   <li key={s.label}>
                     <button
                       type="button"
                       onClick={() => onSuggestion(s.prompt)}
-                      className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-3 text-left text-sm transition hover:border-accent/50 hover:bg-accent/5"
+                      className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-3 text-left text-sm transition hover:border-accent"
                     >
                       {s.label}
                       <Icon name="chat" className="size-4 text-accent" />
@@ -82,12 +82,12 @@ export function AppSheet({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[11px] text-muted">A sugestão abre a conversa com o pedido preenchido; você revisa e envia.</p>
+              <p className="mt-2 text-xs text-muted">A sugestão abre a conversa com o pedido preenchido; você revisa e envia.</p>
             </div>
           )}
 
           {app.categorySource === "ai" && (
-            <p className="text-[11px] leading-snug text-muted">
+            <p className="text-xs leading-snug text-muted">
               Programas classificados pela IA não têm sugestões automáticas, para que um nome malicioso não vire um pedido.
             </p>
           )}

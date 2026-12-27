@@ -3,36 +3,13 @@
 import { useState } from "react";
 import { useChat } from "@/components/chat/ChatProvider";
 import { ProcessList } from "@/components/processes/ProcessList";
-import { ToolsSheet } from "@/components/tools/ToolsSheet";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { ToolsPanel } from "@/components/tools/ToolsPanel";
+import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { AppsPanel } from "./AppsPanel";
-import { MetricsView, useDashboard } from "./MetricsPanel";
+import { MetricsSummary, MetricsView, useDashboard } from "./MetricsPanel";
 
-type Panel = "metrics" | "processes" | "apps" | "tools";
-
-const PANEL_TITLES: Record<Panel, string> = {
-  metrics: "Métricas do PC",
-  processes: "Processos",
-  apps: "Programas instalados",
-  tools: "Ferramentas",
-};
-
-/** Mini ícone com texto. Toque abre o pop-up correspondente. */
-function Tile({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-1 py-3.5 text-center shadow-sm transition hover:border-accent/50 active:scale-95"
-    >
-      <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-strong text-white shadow-md">
-        <Icon name={icon} className="size-6" />
-      </span>
-      <span className="text-xs font-semibold">{label}</span>
-    </button>
-  );
-}
+type Panel = "metrics" | "processes" | "apps";
 
 export function HomeScreen() {
   const chat = useChat();
@@ -40,24 +17,34 @@ export function HomeScreen() {
   const [panel, setPanel] = useState<Panel | null>(null);
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-4 gap-2">
-        <Tile icon="cpu" label="Métricas" onClick={() => setPanel("metrics")} />
-        <Tile icon="processes" label="Processos" onClick={() => setPanel("processes")} />
-        <Tile icon="apps" label="Programas" onClick={() => setPanel("apps")} />
-        <Tile icon="tools" label="Ferramentas" onClick={() => setPanel("tools")} />
+    <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+      <div className="space-y-6">
+        <MetricsSummary state={metrics} onDetails={() => setPanel("metrics")} onProcesses={() => setPanel("processes")} />
+
+        <button
+          type="button"
+          onClick={chat.open}
+          className="flex min-h-13 w-full items-center gap-3 rounded-2xl border border-border bg-surface pr-1.5 pl-4 text-left text-sm text-muted transition-colors hover:border-accent"
+        >
+          <span className="flex-1">Peça algo ao seu PC</span>
+          <span className="grid size-10 place-items-center rounded-xl bg-accent text-white">
+            <Icon name="send" className="size-5" />
+          </span>
+        </button>
       </div>
 
-      <Sheet open={panel === "metrics"} onClose={() => setPanel(null)} title={PANEL_TITLES.metrics}>
+      <ToolsPanel onApps={() => setPanel("apps")} />
+
+      <Sheet icon="chart" open={panel === "metrics"} onClose={() => setPanel(null)} title="Métricas do PC">
         <MetricsView state={metrics} onShowProcesses={() => setPanel("processes")} />
       </Sheet>
 
-      <Sheet open={panel === "processes"} onClose={() => setPanel(null)} title={PANEL_TITLES.processes}>
+      <Sheet icon="processes" open={panel === "processes"} onClose={() => setPanel(null)} title="Processos">
         {/* Monta só quando aberto: a lista é recarregada a cada abertura. */}
         {panel === "processes" && <ProcessList />}
       </Sheet>
 
-      <Sheet open={panel === "apps"} onClose={() => setPanel(null)} title={PANEL_TITLES.apps}>
+      <Sheet icon="apps" open={panel === "apps"} onClose={() => setPanel(null)} title="Programas instalados">
         {/* Sugestão: abre a conversa com o campo PREENCHIDO; o envio depende do usuário. */}
         <AppsPanel
           onSuggestion={(prompt) => {
@@ -66,7 +53,6 @@ export function HomeScreen() {
           }}
         />
       </Sheet>
-      <ToolsSheet open={panel === "tools"} onClose={() => setPanel(null)} />
     </div>
   );
 }

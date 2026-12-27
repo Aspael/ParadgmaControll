@@ -320,3 +320,242 @@ export interface TerminalOutput {
   closed: boolean;
   reason?: string | null;
 }
+
+// --- Modo Ant (plano com orquestrador, workers e tarefas) ---
+
+export type AntExecutorId = "ollama" | "anthropic" | "openai" | "claude_code" | "codex" | "opencode";
+export type AntLevel = "read" | "edit" | "commands" | "full";
+
+export interface AntExecutor {
+  id: AntExecutorId;
+  name: string;
+  /** agent = create_agent do LangChain; cli = programa de IA instalado no PC. */
+  kind: "agent" | "cli";
+  ready: boolean;
+  reason: string | null;
+  models: string[];
+}
+
+export interface AntOptions {
+  executors: AntExecutor[];
+  folders: string[];
+  levels: AntLevel[];
+  maxTasks: number;
+}
+
+export interface AntAgent {
+  executor: AntExecutorId;
+  model: string;
+}
+
+export interface AntWorker extends AntAgent {
+  name: string;
+  role: string;
+  area: string;
+  /** Só começa depois que estes workers encerrarem. */
+  after: string[];
+}
+
+export interface AntTaskInput {
+  title: string;
+  worker: string;
+  depends: number[];
+  /** Pedir aprovação antes de executar. */
+  approval?: boolean;
+}
+
+export interface AntPlanInput {
+  name: string;
+  objective: string;
+  libraries: string[];
+  /** Links e notas que já entram publicados no quadro. */
+  references: string[];
+  orchestrator: AntAgent | null;
+  workers: AntWorker[];
+  tasks: AntTaskInput[];
+  /** Vazio = pasta própria do plano. */
+  folder: string;
+  level: AntLevel;
+  /** Limite por sessão; null = sem limite. */
+  budgetUsd: number | null;
+  /** Quantas vezes o plano inteiro roda. */
+  repeat: number;
+  /** HH:MM no relógio do PC. Vazio = sem horário para terminar. */
+  endTime: string;
+}
+
+/** O que dá para mudar num plano parado. */
+export type AntPlanChange = Partial<Pick<AntPlanInput, "level" | "repeat" | "endTime">>;
+
+export type AntStatus = "draft" | "running" | "done" | "failed" | "stopped" | "budget" | "time";
+
+export interface AntSummary {
+  id: string;
+  name: string;
+  status: AntStatus;
+  createdAt: string;
+  repeat: number;
+  round: number;
+  total: number;
+  done: number;
+}
+
+export type AntEntryKind = "dado" | "padrao" | "conclusao" | "decisao" | "referencia" | "resultado";
+
+/** Uma publicação no quadro compartilhado. */
+export interface AntEntry {
+  number: number;
+  kind: AntEntryKind;
+  author: string;
+  /** null = publicado pela pessoa, no formulário. */
+  task: number | null;
+  title: string;
+  content: string;
+  basedOn: number[];
+  createdAt: string;
+}
+
+export type AntTaskStatus = "pending" | "running" | "approval" | "blocked" | "failed" | "done";
+
+/** Uma tentativa de uma tarefa. */
+export interface AntRun {
+  id: number;
+  number: number;
+  /** Conta de novo a cada rodada. */
+  attempt: number;
+  round: number;
+  session: number;
+  worker: string;
+  executor: AntExecutorId;
+  model: string;
+  status: "running" | "done" | "failed" | "blocked" | "stopped" | "abandoned";
+  text: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** null = modelo sem preço conhecido, ou ainda sem gasto informado. */
+  costUsd: number | null;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+export interface AntEvent {
+  id: number;
+  kind: "log" | "task.update" | "approval.request" | "session.update";
+  task: number | null;
+  status: string | null;
+  text: string;
+  createdAt: string;
+}
+
+export type SessionColumn = "livre" | "executando" | "aprovacao" | "bloqueado" | "feito";
+
+export interface SessionTask {
+  number: number;
+  title: string;
+  worker: string;
+  column: SessionColumn;
+  /** Por que está bloqueada. Ex.: "precisa de T1". */
+  reason: string;
+  attempts: number;
+  costUsd: number | null;
+}
+
+/** GET /api/sessions/{id}/painel */
+export interface SessionPanel {
+  id: string;
+  name: string;
+  status: AntStatus;
+  session: number;
+  repeat: number;
+  round: number;
+  endTime: string;
+  endsAt: string | null;
+  lastEvent: number;
+  progress: { done: number; total: number; percent: number };
+  cost: { sessionUsd: number; totalUsd: number; budgetUsd: number | null; unpriced: boolean };
+  tokens: { input: number; output: number };
+  runs: number;
+  columns: Record<SessionColumn, number>;
+  tasks: SessionTask[];
+  agents: {
+    worker: string;
+    agent: string;
+    model: string;
+    task: number | null;
+    state: SessionColumn | "parado";
+    doing: string;
+    runs: number;
+    costUsd: number | null;
+  }[];
+  models: {
+    agent: string;
+    model: string;
+    runs: number;
+    running: boolean;
+    inputTokens: number;
+    outputTokens: number;
+    costUsd: number | null;
+    unpriced: boolean;
+  }[];
+  /** Estimativa do Neurix para o que falta; null = ainda não calculada. */
+  neurix: { estimateUsd: number | null };
+}
+
+export interface AntPlan extends Omit<AntPlanInput, "tasks" | "references"> {
+  id: string;
+  status: AntStatus;
+  session: number;
+  /** A rodada atual, de 1 a repeat. */
+  round: number;
+  /** Quando a sessão atual para, ou quando pararia se começasse agora. */
+  endsAt: string | null;
+  tasks: (AntTaskInput & { number: number; status: AntTaskStatus; reason: string })[];
+  runs: AntRun[];
+  entries: AntEntry[];
+  events: AntEvent[];
+  spentUsd: number;
+  totalUsd: number;
+  /** Alguma tarefa da sessão rodou num modelo sem preço conhecido. */
+  unpriced: boolean;
+  boardFolder: string;
+  /** Níveis liberados no PC agora. */
+  levels: AntLevel[];
+}
+
+export interface AntEstimate {
+  tasks: {
+    number: number;
+    /** Quantas vezes ela ainda vai rodar. O custo da linha é de uma vez; o total já multiplica. */
+    times: number;
+    worker: string;
+    agent: string;
+    /** O modelo usado na conta. Vazio = o padrão do programa, que não se sabe qual é. */
+    model: string;
+    usd: number | null;
+    brl: number | null;
+    basis: "neurix" | "session" | "local" | "unknown";
+    inputTokens: number | null;
+    outputTokens: number | null;
+    /** US$ por 1 milhão de tokens. */
+    inputPrice: number | null;
+    outputPrice: number | null;
+  }[];
+  usd: number;
+  brl: number | null;
+  unknown: number;
+  neurix: boolean;
+  calls: number;
+  outputTokens: number;
+  /** Modelo da simulação; null = o de cada worker. */
+  simulated: string | null;
+  usdBrl: number | null;
+  quotedAt: string | null;
+  models: { id: string; name: string; inputPrice: number; outputPrice: number }[];
+}
+
+/** null = o padrão do Paradgma. */
+export interface AntEstimateParams {
+  calls: number | null;
+  outputTokens: number | null;
+  model: string | null;
+}

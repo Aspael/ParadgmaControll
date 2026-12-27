@@ -4,18 +4,21 @@ import { useEffect, useState } from "react";
 import { getHistory } from "@/lib/api";
 import { cleanAiText } from "@/lib/sanitize";
 import type { TaskSummary } from "@/lib/types";
-import { Badge, Section, Skeleton, cn } from "@/components/ui/primitives";
+import { useChat } from "@/components/chat/ChatProvider";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Button, Empty, Message, PageTitle, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
-const STATUS: Record<TaskSummary["status"], { label: string; className: string }> = {
-  running: { label: "em andamento", className: "text-accent" },
-  completed: { label: "concluída", className: "text-ok border-ok/40" },
-  failed: { label: "falhou", className: "text-critical border-critical/40" },
-  cancelled: { label: "cancelada", className: "text-muted" },
+const STATUS: Record<TaskSummary["status"], { label: string; className: string; icon: IconName | null }> = {
+  running: { label: "Em andamento", className: "text-accent", icon: null },
+  completed: { label: "Concluída", className: "text-ok", icon: "check" },
+  failed: { label: "Falhou", className: "text-critical", icon: "alert" },
+  cancelled: { label: "Cancelada", className: "text-muted", icon: "x" },
 };
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 export function HistoryList() {
+  const chat = useChat();
   const [tasks, setTasks] = useState<TaskSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,30 +29,42 @@ export function HistoryList() {
   }, []);
 
   return (
-    <Section title="Histórico de tarefas" icon="history">
-      {error && <p className="text-sm text-critical">{error}</p>}
-      {!tasks && !error && (
-        <div className="space-y-2">
-          {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-16" />
-          ))}
-        </div>
+    <div className="mx-auto max-w-2xl space-y-5">
+      <PageTitle title="Histórico" detail="O que você pediu ao PC e o que aconteceu" />
+      {error && <Message tone="error">{error}</Message>}
+      {!tasks && !error && <Skeleton className="h-64" />}
+      {tasks?.length === 0 && (
+        <Empty
+          icon="history"
+          action={
+            <Button icon="chat" onClick={chat.open}>
+              Fazer um pedido
+            </Button>
+          }
+        >
+          Nenhuma tarefa ainda. Os pedidos feitos na conversa aparecem aqui.
+        </Empty>
       )}
-      {tasks?.length === 0 && <p className="py-4 text-center text-sm text-muted">Nenhuma tarefa ainda.</p>}
       {tasks && tasks.length > 0 && (
-        <ul className="space-y-2">
-          {tasks.map((t) => (
-            <li key={t.id} className="rounded-xl bg-surface-2 p-3">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-medium">{t.request}</p>
-                <Badge className={cn("shrink-0", STATUS[t.status].className)}>{STATUS[t.status].label}</Badge>
-              </div>
-              {t.result && <p className="mt-1 text-sm text-muted">{cleanAiText(t.result, 300)}</p>}
-              <p className="mt-1.5 text-[11px] text-muted">{dateFormat.format(new Date(t.createdAt))}</p>
-            </li>
-          ))}
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+          {tasks.map((t) => {
+            const s = STATUS[t.status];
+            return (
+              <li key={t.id} className="p-4">
+                <p className="text-base font-semibold break-words">{t.request}</p>
+                {t.result && <p className="mt-1 text-sm leading-relaxed break-words text-muted">{cleanAiText(t.result, 300)}</p>}
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                  <span className={cn("flex items-center gap-1 font-semibold", s.className)}>
+                    {s.icon ? <Icon name={s.icon} className="size-3.5" /> : <Spinner className="size-3" />}
+                    {s.label}
+                  </span>
+                  <span>em {dateFormat.format(new Date(t.createdAt))}</span>
+                </p>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </Section>
+    </div>
   );
 }

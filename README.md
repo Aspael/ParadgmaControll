@@ -159,6 +159,7 @@ Baixe o **instalador** (ou a versão portátil) na **[página de releases](https
 | [Chat com a IA](docs/pt/chat-ia.md) | Editar arquivos pelo celular, permissões e reverter |
 | [Modo Ant](docs/pt/modo-ant.md) | Plano com orquestrador, workers, tarefas e orçamento |
 | [Tailscale](docs/pt/tailscale.md) | Acesso pelo celular de qualquer lugar, passo a passo |
+| [VPS própria](docs/pt/vps.md) | Alternativa ao Tailscale com WireGuard, Caddy e ntfy |
 | [Comandos](docs/pt/comandos.md) | Todos os comandos `paradgma` |
 | [Configuração](docs/pt/configuracao.md) | Todas as opções do `api/config.toml` |
 | [Segurança](docs/pt/seguranca.md) | Modelo de ameaças, defesas e checklist |

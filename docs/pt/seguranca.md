@@ -50,6 +50,7 @@ Fora do escopo: um atacante que já tem acesso físico ou de administrador ao co
   ```
 
   Acesso pelo smartphone: `https://<nome-do-pc>.<tailnet>.ts.net`.
+- **VPS própria:** no modo [`vps`](vps.md#segurança), o Paradgma também escuta no IP do PC na VPN e só atende o IP da VPS. O HTTPS termina na VPS, que por isso consegue ver o tráfego.
 - **Rede local:** exige `network.mode = "lan"` explícito na configuração. Ao iniciar nesse modo, o servidor:
   - exige um certificado HTTPS configurado (sem ele o cookie `Secure` não é aceito pelo navegador e o servidor se recusa a iniciar no modo LAN);
   - escuta somente no IP da interface local escolhida, nunca em `0.0.0.0` de forma implícita.

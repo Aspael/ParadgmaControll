@@ -29,10 +29,11 @@ A chave **não** fica aqui (o servidor recusa o arquivo se encontrar `key`, `tok
 
 | Opção | Padrão | Descrição |
 |---|---|---|
-| `mode` | `"tailscale"` | `"tailscale"` (recomendado), `"local"` (só no PC) ou `"lan"` (rede local com HTTPS) |
-| `host` | `"127.0.0.1"` | Nos modos `tailscale` e `local` é sempre `127.0.0.1`. No `lan`, o IP do PC na rede (nunca `0.0.0.0`) |
+| `mode` | `"tailscale"` | `"tailscale"` (recomendado), `"vps"` ([servidor seu](vps.md)), `"local"` (só no PC) ou `"lan"` (rede local com HTTPS) |
+| `host` | `"127.0.0.1"` | Nos modos `tailscale`, `vps` e `local` é sempre `127.0.0.1`. No `lan`, o IP do PC na rede (nunca `0.0.0.0`) |
 | `port` | `8000` | Porta da API, a que o `tailscale serve` publica |
-| `public_url` | `""` | Link do PC na tailnet, ex.: `"https://meu-pc.tailXXXX.ts.net"`. Vazio = detecta pelo Tailscale |
+| `public_url` | `""` | Link do PC na tailnet, ex.: `"https://meu-pc.tailXXXX.ts.net"`. Vazio = detecta pelo Tailscale. No modo `vps` é obrigatório: o endereço da sua VPS |
+| `vpn_ip`, `vpn_gateway` | `10.13.13.2`, `10.13.13.1` | Só no modo `vps`: o IP do PC e o da VPS dentro da VPN. Não precisa mudar |
 | `tls_cert`, `tls_key` | — | Só no modo `lan`: certificado e chave HTTPS |
 
 ### `[agents]`
@@ -48,6 +49,12 @@ Servidores que a API consulta para a tela **Integrações**. Só são aceitos en
 | `codex_url` | `""` | Servidor do Codex: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Servidor do Ollama. Vazio = `http://127.0.0.1:11434` |
 | `langgraph_url` | `""` | Servidor do `langgraph dev`, ex.: `"http://127.0.0.1:2024"` |
+
+### `[ntfy]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `url` | `""` | Servidor e tópico dos [avisos no celular](vps.md#avisos-com-o-ntfy), ex.: `"https://ntfy.exemplo.com/paradgma"`. Vazio = sem avisos. O token fica em `PARADGMA_NTFY_TOKEN` |
 
 ### `[auth]`
 
@@ -130,6 +137,7 @@ Endereço do equipamento que liga o PC, usado em **Ferramentas › Ligar computa
 | Variável | Para quê |
 |---|---|
 | `PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY` | Chave da IA |
+| `PARADGMA_NTFY_TOKEN` | Token do ntfy, para os avisos no celular |
 | `PARADGMA_<SEÇÃO>__<OPÇÃO>` | Troca uma opção sem editar o arquivo, ex.: `PARADGMA_NETWORK__PORT=8001` |
 | `PARADGMA_CONFIG` | Usa outro arquivo de configuração (testes) |
 | `PARADGMA_DATA_DIR` | Usa outra pasta de dados (testes) |

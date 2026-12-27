@@ -50,6 +50,7 @@ Out of scope: an attacker who already has physical or administrator access to th
   ```
 
   Access from the smartphone: `https://<pc-name>.<tailnet>.ts.net`.
+- **Your own VPS:** in [`vps`](vps.md#security) mode, Paradgma also listens on the PC's VPN address and only answers the VPS. HTTPS ends at the VPS, which can therefore see the traffic.
 - **Local network:** requires an explicit `network.mode = "lan"` in the configuration. When started in this mode, the server:
   - requires a configured HTTPS certificate (without it the browser does not accept the `Secure` cookie, and the server refuses to start in LAN mode);
   - listens only on the IP of the chosen local interface, never implicitly on `0.0.0.0`.

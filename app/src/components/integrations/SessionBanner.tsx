@@ -12,13 +12,13 @@ const BACKEND: Record<IntegrationId, string> = {
   ollama: "ollama",
 };
 
-const STATE: Record<SessionState, { label: string; dot: string; pulse?: boolean }> = {
+const STATE: Record<SessionState, { label: string; dot: string }> = {
   idle: { label: "Parado, pronto para usar", dot: "bg-ok" },
   ready: { label: "Modelo carregado", dot: "bg-ok" },
-  streaming: { label: "Respondendo", dot: "bg-accent", pulse: true },
-  awaiting_approval: { label: "Esperando aprovação no PC", dot: "bg-critical", pulse: true },
-  awaiting_input: { label: "Esperando você no PC", dot: "bg-critical", pulse: true },
-  reconnecting: { label: "Reconectando", dot: "bg-muted", pulse: true },
+  streaming: { label: "Respondendo", dot: "bg-accent" },
+  awaiting_approval: { label: "Esperando aprovação no PC", dot: "bg-critical" },
+  awaiting_input: { label: "Esperando você no PC", dot: "bg-critical" },
+  reconnecting: { label: "Reconectando", dot: "bg-muted" },
   no_session: { label: "Sem sessão", dot: "bg-muted" },
   locked: { label: "Protegido por senha", dot: "bg-muted" },
   offline: { label: "Sem conexão", dot: "bg-muted" },
@@ -126,7 +126,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
           {banner.model && <span className="text-accent"> / {banner.model}</span>}
         </p>
         <p className="flex items-center gap-2" role="status">
-          <span className={cn("size-2 shrink-0 rounded-full", state.dot, state.pulse && "animate-pulse")} aria-hidden />
+          <span className={cn("size-2 shrink-0 rounded-full", state.dot)} aria-hidden />
           <span className="font-medium">{state.label}</span>
         </p>
         {banner.note && <p className="leading-relaxed text-muted">{banner.note}</p>}
@@ -138,13 +138,13 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
             {banner.permission && (
               <Row label="Permissão">
                 {PERMISSION[banner.permission.id] ?? banner.permission.id}
-                <span className="block font-mono text-[11px] font-normal text-muted">{banner.permission.native}</span>
+                <span className="block font-mono text-xs font-normal text-muted">{banner.permission.native}</span>
               </Row>
             )}
             {banner.sandbox && (
               <Row label="Sandbox">
                 {SANDBOX[banner.sandbox.id] ?? banner.sandbox.native}
-                <span className="block text-[11px] font-normal text-muted">
+                <span className="block text-xs font-normal text-muted">
                   <span className="font-mono">{banner.sandbox.native}</span> · rede {banner.sandbox.network ? "liberada" : "bloqueada"}
                 </span>
               </Row>
@@ -181,7 +181,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
             ))}
             {banner.sessionId && banner.sessions.length < 2 && (
               <Row label="ID da sessão">
-                <span className="font-mono text-[11px] break-all">{banner.sessionId}</span>
+                <span className="font-mono text-xs break-all">{banner.sessionId}</span>
               </Row>
             )}
           </dl>
@@ -192,7 +192,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
               <select
                 value={banner.sessionId ?? ""}
                 onChange={(e) => setPicked(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border bg-surface px-2 font-mono text-[11px] text-text outline-none focus:border-accent"
+                className="min-h-10 w-full rounded-lg border border-border bg-surface px-2 font-mono text-xs text-text outline-none focus:border-accent"
               >
                 {banner.sessions.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -204,12 +204,12 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
           )}
 
           {banner.cost?.kind === "estimated" && (
-            <p className="text-[11px] leading-relaxed text-muted">
+            <p className="text-xs leading-relaxed text-muted">
               Custo calculado pelo preço de API, sem contar subagentes. Em planos por assinatura, não é uma cobrança.
             </p>
           )}
 
-          <details className="text-[11px] text-muted">
+          <details className="text-xs text-muted">
             <summary className="cursor-pointer font-medium">
               Handshake: {known.length} de {banner.capabilities.length} recursos
             </summary>

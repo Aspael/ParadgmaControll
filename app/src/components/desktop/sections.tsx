@@ -11,6 +11,7 @@ import {
   type TerminalCode,
 } from "@/lib/desktop";
 import { setTheme, THEMES } from "@/lib/theme";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, cn, Spinner } from "@/components/ui/primitives";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
@@ -25,11 +26,11 @@ function Info({ title, children }: { title: string; children: ReactNode }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Sobre: ${title}`}
-        className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-[11px] leading-none font-semibold text-muted hover:text-accent"
+        className="-my-1 grid size-8 shrink-0 place-items-center rounded-xl text-muted hover:text-accent"
       >
-        i
+        <Icon name="info" className="size-5" />
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+      <Sheet icon="info" open={open} onClose={() => setOpen(false)} title={title}>
         <div className="space-y-3 pb-2 text-sm leading-relaxed font-normal text-muted">{children}</div>
       </Sheet>
     </>
@@ -38,15 +39,16 @@ function Info({ title, children }: { title: string; children: ReactNode }) {
 
 function Title({ title, info }: { title: string; info: ReactNode }) {
   return (
-    <header className="mb-6 flex items-center gap-2.5">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    <header className="mb-6 flex items-center gap-2">
+      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       <Info title={title}>{info}</Info>
     </header>
   );
 }
 
-function Card({ title, info, children, className }: {
+function Card({ title, icon, info, children, className }: {
   title?: string;
+  icon?: IconName;
   info?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -54,8 +56,9 @@ function Card({ title, info, children, className }: {
   return (
     <section className={cn("rounded-2xl border border-border bg-surface p-5", className)}>
       {title && (
-        <header className="mb-4 flex items-center gap-2">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <header className="mb-3 flex items-center gap-2">
+          {icon && <Icon name={icon} className="size-5 text-accent" />}
+          <h2 className="text-base font-semibold">{title}</h2>
           {info && <Info title={title}>{info}</Info>}
         </header>
       )}
@@ -68,7 +71,8 @@ function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelC
   return (
     <Button
       variant="outline"
-      className="min-h-8 px-3 text-xs"
+      icon="copy"
+      className="min-h-9 px-3"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -85,7 +89,10 @@ function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelC
 
 // ------------------------------------------------------------------ Início
 export function HomeSection({ ctx }: { ctx: PanelContext }) {
-  const { api, status, access, requests, update, run } = ctx;
+  const { api, status, access, requests, update, run, devices, tailscale } = ctx;
+  const online = status.server.state === "running" || status.server.state === "external";
+  const reachable = !!tailscale?.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale");
+  const ready = online && (reachable || !tailscale) && devices.length > 0;
   return (
     <>
       {update && (
@@ -108,11 +115,99 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
           <b>{requests[0].deviceName}</b> pediu acesso ao terminal remoto.
         </Notice>
       )}
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <h1 className="text-7xl font-black tracking-[0.12em] text-accent">PARADGMA</h1>
-        <p className="mt-4 text-base text-muted">Versão {status.version}</p>
+      <header className="mb-6">
+        <h1 className="text-3xl font-bold tracking-tight">{ready ? "Pronto para o celular" : "O celular ainda não alcança este PC"}</h1>
+        <p className="mt-1 text-sm text-muted">
+          {ready ? "Os aparelhos pareados já podem controlar este PC." : "Resolva os itens marcados abaixo."}
+        </p>
+      </header>
+      <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+        <StatusRow
+          icon="server"
+          label="Servidor"
+          value={SERVER_STATE[status.server.state]}
+          ok={online}
+          action="Abrir"
+          onClick={() => ctx.go("server")}
+        />
+        <StatusRow
+          icon="globe"
+          label="Endereço do celular"
+          value={!tailscale ? "Verificando" : reachable ? tailscale.phoneUrl! : (tailscale.problems[0] ?? "Ainda não publicado")}
+          ok={tailscale ? reachable : null}
+          action="Abrir"
+          onClick={() => ctx.go("server")}
+        />
+        <StatusRow
+          icon="phone"
+          label="Aparelhos pareados"
+          value={devices.length === 0 ? "Nenhum" : devices.map((d) => d.name).join(", ")}
+          ok={devices.length > 0}
+          action={devices.length === 0 ? "Conectar" : "Gerenciar"}
+          onClick={() => ctx.go(devices.length === 0 ? "pair" : "devices")}
+        />
+        <StatusRow
+          icon="sparkle"
+          label="Inteligência artificial"
+          value={status.ai.provider ? (status.ai.keyConfigured ? "Configurada" : "Falta a chave da API") : "Nenhum provedor escolhido (opcional)"}
+          ok={status.ai.provider ? status.ai.keyConfigured : null}
+          action="Configurar"
+          onClick={() => ctx.go("settings")}
+        />
+        <StatusRow
+          icon="terminal"
+          label="Terminal remoto"
+          value={status.terminal.enabled ? "Ligado, com senha gerada aqui" : "Desligado"}
+          ok={null}
+          action="Abrir"
+          onClick={() => ctx.go("terminal")}
+        />
+      </ul>
+      <div className="mt-5">
+        <Button icon="phone" onClick={() => ctx.go("pair")}>
+          Conectar celular
+        </Button>
       </div>
     </>
+  );
+}
+
+const SERVER_STATE = {
+  running: "Rodando",
+  starting: "Iniciando",
+  external: "Rodando, iniciado fora do painel",
+  stopped: "Parado",
+} as const;
+
+/** ok: true = certo, false = precisa de atenção, null = só informa. */
+function StatusRow({ icon, label, value, ok, action, onClick }: {
+  icon: IconName;
+  label: string;
+  value: string;
+  ok: boolean | null;
+  action: string;
+  onClick: () => void;
+}) {
+  return (
+    <li className="flex items-center gap-4 px-5 py-3.5">
+      <Icon name={icon} className="size-5 shrink-0 text-accent" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{label}</p>
+        <p className="truncate text-sm text-muted" title={value}>
+          {value}
+        </p>
+      </div>
+      {ok !== null && (
+        <Icon
+          name={ok ? "check" : "alert"}
+          label={ok ? "Tudo certo" : "Precisa de atenção"}
+          className={cn("size-5 shrink-0", ok ? "text-ok" : "text-warning")}
+        />
+      )}
+      <Button variant="outline" className="min-h-9 w-28 px-3" onClick={onClick}>
+        {action}
+      </Button>
+    </li>
   );
 }
 
@@ -121,7 +216,7 @@ function Notice({ children, action, onClick }: { children: ReactNode; action: st
     <Banner tone="warning">
       <div className="flex items-center justify-between gap-4">
         <p>{children}</p>
-        <Button className="min-h-8 shrink-0 px-3 text-xs" onClick={onClick}>
+        <Button className="min-h-9 shrink-0 px-3" onClick={onClick}>
           {action}
         </Button>
       </div>
@@ -152,7 +247,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
         }
       />
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Servidor">
+        <Card title="Estado" icon="server">
           <p className="text-sm text-muted">
             {state === "running" && "Rodando e pronto para o celular."}
             {state === "starting" && "Iniciando…"}
@@ -162,16 +257,16 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
           {status.server.port && <p className="mt-1 font-mono text-xs text-muted">127.0.0.1:{status.server.port}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {state === "stopped" ? (
-              <Button disabled={busy} onClick={() => act(() => api.server_start(), "Iniciando o servidor…")}>
+              <Button icon="play" disabled={busy} onClick={() => act(() => api.server_start(), "Iniciando o servidor…")}>
                 Iniciar
               </Button>
             ) : (
               state !== "external" && (
                 <>
-                  <Button variant="outline" disabled={busy} onClick={() => act(() => api.server_restart(), "Reiniciando…")}>
+                  <Button icon="refresh" variant="outline" disabled={busy} onClick={() => act(() => api.server_restart(), "Reiniciando…")}>
                     Reiniciar
                   </Button>
-                  <Button variant="ghost" disabled={busy} onClick={() => act(() => api.server_stop(), "Servidor parado.")}>
+                  <Button icon="stop" variant="ghost" disabled={busy} onClick={() => act(() => api.server_stop(), "Servidor parado.")}>
                     Parar
                   </Button>
                 </>
@@ -180,7 +275,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Endereço do celular">
+        <Card title="Endereço do celular" icon="globe">
           {!tailscale ? (
             <Spinner />
           ) : tailscale.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale") ? (
@@ -188,7 +283,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
               <p className="font-mono text-sm break-all">{tailscale.phoneUrl}</p>
               <div className="mt-4 flex gap-2">
                 <CopyButton text={tailscale.phoneUrl} ctx={ctx} />
-                <Button className="min-h-8 px-3 text-xs" onClick={() => ctx.go("pair")}>
+                <Button className="min-h-9 px-3" onClick={() => ctx.go("pair")}>
                   Conectar um celular
                 </Button>
               </div>
@@ -218,7 +313,7 @@ function TailscaleProblems({ ctx }: { ctx: PanelContext }) {
         {canPublish && (
           <Button
             disabled={busy}
-            className="min-h-8 px-3 text-xs"
+            className="min-h-9 px-3"
             onClick={async () => {
               setBusy(true);
               await run(() => api.tailscale_up(), "Publicado na tailnet.");
@@ -230,11 +325,11 @@ function TailscaleProblems({ ctx }: { ctx: PanelContext }) {
           </Button>
         )}
         {tailscale.installed === false && (
-          <Button className="min-h-8 px-3 text-xs" onClick={() => void api.open_url("https://tailscale.com/download")}>
+          <Button className="min-h-9 px-3" onClick={() => void api.open_url("https://tailscale.com/download")}>
             Baixar o Tailscale
           </Button>
         )}
-        <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => void ctx.refreshTailscale()}>
+        <Button variant="outline" className="min-h-9 px-3" onClick={() => void ctx.refreshTailscale()}>
           Verificar de novo
         </Button>
       </div>
@@ -278,14 +373,14 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
                 <li>2. Gere o código aqui e aponte a câmera para o QR Code.</li>
                 <li>3. Confira o código na tela do celular e toque em Parear.</li>
               </ol>
-              <Button disabled={busy} onClick={generate}>
+              <Button icon="phone" disabled={busy} onClick={generate}>
                 {busy ? <Spinner /> : "Gerar código de pareamento"}
               </Button>
             </div>
           ) : (
             <div>
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">Código de pareamento</p>
-              <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(pairing.code)}</p>
+              <p className="text-sm font-semibold">Código de pareamento</p>
+              <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(pairing.code)}</p>
               <p className="mt-3 text-sm text-muted">
                 Vale por mais <b className="text-text">{formatCountdown(left)}</b> e só pode ser usado uma vez.
               </p>
@@ -345,8 +440,8 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
 
       {granted && left > 0 && (
         <Card className="mb-4 border-accent/40">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Código para {granted.deviceName}</p>
-          <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(granted.code)}</p>
+          <p className="text-sm font-semibold">Código para {granted.deviceName}</p>
+          <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(granted.code)}</p>
           <p className="mt-3 text-sm text-muted">
             Digite no celular em até <b className="text-text">{formatCountdown(left)}</b>. Libera ver tela, captura,
             desligamento e o chat com a IA (que pode editar arquivos) por {granted.hours} horas.
@@ -355,7 +450,7 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
       )}
 
       {access.requests.length > 0 && (
-        <Card title="Pedidos de liberação" className="mb-4">
+        <Card title="Pedidos de liberação" icon="shield" className="mb-4">
           <ul className="divide-y divide-border">
             {access.requests.map((r) => (
               <li key={r.deviceId} className="flex items-center gap-4 py-3">
@@ -364,7 +459,7 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                   <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
                 </div>
                 <Button
-                  className="min-h-8 px-3 text-xs"
+                  className="min-h-9 px-3"
                   onClick={async () => {
                     const code = await run(() => api.access_authorize(r.deviceId));
                     if (code) setGranted(code);
@@ -417,13 +512,13 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                 {access.primary !== d.id && grantOf(d.id) && (
                   <Button
                     variant="outline"
-                    className="min-h-8 px-3 text-xs"
+                    className="min-h-9 px-3"
                     onClick={() => run(() => api.access_revoke(d.id), "Liberação retirada.")}
                   >
                     Tirar liberação
                   </Button>
                 )}
-                <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => setConfirm(d)}>
+                <Button variant="outline" className="min-h-9 px-3" onClick={() => setConfirm(d)}>
                   Remover
                 </Button>
               </li>
@@ -507,20 +602,20 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
 
       {granted && left > 0 && (
         <Card className="mb-4 border-accent/40">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Senha para {granted.deviceName}</p>
-          <p className="mt-2 font-mono text-5xl font-semibold tracking-[0.15em]">{formatCode(granted.code)}</p>
+          <p className="text-sm font-semibold">Senha para {granted.deviceName}</p>
+          <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(granted.code)}</p>
           <p className="mt-3 text-sm text-muted">
             Digite no celular. Vale por mais <b className="text-text">{formatCountdown(left)}</b>, uma vez e só nesse aparelho.
           </p>
         </Card>
       )}
 
-      <Card title="Pedidos de acesso">
+      <Card title="Pedidos de acesso" icon="shield">
         {!status.terminal.enabled ? (
           <p className="text-sm text-muted">Ligue o terminal remoto acima para receber pedidos.</p>
         ) : requests.length === 0 ? (
           <p className="text-sm text-muted">
-            Nenhum pedido. No celular: Ferramentas › Terminal › Pedir acesso. O pedido aparece aqui e na bandeja.
+            Nenhum pedido. No celular, na tela Início: Ferramentas › Terminal › Pedir acesso. O pedido aparece aqui e na bandeja.
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -531,7 +626,7 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
                   <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
                 </div>
                 <Button
-                  className="min-h-8 px-3 text-xs"
+                  className="min-h-9 px-3"
                   disabled={busyId !== null}
                   onClick={async () => {
                     setBusyId(r.deviceId);
@@ -550,7 +645,7 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
       </Card>
 
       <div className="mt-4">
-        <Button variant="outline" onClick={() => run(() => api.terminal_close_all(), "Terminais remotos encerrados.")}>
+        <Button icon="x" variant="outline" onClick={() => run(() => api.terminal_close_all(), "Terminais remotos encerrados.")}>
           Encerrar todos os terminais abertos
         </Button>
       </div>
@@ -583,6 +678,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
       <div className="space-y-4">
         <Card
           title="Integrações"
+          icon="plug"
           info={
             <p>
               Com a opção ligada, aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado
@@ -619,6 +715,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
 
         <Card
           title="Inteligência artificial"
+          icon="sparkle"
           info={
             <p>
               A chave fica numa variável de ambiente do seu usuário do Windows
@@ -627,14 +724,14 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
             </p>
           }
         >
-          <label className="text-xs font-medium text-muted" htmlFor="ai-provider">
+          <label className="text-sm font-medium" htmlFor="ai-provider">
             Provedor
           </label>
           <select
             id="ai-provider"
             value={provider}
             onChange={(e) => void setOption("ai.provider", e.target.value, "Provedor salvo.")}
-            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+            className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
           >
             <option value="">Nenhum (sem IA)</option>
             <option value="openai">OpenAI</option>
@@ -655,7 +752,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                 }
               }}
             >
-              <label className="text-xs font-medium text-muted" htmlFor="ai-key">
+              <label className="text-sm font-medium" htmlFor="ai-key">
                 Chave da API {status.ai.keyConfigured && <span className="text-ok">· já configurada</span>}
               </label>
               <div className="mt-1 flex gap-2">
@@ -676,7 +773,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           )}
         </Card>
 
-        <Card title="Terminal remoto">
+        <Card title="Terminal remoto" icon="terminal">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm">Permitir terminal remoto</p>
             <Switch
@@ -695,7 +792,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                   onClick={() => void setOption("terminal.shell", shell, "Programa do terminal salvo.")}
                   className={cn(
                     "rounded-lg px-3 py-1.5 text-xs font-medium",
-                    status.terminal.shell === shell ? "bg-surface text-text shadow-sm" : "text-muted",
+                    status.terminal.shell === shell ? "bg-accent text-white" : "text-muted hover:text-text",
                   )}
                 >
                   {shell === "cmd" ? "Prompt (cmd)" : "PowerShell"}
@@ -705,7 +802,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Este PC" info={
+        <Card title="Este PC" icon="monitor" info={
             <>
               <p>Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.</p>
               <p>
@@ -744,51 +841,52 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
           <div className="mt-4">
             <p className="text-sm">Tema do painel</p>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {THEMES.map((t) => (
                 <button
                   key={t.id}
                   type="button"
+                  aria-pressed={theme === t.id}
                   onClick={async () => {
                     setTheme(t.id);
                     setThemeState(t.id);
                     await run(() => api.set_theme(t.id));
                   }}
                   className={cn(
-                    "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium",
-                    theme === t.id ? "border-accent text-accent" : "border-border text-muted hover:bg-surface-2",
+                    "flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-medium",
+                    theme === t.id ? "border-accent text-accent ring-1 ring-accent" : "border-border text-muted hover:border-accent",
                   )}
                 >
-                  <span className="flex">
+                  <span className="flex overflow-hidden rounded border border-border" aria-hidden>
                     {t.swatch.map((c) => (
-                      <span key={c} className="-mr-1 size-3.5 rounded-full ring-2 ring-surface" style={{ background: c }} />
+                      <span key={c} className="h-5 w-2.5" style={{ background: c }} />
                     ))}
                   </span>
-                  <span className="ml-1">{t.name}</span>
+                  {t.name}
                 </button>
               ))}
             </div>
           </div>
         </Card>
 
-        <Card title="Arquivos">
+        <Card title="Arquivos" icon="folder">
           <p className="text-xs text-muted">config.toml</p>
           <p className="font-mono text-xs break-all">{status.configPath}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_config())}>
+            <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_config())}>
               Abrir config.toml
             </Button>
-            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_folder("data"))}>
+            <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_folder("data"))}>
               Pasta de dados
             </Button>
-            <Button variant="outline" className="min-h-8 px-3 text-xs" onClick={() => run(() => api.open_folder("logs"))}>
+            <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_folder("logs"))}>
               Logs
             </Button>
           </div>
         </Card>
 
         <div className="flex justify-end">
-          <Button variant="ghost" onClick={() => void api.quit()}>
+          <Button icon="power" variant="outline" onClick={() => void api.quit()}>
             Encerrar o Paradgma
           </Button>
         </div>

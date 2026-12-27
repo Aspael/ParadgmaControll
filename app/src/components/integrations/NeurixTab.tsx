@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { getNeurixCost, getNeurixHardware, getNeurixStatus, optimizeWithNeurix } from "@/lib/api";
 import type { NeurixCost, NeurixHardware, NeurixOptimized, NeurixStatus } from "@/lib/types";
+import { ErrorText } from "./antUi";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
 const MAX_TEXT = 20_000;
@@ -82,7 +83,7 @@ export function NeurixTab() {
             aria-pressed={view === v.id}
             onClick={() => setView(v.id)}
             className={cn(
-              "min-h-9 rounded-full border px-4 text-xs font-medium transition",
+              "min-h-10 rounded-xl border px-3 text-sm font-medium transition-colors",
               view === v.id ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-text",
             )}
           >
@@ -93,7 +94,7 @@ export function NeurixTab() {
       {view === "cost" && <CostView text={text} onText={setText} />}
       {view === "optimize" && <OptimizeView text={text} onText={setText} />}
       {view === "pc" && <PcView />}
-      {status.version && <p className="text-[11px] text-muted">Neurix v{status.version}</p>}
+      {status.version && <p className="text-xs text-muted">Neurix v{status.version}</p>}
     </div>
   );
 }
@@ -119,7 +120,7 @@ function CostView({ text, onText }: TextProps) {
         <NumberField label="Tokens da resposta" value={output} onChange={setOutput} />
         <NumberField label="Número de chamadas" value={calls} onChange={setCalls} />
       </div>
-      <Button type="submit" className="w-full" disabled={busy || !valid}>
+      <Button type="submit" icon="coin" className="w-full" disabled={busy || !valid}>
         {busy ? <Spinner /> : "Calcular custo"}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}
@@ -146,7 +147,7 @@ function CostView({ text, onText }: TextProps) {
               </li>
             ))}
           </ul>
-          <p className="text-[11px] leading-snug text-muted">≈ é uma estimativa: esses provedores não publicam como contam os tokens.</p>
+          <p className="text-xs leading-snug text-muted">≈ é uma estimativa: esses provedores não publicam como contam os tokens.</p>
         </>
       )}
     </form>
@@ -201,7 +202,7 @@ function PcView() {
   const { data, busy, error, run } = useQuery<NeurixHardware>();
   return (
     <div className="space-y-3">
-      <Button className="w-full" disabled={busy} onClick={() => run(getNeurixHardware)}>
+      <Button icon="cpu" className="w-full" disabled={busy} onClick={() => run(getNeurixHardware)}>
         {busy ? <Spinner /> : "Analisar meu PC"}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}
@@ -237,10 +238,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function ErrorText({ children }: { children: ReactNode }) {
-  return <p role="alert" className="text-sm break-words text-critical">{children}</p>;
-}
-
 function inRange(value: string, min: number, max: number) {
   return /^\d+$/.test(value) && Number(value) >= min && Number(value) <= max;
 }
@@ -249,8 +246,8 @@ const FIELD = "w-full rounded-xl border border-border bg-surface px-4 py-3 text-
 
 function TextField({ text, onText }: TextProps) {
   return (
-    <label className="block space-y-1.5 text-xs font-medium">
-      <span>Texto ou prompt</span>
+    <label className="block space-y-1.5 text-sm font-medium">
+      <span className="block">Texto ou prompt</span>
       <textarea
         value={text}
         onChange={(e) => onText(e.target.value)}
@@ -265,8 +262,8 @@ function TextField({ text, onText }: TextProps) {
 
 function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label className="block space-y-1.5 text-xs font-medium">
-      <span>{label}</span>
+    <label className="block space-y-1.5 text-sm font-medium">
+      <span className="block">{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={7} className={FIELD} />
     </label>
   );

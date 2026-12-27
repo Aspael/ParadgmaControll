@@ -4,19 +4,19 @@ import { useEffect, useState, type FormEvent } from "react";
 import { getWakeUrl, removeWakeUrl, saveWakeUrl, type WakeDevice } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Skeleton } from "@/components/ui/primitives";
+import { Message, Skeleton } from "@/components/ui/primitives";
 
 /** Com o PC desligado a API não responde: o celular abre direto o endereço do equipamento da pessoa. */
 export function WakeSheet({ open, onClose, onInfo }: { open: boolean; onClose: () => void; onInfo: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title={
+    <Sheet icon="plug" open={open} onClose={onClose} title={
         <span className="flex items-center gap-1">
           Ligar computador
           <button
             type="button"
             onClick={onInfo}
             aria-label="Como funciona o Ligar computador"
-            className="grid size-9 place-items-center rounded-full text-accent hover:bg-surface-2"
+            className="grid size-9 place-items-center rounded-xl text-muted hover:text-accent hover:bg-surface-2"
           >
             <Icon name="info" className="size-5" />
           </button>
@@ -57,9 +57,7 @@ function WakePanel() {
   }
 
   const problem = error && (
-    <p role="alert" className="rounded-xl bg-critical/10 px-3 py-2 text-sm text-critical">
-      {error}
-    </p>
+    <Message tone="error">{error}</Message>
   );
   if (!device) return problem ?? <Skeleton className="h-40" />;
   const { url, fixed } = device;
@@ -71,9 +69,9 @@ function WakePanel() {
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong"
         >
-          Ligar agora
+          <Icon name="power" className="size-5" /> Ligar agora
         </a>
         <p className="font-mono text-xs break-all text-muted">{url}</p>
         <p className="text-xs leading-relaxed text-muted">
@@ -92,7 +90,7 @@ function WakePanel() {
             type="button"
             disabled={busy}
             onClick={() => void act(removeWakeUrl)}
-            className="min-h-10 w-full text-sm font-semibold text-critical disabled:opacity-60"
+            className="min-h-11 w-full text-sm font-semibold text-critical disabled:opacity-60"
           >
             Remover endereço
           </button>
@@ -112,7 +110,7 @@ function WakePanel() {
         Informe o endereço do equipamento que liga o seu PC (Arduino com Wi-Fi, ESP32, Raspberry Pi). Ele precisa ficar sempre
         ligado e ser acessível pelo Tailscale. A montagem é por sua conta.
       </p>
-      <label className="block text-xs font-medium text-muted">
+      <label className="block text-sm font-medium">
         Endereço do equipamento
         <input
           type="url"

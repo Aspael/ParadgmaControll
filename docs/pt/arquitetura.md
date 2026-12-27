@@ -167,6 +167,9 @@ Endpoints do MVP:
 | `POST` | `/api/integrations/{id}/connect` · `/disconnect` | Conecta Codex, OpenCode ou Ollama pelo endereço: `{"url": "..."}`. A API testa o servidor e guarda em `[agents]` no `config.toml`; `disconnect` apaga. Endereço recusado ou sem resposta → **409** |
 | `POST` | `/api/integrations/{id}/start` · `/stop` | Inicia o servidor do OpenCode ou do Ollama (exige `[agents] allow_start`, senão **403**) · para, só se foi iniciado pelo Paradgma |
 | `GET` · `POST` | `/api/neurix` · `/cost` · `/optimize` · `/hardware` | Aba Neurix: a API roda o servidor MCP do `aspael-neurix` com o Node.js do PC, por entrada/saída padrão, e o encerra ao fim de cada consulta |
+| `GET` · `POST` | `/api/ant/options` · `/suggest` · `/estimate` | [Modo Ant](modo-ant.md): agentes e pastas disponíveis · tarefas sugeridas pelo orquestrador · orçamento do formulário |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/api/ant/plans` · `/{id}` · `/{id}/estimate` · `/start` · `/stop` · `/suggest` · `/tasks` | Planos: listar, criar, ler, orçar, executar, parar e apagar |
+| `GET` · `POST` | `/api/sessions/{id}/painel` · `/events` · `/runs` · `/tasks/{n}/approval` | [Painel ao vivo](modo-ant.md#painel-ao-vivo): resumo, eventos (SSE), tentativas e aprovação |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
 | `GET` | `/api/screenshots/{id}.png` | Baixa uma captura de tela gerada (fica só na memória, 10 min, últimas 3); o app tem o botão **Baixar** |
@@ -370,17 +373,18 @@ Tecnologia: **Next.js + Tailwind CSS**, com `output: "export"` (export estático
 Telas do MVP:
 
 1. **Pareamento** — aparece quando o aparelho ainda não está pareado; o usuário digita o código de 8 caracteres gerado com `paradgma generate` e fica logado.
-2. **Início** — só **mini ícones com o nome**, que abrem pop-ups (sem alertas nem subtítulos na tela inicial):
+2. **Início** — uso do PC (CPU, RAM, disco, temperatura e bateria), campo para pedir algo à IA e as ferramentas, direto na tela. O resto abre em pop-ups:
    - **Métricas** — CPU, RAM, disco, temperatura, bateria, alertas e a explicação da IA;
    - **Processos** — uso da CPU por processo, com botão **Parar** e pop-up "Deseja realmente parar? Sim / Não";
-   - **Programas** — lista com o ícone de cada programa (extraído do executável; sem ele, ícone gerado com a inicial), categoria e sugestões;
+   - **Programas** — lista com o ícone de cada programa (extraído do executável; sem ele, o símbolo da categoria), categoria e sugestões;
    - **Ferramentas** — botões diretos dos controles do MVP: **Volume** (pop-up com controle deslizante 0–100%, ±10, atalhos 0/25/50/100% e mudo), **Bloquear**, **Captura**, **Suspender** e **Desligar** (estes três com pop-up de confirmação; desligar mostra contagem de 60 s com Cancelar);
    - **Mini conversa** — pop-up aberto pelo ícone central da barra de navegação; abre sozinho quando há confirmação pendente.
    - Tocar em um programa abre um pop-up com "Abrir no PC" e as sugestões da categoria.
-   - Barra de navegação só com ícones: Início, **Integrações**, Conversa (centro), Histórico, Ajustes.
+   - Barra de navegação com ícone e nome: Início, **Integrações**, Conversa (centro), Histórico, Ajustes.
    - **Integrações** abre um pop-up com Claude Code, Codex e Ollama.
    - **Ajustes** abre uma gaveta lateral (direita): tema, modo demonstração, dispositivos pareados.
-   - **Temas:** Laranja (claro, padrão), Carmesim (escuro, vermelho carmesim) e AMOLED (preto puro), aplicados por `data-theme` antes da primeira pintura.
+   - **Temas:** Claro (padrão), Grafite (cinza-escuro), Carmesim (fundo vinho) e AMOLED (preto puro), aplicados por `data-theme` antes da primeira pintura. Quem usava o antigo Laranja passa para o Claro.
+   - **Visual:** base neutra e vermelho em ações, ícones e indicadores, sem degradê, brilho ou sombra. Erro, alerta e perigo sempre levam ícone ou texto, porque ação e erro são vermelhos. As cores ficam em `app/src/app/globals.css` (contraste mínimo de 4,5:1 nas letras) e as peças comuns em `app/src/components/ui/`.
 3. **Processos** — lista detalhada, aberta a partir de um alerta.
 4. **Histórico** — lista de tarefas e detalhe.
 5. **Configurações** — dispositivos pareados.
@@ -418,7 +422,7 @@ Smartphone                Servidor                   Provedor IA
 Quando o número de ferramentas crescer (mais de 30) ou quando tarefas longas exigirem contexto separado, o agente único evolui para:
 
 ```text
-ASPAEL (Supervisor)
+ANT (Supervisor)
   ├── recebe o pedido e o plano (gerado por URIEL, o Planner)
   └── delega subtarefas a agentes especialistas,
       cada um com um subconjunto de ferramentas:

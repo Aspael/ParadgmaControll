@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { cancelShutdownSchedule, scheduleShutdown } from "@/lib/api";
 import type { ShutdownSchedule } from "@/lib/types";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
+import { Message, Button } from "@/components/ui/primitives";
 
 /** "sexta-feira, 26 de dezembro de 2026 às 22:30" */
 export function formatSchedule(at: string | Date): string {
@@ -26,7 +27,7 @@ export function ScheduleSheet({
   onChange: (schedule: ShutdownSchedule) => void;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Agendar desligamento">
+    <Sheet open={open} onClose={onClose} title="Agendar desligamento" icon="clock">
       {open && <ScheduleForm current={current} onChange={onChange} />}
     </Sheet>
   );
@@ -72,44 +73,33 @@ function ScheduleForm({ current, onChange }: { current: ShutdownSchedule; onChan
   return (
     <div className="space-y-4 pb-2">
       {current.at && (
-        <div className="rounded-xl border border-critical/40 bg-critical/10 p-3">
+        <div className="rounded-xl border border-border bg-surface-2 p-3">
           <p className="text-xs text-muted">{current.warning ? "Desligando agora" : "Agendado para"}</p>
-          <p className="text-sm font-semibold">{formatSchedule(current.at)}</p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => act(cancelShutdownSchedule)}
-            className="mt-3 min-h-10 w-full rounded-lg bg-surface text-sm font-semibold text-critical shadow-sm disabled:opacity-60"
-          >
+          <p className="text-lg font-bold">{formatSchedule(current.at)}</p>
+          <Button icon="x" variant="outline" className="mt-3 w-full" disabled={busy} onClick={() => act(cancelShutdownSchedule)}>
             Cancelar agendamento
-          </button>
+          </Button>
         </div>
       )}
 
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <label className="text-xs font-medium text-muted">
+          <label className="text-sm font-medium">
             Dia
             <input type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} className={field} />
           </label>
-          <label className="text-xs font-medium text-muted">
+          <label className="text-sm font-medium">
             Hora
             <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={field} />
           </label>
         </div>
-        <button
-          type="submit"
-          disabled={busy || !valid}
-          className="min-h-11 w-full rounded-xl bg-critical text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
-        >
+        <Button type="submit" icon="clock" className="w-full" disabled={busy || !valid}>
           {current.at ? "Trocar horário" : "Agendar desligamento"}
-        </button>
+        </Button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-critical/10 px-3 py-2 text-sm text-critical">
-          {error}
-        </p>
+        <Message tone="error">{error}</Message>
       )}
       <p className="text-xs leading-relaxed text-muted">
         O PC avisa 60 segundos antes. O Paradgma precisa estar aberto e o PC acordado na hora marcada; se não estiver, o

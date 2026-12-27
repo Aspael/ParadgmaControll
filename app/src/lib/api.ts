@@ -48,7 +48,7 @@ import type {
 
 const delay = (ms = 350) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },

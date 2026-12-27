@@ -42,13 +42,14 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 - **Banner da sessão**: ao conectar, o Paradgma faz um handshake com o programa (não basta a porta estar aberta) e mostra o que ele informa: modelo, modo de permissão, sandbox (Codex), ID da sessão, contexto usado, custo e estado (parado, respondendo, esperando aprovação, reconectando). O que o programa não informa aparece como indisponível. É só leitura: não envia pedidos nem responde aprovações, e textos, títulos e pastas das sessões não saem do PC. O custo do Claude Code é estimado pelo preço de API.
 - **Chat**: botão **Conversar** em cada integração, com modelo, permissão, pasta, sessão, ferramentas usadas e custo na tela. Níveis: **Só leitura** (padrão), **Editar arquivos**, **Arquivos e comandos** (só com `[agents] allow_commands = true` no PC) e **Acesso completo ao PC** (só se ligado no painel do PC). Quando a IA altera arquivos, a resposta mostra quais e o botão **Reverter** ([guia](chat-ia.md)). As pastas são as de `[permissions]`. O Ollama roda no PC e pode consultar uso, processos e programas. Exige o código do PC.
 - **Integrações › Neurix**: usa o pacote [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) no PC. **Custo** compara quanto um texto custa em cada modelo (R$ e US$), **Otimizar** acha tokens desperdiçados e **Meu PC** mostra o hardware, o maior modelo que roda bem e os modelos instalados.
+- **Integrações › Ant**: um formulário com objetivo, orquestrador, workers, tarefas e bibliotecas vira um plano que o PC executa, uma tarefa por vez, com LangChain ou com os programas de IA. Ele pode repetir, parar num horário e esperar um agente encerrar para começar outro. O Neurix calcula o orçamento, e o plano fica também numa pasta do PC ([guia](modo-ant.md)).
 
 
 ## Painel do PC (Paradgma.exe)
 
 O Paradgma no PC fica no **ícone da bandeja**, com o servidor rodando (e reiniciando sozinho se cair). Clicar no ícone abre o painel, com o mesmo visual e os mesmos temas do app do celular:
 
-- **Início:** o nome, a versão e os avisos que pedem atenção, como **versão nova disponível**, com o botão **Baixar** (a bandeja avisa uma vez por versão).
+- **Início:** o estado do servidor, do endereço, dos aparelhos, da IA e do terminal, e os avisos que pedem atenção, como **versão nova disponível**, com o botão **Baixar** (a bandeja avisa uma vez por versão).
 - **Servidor:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**.
 - **Conectar celular:** gera o código de pareamento com **QR Code** e contagem regressiva. A câmera do celular abre a tela de pareamento já com o código preenchido.
 - **Aparelhos:** os celulares pareados e quando foram vistos; **Remover** tira o acesso na hora. **Principal** torna um deles o celular principal, que não precisa mais de código para ver tela, capturar, desligar e usar o chat.

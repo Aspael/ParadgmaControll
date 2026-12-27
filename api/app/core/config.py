@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import ipaddress
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -264,6 +264,42 @@ class WakeConfig(_Section):
         return check_wake_url(v) if v.strip() else ""
 
 
+class AntConfig(_Section):
+    """Modo Ant (docs/pt/modo-ant.md)."""
+
+    # Onde fica a pasta de cada plano (plan.md, claims.md...). Vazio = Documentos/Paradgma Ant.
+    folder: str = Field("", max_length=260)
+    # Nível "arquivos e comandos": terminal, programas e sites. O "acesso completo" segue [agents] allow_full.
+    allow_commands: bool = True
+
+
+DB_PASSWORD_VAR = "PARADGMA_DB_PASSWORD"
+
+
+class DatabaseConfig(_Section):
+    """Banco do Paradgma (docs/pt/banco-de-dados.md)."""
+
+    # Vazio = SQLite local. Ex.: postgresql://usuario@localhost:5432/paradgma (sem a senha).
+    url: str = Field("", max_length=500)
+
+    @field_validator("url")
+    @classmethod
+    def _check_url(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            return ""
+        try:
+            parts = urlsplit(v)
+            _ = parts.port
+        except ValueError:
+            raise ValueError("endereço inválido") from None
+        if parts.scheme not in ("postgresql", "postgres") or len(parts.path) < 2:
+            raise ValueError("use postgresql://usuario@servidor:5432/banco, ou deixe vazio para o SQLite")
+        if parts.password is not None or "password" in parse_qs(parts.query):
+            raise ValueError(f"não coloque a senha no endereço: use a variável de ambiente {DB_PASSWORD_VAR}")
+        return v
+
+
 class DevConfig(_Section):
     # Documentação em /api/docs e recarregamento automático. Nunca em uso normal.
     debug: bool = False
@@ -283,6 +319,8 @@ class Settings(BaseSettings):
     terminal: TerminalConfig = TerminalConfig()
     access: AccessConfig = AccessConfig()
     wake: WakeConfig = WakeConfig()
+    ant: AntConfig = AntConfig()
+    database: DatabaseConfig = DatabaseConfig()
     dev: DevConfig = DevConfig()
 
     @classmethod

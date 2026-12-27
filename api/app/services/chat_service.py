@@ -17,7 +17,8 @@ Segurança:
   "commands" (terminal) só existe com [agents] allow_commands = true;
 - "full" (o PC inteiro, sem perguntar) só existe com [agents] allow_full = true,
   ligado no próprio PC: a API não tem rota para isso;
-- os conectores (MCP) do usuário no Claude Code ficam de fora.
+- os conectores (MCP) do usuário no Claude Code ficam de fora. Só o modo Ant liga um
+  servidor, o do próprio Paradgma (Chat.mcp).
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +59,18 @@ class ChatError(Exception):
         self.status = status
 
 
+@dataclass(frozen=True)
+class McpServer:
+    """Servidor MCP local do Paradgma. A senha vai pela variável MCP_TOKEN."""
+
+    name: str
+    url: str
+    token: str
+
+
+MCP_TOKEN = "PARADGMA_MCP_TOKEN"
+
+
 def _short(value: Any, limit: int = MAX_OUTPUT) -> str:
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
     return text if len(text) <= limit else text[:limit] + "…"
@@ -73,6 +87,9 @@ class Chat:
         self.messages: list[dict] = []  # histórico do Ollama (os outros guardam a sessão)
         self.calls: set[str] = set()
         self.cost = 0.0
+        self.reported = 0.0  # Claude Code: último total informado por esta conversa
+        self.mcp: McpServer | None = None
+        self.web = False  # modo Ant com terminal: libera também a pesquisa na web
         self.undo: Undo | None = None  # criado na primeira resposta que pode alterar arquivos
         self.events: list[dict] = []
         self.first = 0  # número do primeiro evento guardado
@@ -98,7 +115,7 @@ class Chat:
     def usage(self, used: int | None, limit: int | None, cost: float | None, kind: str | None) -> None:
         if cost is not None:
             self.cost += cost
-        self.emit("usage", used=used, limit=limit, cost=None if cost is None else round(self.cost, 4), costKind=kind)
+        self.emit("usage", used=used, limit=limit, cost=None if cost is None else round(self.cost, 6), costKind=kind)
 
     def read(self, after: int, wait: float) -> dict:
         deadline = time.monotonic() + wait
@@ -179,7 +196,13 @@ def claude_line(chat: Chat, e: dict) -> None:
         used = sum(last.get(k) or 0 for k in
                    ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"))
         limit = max((m.get("contextWindow") or 0 for m in (e.get("modelUsage") or {}).values()), default=0)
-        chat.usage(used, limit or None, e.get("total_cost_usd"), "estimated")
+        # Ao retomar uma conversa, o total vem acumulado: conta só o que esta resposta acrescentou.
+        total = e.get("total_cost_usd")
+        cost = total
+        if total is not None:
+            cost = total - chat.reported if total >= chat.reported else total
+            chat.reported = total
+        chat.usage(used, limit or None, cost, "estimated")
         if e.get("is_error"):
             errors = e.get("errors") or [e.get("result") or "O Claude Code não concluiu a resposta."]
             raise ChatError(502, _short(" ".join(map(str, errors)), 400))
@@ -272,13 +295,21 @@ def claude_command(chat: Chat, model: str | None, level: str) -> tuple[list[str]
     settings.write_text('{"permissions":{"deny":["Read(**/.env)","Read(**/.env.*)"]}}', encoding="utf-8")
     args = [
         "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--strict-mcp-config",
-        "--settings", str(settings), "--tools", CLAUDE_TOOLS[level],
+        "--settings", str(settings), "--tools", CLAUDE_TOOLS[level] + (",WebSearch,WebFetch" if chat.web else ""),
         "--permission-mode", "dontAsk" if level == "read" else "acceptEdits",
     ]
-    if level == "commands":
-        args += ["--allowedTools", "Bash"]
-    elif level == "full":  # liberadas sem caminho: valem fora da pasta da conversa
-        args += ["--allowedTools", CLAUDE_TOOLS["full"]]
+    # "full": liberadas sem caminho, valem fora da pasta da conversa.
+    allowed = {"commands": ["Bash"], "full": [CLAUDE_TOOLS["full"]]}.get(level, [])
+    if chat.web:
+        allowed = [*allowed, "WebSearch", "WebFetch"]
+    if chat.mcp:
+        server = {"type": "http", "url": chat.mcp.url, "headers": {"Authorization": f"Bearer ${{{MCP_TOKEN}}}"}}
+        config = _work_dir() / "claude-mcp.json"  # em arquivo: aspas na linha de comando quebram no claude.cmd
+        config.write_text(json.dumps({"mcpServers": {chat.mcp.name: server}}), encoding="utf-8")
+        args += ["--mcp-config", str(config)]
+        allowed = [*allowed, f"mcp__{chat.mcp.name}"]
+    if allowed:
+        args += ["--allowedTools", ",".join(allowed)]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -290,6 +321,13 @@ def codex_command(chat: Chat, model: str | None, level: str) -> tuple[list[str],
     # O Codex sempre tem shell, mas dentro do sandbox: em "read" ele não escreve nada.
     sandbox = {"read": "read-only", "full": "danger-full-access"}.get(level, "workspace-write")
     args = ["exec", "--json", "--skip-git-repo-check", "-c", "approval_policy=never", "--sandbox", sandbox]
+    if chat.web:
+        args += ["-c", "sandbox_workspace_write.network_access=true"]
+    if chat.mcp:
+        # Sem aspas nos valores: o que não é TOML válido o Codex lê como texto.
+        server = f"mcp_servers.{chat.mcp.name}"
+        args += ["-c", f"{server}.url={chat.mcp.url}", "-c", f"{server}.bearer_token_env_var={MCP_TOKEN}",
+                 "-c", f"{server}.default_tools_approval_mode=approve"]
     if model:
         args += ["--model", model]
     if chat.session_id:
@@ -305,12 +343,17 @@ OPENCODE_ACTIONS["full"] = (*OPENCODE_ACTIONS["commands"], "external_directory")
 
 def opencode_command(chat: Chat, model: str | None, level: str) -> tuple[list[str], dict[str, str]]:
     # Servidor próprio (--standalone): só assim as permissões valem para este chat.
-    actions = OPENCODE_ACTIONS[level]
+    actions = (*OPENCODE_ACTIONS[level], *(("webfetch", "websearch") if chat.web else ()))
     rules = [{"action": "*", "resource": "*", "effect": "deny"},
              *({"action": a, "resource": "*", "effect": "allow"} for a in actions),
              *({"action": "read", "resource": r, "effect": "deny"} for r in ("*.env", "*.env.*"))]
     config = {"permissions": rules, "permission": {"*": "deny", **dict.fromkeys(actions, "allow")}}
     config["permission"]["read"] = {"*": "allow", "*.env": "deny", "*.env.*": "deny"}
+    if chat.mcp:
+        rules.append({"action": f"{chat.mcp.name}_*", "resource": "*", "effect": "allow"})
+        config["permission"][f"{chat.mcp.name}_*"] = "allow"
+        config["mcp"] = {"servers": {chat.mcp.name: {
+            "type": "remote", "url": chat.mcp.url, "oauth": False, "headers": {"Authorization": f"Bearer {{env:{MCP_TOKEN}}}"}}}}
     args = ["run", "--standalone", "--format", "json"]
     if model:
         args += ["--model", model]
@@ -343,6 +386,8 @@ def _run_cli(chat: Chat, text: str, model: str | None, level: str) -> None:
     if not exe:
         raise ChatError(409, f"O {NAMES[chat.integration_id]} não foi encontrado no PC.")
     args, env = command(chat, model, level)
+    if chat.mcp:
+        env = {**env, MCP_TOKEN: chat.mcp.token}
     proc = chat.proc = spawn([exe, *args], chat.folder, env)
     errors: list[str] = []
     drain = threading.Thread(target=lambda: errors.extend(list(proc.stderr)[-20:]), daemon=True)

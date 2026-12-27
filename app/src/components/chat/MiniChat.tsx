@@ -173,14 +173,14 @@ export function MiniChat({
       <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto py-1" aria-live="polite">
         {items.length === 0 && (
           <div className="py-2">
-            <p className="mb-2 text-sm text-muted">Peça algo ao seu PC. Exemplos:</p>
+            <p className="mb-3 text-sm text-muted">Peça algo ao seu PC. Exemplos:</p>
             <div className="flex flex-wrap gap-1.5">
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
                   type="button"
                   onClick={() => onDraftChange(ex)}
-                  className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-muted hover:text-text"
+                  className="min-h-10 rounded-xl border border-border px-3 text-left text-sm hover:border-accent hover:text-accent"
                 >
                   {ex}
                 </button>
@@ -251,7 +251,7 @@ export function MiniChat({
           rows={1}
           placeholder={running ? "Aguardando a tarefa atual…" : "Digite um pedido…"}
           disabled={running}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent disabled:opacity-60"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none placeholder:text-muted focus:border-accent disabled:opacity-60"
         />
         <Button type="submit" className="size-11 shrink-0 px-0" disabled={running || !draft.trim()} aria-label="Enviar pedido">
           <Icon name="send" className="size-4" />

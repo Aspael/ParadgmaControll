@@ -105,6 +105,19 @@ Address of the device that turns the PC on, used in **Ferramentas › Ligar comp
 |---|---|---|
 | `url` | `""` | E.g. `"http://192.168.0.50/ligar?chave=YOUR_KEY"`. Empty = uses the address saved from the app. When set, it replaces that one and the app cannot change it. Only `*.ts.net`, `100.64.0.0/10` and local network IPs. Applies right away |
 
+### `[ant]`
+
+| Option | Default | Description |
+|---|---|---|
+| `folder` | `""` | Where the [Ant mode](ant-mode.md) plan folders live. Empty = `Documents\Paradgma Ant` |
+| `allow_commands` | `true` | Allows the **Arquivos e comandos** (files and commands) level in Ant mode: terminal, programs and websites. `false` turns it off. Full access follows `[agents] allow_full` |
+
+### `[database]`
+
+| Option | Default | Description |
+|---|---|---|
+| `url` | `""` | Empty = SQLite. `postgresql://user@server:5432/database` = [Postgres](database.md). The password goes in `PARADGMA_DB_PASSWORD` |
+
 ### `[dev]`
 
 | Option | Default | Description |

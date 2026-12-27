@@ -6,17 +6,17 @@ import { getServerDemoMode, isDemoMode, setDemoMode, subscribeDemoMode } from "@
 import { cleanText } from "@/lib/sanitize";
 import { THEMES, getServerTheme, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
 import type { Device } from "@/lib/types";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
-import { Badge, Skeleton, cn } from "@/components/ui/primitives";
+import { Badge, Heading, Message, Skeleton, cn } from "@/components/ui/primitives";
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, icon, children }: { title: string; icon: IconName; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{title}</h3>
+      <Heading icon={icon}>{title}</Heading>
       {children}
     </section>
   );
@@ -66,9 +66,9 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Ajustes" side="right" bodyClassName="space-y-6 pt-2">
-      <Group title="Tema">
-        <div role="radiogroup" aria-label="Tema" className="space-y-2">
+    <Sheet open={open} onClose={onClose} title="Ajustes" icon="settings" side="right" bodyClassName="space-y-6 pt-2">
+      <Group title="Tema" icon="palette">
+        <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-2">
           {THEMES.map((t) => {
             const selected = theme === t.id;
             return (
@@ -79,27 +79,27 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
                 aria-checked={selected}
                 onClick={() => setTheme(t.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition",
-                  selected ? "border-accent bg-accent/10" : "border-border hover:bg-surface-2",
+                  "flex h-full w-full flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-colors",
+                  selected ? "border-accent ring-1 ring-accent" : "border-border hover:border-accent",
                 )}
               >
-                <span className="flex shrink-0 overflow-hidden rounded-lg border border-border" aria-hidden>
+                <span className="flex h-8 w-full overflow-hidden rounded-lg border border-border" aria-hidden>
                   {t.swatch.map((c) => (
-                    <span key={c} className="h-8 w-4" style={{ background: c }} />
+                    <span key={c} className="flex-1" style={{ background: c }} />
                   ))}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">{t.name}</span>
-                  <span className="block text-xs text-muted">{t.description}</span>
+                <span className="flex w-full items-center justify-between gap-1 text-sm font-semibold">
+                  {t.name}
+                  {selected && <Icon name="check" className="size-4 text-accent" strokeWidth={2.4} />}
                 </span>
-                {selected && <Icon name="check" className="size-5 text-accent" />}
+                <span className="text-xs leading-snug text-muted">{t.description}</span>
               </button>
             );
           })}
         </div>
       </Group>
 
-      <Group title="Geral">
+      <Group title="Geral" icon="settings">
         <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 p-3">
           <div>
             <p className="text-sm font-medium">Modo demonstração</p>
@@ -111,8 +111,8 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         </div>
       </Group>
 
-      <Group title="Dispositivos pareados">
-        {error && <p className="text-sm text-critical">{error}</p>}
+      <Group title="Dispositivos pareados" icon="phone">
+        {error && <Message tone="error">{error}</Message>}
         {!devices && <Skeleton className="h-16" />}
         {devices && (
           <ul className="space-y-2">
@@ -120,7 +120,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
               <li key={d.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 p-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{cleanText(d.name)}</p>
-                  <p className="text-[11px] text-muted">Visto em {dateFormat.format(new Date(d.lastSeenAt))}</p>
+                  <p className="text-xs text-muted">Visto em {dateFormat.format(new Date(d.lastSeenAt))}</p>
                 </div>
                 {d.current ? (
                   <Badge className="shrink-0 border-accent/40 text-accent">este aparelho</Badge>
@@ -128,7 +128,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
                   <button
                     type="button"
                     onClick={() => setToRevoke(d)}
-                    className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-critical hover:bg-critical/10"
+                    className="shrink-0 min-h-11 rounded-xl px-3 text-sm font-semibold text-critical hover:bg-critical/10"
                   >
                     Revogar
                   </button>
@@ -139,7 +139,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         )}
       </Group>
 
-      <Group title="Segurança">
+      <Group title="Segurança" icon="shield">
         <p className="text-xs leading-relaxed text-muted">
           Pastas permitidas, ferramentas de risco alto e a lista de programas bloqueados só podem ser alteradas no
           próprio computador, no arquivo <code className="font-mono text-text">config.toml</code>.

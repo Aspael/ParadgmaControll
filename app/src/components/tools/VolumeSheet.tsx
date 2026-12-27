@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getVolume, setVolume } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { Message, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
 /** Pop-up de volume com controle deslizante (0–100%). Ferramenta `set_volume`, risco baixo. */
 export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -55,8 +55,8 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
   const shown = muted ? 0 : (level ?? 0);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Volume do PC">
-      {error && <p className="mb-3 text-sm text-critical">{error}</p>}
+    <Sheet open={open} onClose={onClose} title="Volume do PC" icon="volume">
+      {error && <Message tone="error" className="mb-3">{error}</Message>}
 
       {level === null && !error ? (
         <Skeleton className="h-40" />
@@ -84,7 +84,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
               type="button"
               onClick={() => change((level ?? 0) - 10)}
               aria-label="Diminuir 10%"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-border hover:bg-surface-2"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-border hover:border-accent hover:text-accent"
             >
               <Icon name="minus" className="size-5" />
             </button>
@@ -103,7 +103,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
               type="button"
               onClick={() => change((level ?? 0) + 10)}
               aria-label="Aumentar 10%"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-border hover:bg-surface-2"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-border hover:border-accent hover:text-accent"
             >
               <Icon name="plus" className="size-5" />
             </button>
@@ -116,7 +116,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
                 type="button"
                 onClick={() => change(p)}
                 className={cn(
-                  "rounded-xl border py-2 text-sm font-medium transition",
+                  "min-h-11 rounded-xl border text-sm font-medium transition-colors",
                   shown === p ? "border-accent bg-accent/10 text-accent" : "border-border hover:bg-surface-2",
                 )}
               >

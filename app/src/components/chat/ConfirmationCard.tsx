@@ -64,7 +64,7 @@ export function ConfirmationCard({
 
       {/* Resumo gerado pelo código com a ação e os argumentos reais. */}
       <p className="text-sm font-medium">{cleanText(confirmation.summary, 200)}</p>
-      <p className="mt-0.5 font-mono text-[11px] text-muted">{confirmation.tool}</p>
+      <p className="mt-0.5 font-mono text-xs text-muted">{confirmation.tool}</p>
 
       {confirmation.warning && (
         <p className="mt-2 flex items-start gap-1.5 text-xs text-critical">

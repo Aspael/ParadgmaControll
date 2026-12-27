@@ -14,9 +14,9 @@ export function AppCard({ app, onSelect }: { app: InstalledApp; onSelect: (app: 
       <button
         type="button"
         onClick={() => onSelect(app)}
-        className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-surface-2 active:scale-[0.99]"
+        className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-surface-2"
       >
-        <AppIcon name={name} category={app.category} iconUrl={app.iconUrl} />
+        <AppIcon category={app.category} iconUrl={app.iconUrl} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{name}</span>
           <span className="flex items-center gap-1.5 text-xs text-muted">

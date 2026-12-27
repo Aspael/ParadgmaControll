@@ -42,13 +42,14 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 - **Session banner**: when connecting, Paradgma does a handshake with the program (an open port is not enough) and shows what it reports: model, permission mode, sandbox (Codex), session ID, context used, cost and state (idle, streaming, awaiting approval, reconnecting). Whatever the program does not report is shown as unavailable. It is read-only: it never sends prompts or answers approvals, and session text, titles and folders do not leave the PC. The Claude Code cost is estimated from API prices.
 - **Chat**: the **Conversar** button in each integration, showing model, permission, folder, session, tools used and cost. Levels: **Só leitura** (read-only, default), **Editar arquivos** (edit files), **Arquivos e comandos** (files and commands, only with `[agents] allow_commands = true` on the PC) and **Acesso completo ao PC** (full PC access, only if turned on in the PC panel). When the AI changes files, the answer lists them with a **Reverter** (revert) button ([guide](ai-chat.md)). Folders come from `[permissions]`. Ollama runs on the PC and can query usage, processes and programs. Needs the PC code.
 - **Integrações › Neurix**: uses the [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) package on the PC. **Custo** (cost) compares what a text costs on each model (BRL and USD), **Otimizar** (optimize) finds wasted tokens and **Meu PC** (my PC) shows the hardware, the largest model that runs well and the installed models.
+- **Integrações › Ant**: a form with goal, orchestrator, workers, tasks and libraries becomes a plan the PC runs, one task at a time, with LangChain or the AI programs. It can repeat, stop at a set time and hold an agent until another one finishes. Neurix calculates the budget, and the plan is also kept in a folder on the PC ([guide](ant-mode.md)).
 
 
 ## PC panel (Paradgma.exe)
 
 Paradgma on the PC lives in the **tray icon**, with the server running (and restarting itself if it crashes). Clicking the icon opens the panel, with the same look and themes as the phone app (the interface is in Portuguese):
 
-- **Início** (home): the name, the version and the notices that need attention, such as **a new version available**, with a **Baixar** (download) button (the tray notifies once per version).
+- **Início** (home): the state of the server, address, devices, AI and terminal, and the notices that need attention, such as **a new version available**, with a **Baixar** (download) button (the tray notifies once per version).
 - **Servidor** (server): the server (start, restart, stop), the phone address and what Tailscale is missing, with a **Publish on the tailnet** button.
 - **Conectar celular** (connect phone): generates the pairing code with a **QR code** and a countdown. The phone camera opens the pairing screen with the code already filled in.
 - **Aparelhos** (devices): paired phones and when they were last seen; **Remover** (remove) revokes access immediately. **Principal** makes one of them the main phone, which no longer needs a code to view the screen, take screenshots, shut down and use the chat.

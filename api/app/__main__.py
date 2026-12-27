@@ -202,6 +202,8 @@ def serve(settings) -> None:  # noqa: ANN001
         # Sem cabeçalho "server: uvicorn" e sem confiar em X-Forwarded-* de qualquer um.
         server_header=False,
         forwarded_allow_ips="127.0.0.1",
+        # O painel do modo Ant deixa uma conexão aberta (SSE): não espera por ela para fechar.
+        timeout_graceful_shutdown=3,
         **ssl,
     )
 
@@ -291,6 +293,52 @@ def cmd_pair(_: argparse.Namespace) -> None:
     else:
         print("  O acesso pela tailnet ainda não está pronto: rode \"paradgma tailscale status\".")
     print()
+
+
+def cmd_db(args: argparse.Namespace) -> None:
+    from datetime import datetime
+
+    from app import dbkit
+    from app.core import db
+
+    settings = _load()
+    try:
+        current = db.database()
+        if args.action == "status":
+            with current.connect() as conn:
+                conn.execute("SELECT 1")
+            print(f"OK: {current.label}")
+            return
+        if not settings.database.url:
+            print("Coloque antes o endereço do Postgres em [database] url, no config.toml.", file=sys.stderr)
+            sys.exit(1)
+        if _server_running(settings.network.port):
+            print("Feche o Paradgma antes: uma cópia com ele aberto perderia o que mudar no meio.", file=sys.stderr)
+            sys.exit(1)
+        file = Path(db.sqlite_file())
+        if args.action == "to-postgres":
+            if not file.is_file():
+                print(f"Não há banco SQLite em {file}.", file=sys.stderr)
+                sys.exit(1)
+            copied = dbkit.copy(dbkit.open_database(file, db.SCHEMA), current)
+        else:
+            # Escreve num arquivo novo e só troca no fim: um erro no meio não estraga o atual.
+            fresh = file.with_name("paradgma.novo.db")
+            fresh.unlink(missing_ok=True)
+            copied = dbkit.copy(current, dbkit.open_database(fresh, db.SCHEMA))
+            if file.exists():
+                backup = file.with_name(f"paradgma.{datetime.now():%Y%m%d-%H%M%S}.db")
+                file.rename(backup)
+                print(f"O SQLite antigo ficou guardado em {backup}")
+            fresh.rename(file)
+    except dbkit.DatabaseError as err:
+        print(f"Banco: {err}", file=sys.stderr)
+        sys.exit(1)
+    print(f"{sum(copied.values())} linhas copiadas, em {sum(1 for n in copied.values() if n)} tabelas.")
+    if args.action == "to-postgres":
+        print(f"O Paradgma já usa o Postgres. O arquivo {file} não foi mexido.")
+    else:
+        print('Agora deixe [database] url = "" no config.toml para voltar ao SQLite.')
 
 
 def cmd_devices(args: argparse.Namespace) -> None:
@@ -474,6 +522,13 @@ def build_parser() -> argparse.ArgumentParser:
     dev.add_argument("action", nargs="?", choices=["list", "revoke"], default="list")
     dev.add_argument("id", nargs="?")
     dev.set_defaults(func=cmd_devices)
+
+    database = sub.add_parser("db", help="banco de dados: SQLite (padrão) ou Postgres")
+    database.add_argument(
+        "action", nargs="?", choices=["status", "to-postgres", "to-sqlite"], default="status",
+        help="status (padrão): testa a conexão · to-postgres / to-sqlite: copia todos os dados",
+    )
+    database.set_defaults(func=cmd_db)
 
     remote = sub.add_parser("remote", help="acesso remoto ao PC").add_subparsers(dest="target", required=True)
     acc = remote.add_parser("access", help="libera ver tela, captura e desligamento por um tempo, com código gerado no PC")

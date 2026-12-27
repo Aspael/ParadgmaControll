@@ -31,6 +31,7 @@ Sem instalar: `uv run paradgma ...` dentro da pasta `api/`.
 | `paradgma build` | Recompila o app do celular. Use depois de atualizar o projeto (`git pull`) |
 | `paradgma generate` | Gera o **código de pareamento**: 8 caracteres, vale 5 minutos, uso único (como um código 2FA) |
 | `paradgma pair` | O mesmo que `generate` |
+| `paradgma db` · `db to-postgres` · `db to-sqlite` | Testa o banco · copia os dados para o Postgres · traz de volta ([guia](banco-de-dados.md)) |
 | `paradgma devices` | Lista os aparelhos pareados (ID, nome, último acesso) |
 | `paradgma devices revoke <id>` | Remove um aparelho; ele volta para a tela de pareamento |
 | `paradgma remote terminal` | Terminal remoto: diz se está ativo e quais aparelhos pediram acesso |
@@ -117,7 +118,7 @@ Entre tentativas a espera dobra (1 s, 2 s, 4 s… até 30 s) e volta a 1 s depoi
 | `npm test` | Testes da API (pytest) | — |
 | `npm run pair` · `npm run devices` · `npm run tailscale -- status` | Atalhos para os comandos `paradgma` | — |
 
-As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`).
+As portas vêm do `api/config.toml` (`[network] port` e `[dev] app_port`). Se a porta da API estiver ocupada, por exemplo pelo Paradgma instalado, o `npm run dev` usa a próxima livre e o `npm start` avisa e para.
 
 ## Tailscale (do próprio Tailscale)
 

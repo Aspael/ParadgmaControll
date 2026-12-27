@@ -4,7 +4,7 @@ import { Sheet } from "@/components/ui/Sheet";
 /** (i) do Ligar computador: como funciona, o que fazer e qual endpoint. Guia: docs/pt/ligar-computador.md */
 export function WakeInfoSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Como ligar o computador">
+    <Sheet open={open} onClose={onClose} title="Como ligar o computador" icon="info">
       {open && <WakeInfo />}
     </Sheet>
   );

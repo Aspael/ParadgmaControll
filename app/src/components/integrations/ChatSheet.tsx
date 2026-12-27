@@ -7,7 +7,7 @@ import { AccessForm } from "@/components/tools/AccessSheet";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { ChangesCard, type Changes } from "./ChangesCard";
-import { Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { Message, Skeleton, Spinner, cn } from "@/components/ui/primitives";
 
 const LEVEL: Record<ChatLevel, string> = {
   read: "Só leitura",
@@ -78,7 +78,7 @@ const message = (e: unknown, fallback: string) => (e instanceof Error && !(e ins
 /** Chat com um programa de IA do PC: os eventos chegam no mesmo formato para todos. */
 export function ChatSheet({ id, name, onClose }: { id: IntegrationId | null; name: string; onClose: () => void }) {
   return (
-    <Sheet open={id !== null} onClose={onClose} title={`Chat com ${name}`} className="sm:max-w-2xl" bodyClassName="px-4">
+    <Sheet open={id !== null} onClose={onClose} title={`Chat com ${name}`} icon="chat" className="sm:max-w-2xl" bodyClassName="px-4">
       {id && <Gate key={id} id={id} name={name} />}
     </Sheet>
   );
@@ -197,14 +197,14 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
       <header className="space-y-2 rounded-xl border border-border p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-2 font-medium" role="status">
-            <span className={cn("size-2 shrink-0 rounded-full", !connected ? "bg-muted" : busy ? "animate-pulse bg-accent" : "bg-ok")} aria-hidden />
+            <span className={cn("size-2 shrink-0 rounded-full", !connected ? "bg-muted" : busy ? "bg-accent" : "bg-ok")} aria-hidden />
             <span className="truncate">
               {!connected ? "Reconectando" : busy ? "Respondendo" : "Conectado"}
               {view.model && <span className="font-mono font-normal text-muted"> · {view.model}</span>}
             </span>
           </p>
           {chat && !busy && (
-            <button type="button" onClick={restart} className="shrink-0 font-semibold text-accent">
+            <button type="button" onClick={restart} className="-my-1 min-h-9 shrink-0 px-1 text-sm font-semibold text-accent">
               Nova conversa
             </button>
           )}
@@ -250,7 +250,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             comandos fora da pasta não dá para reverter.
           </p>
         )}
-        {chat && session && <p className="truncate font-mono text-[11px] text-muted">Sessão {session}</p>}
+        {chat && session && <p className="truncate font-mono text-xs text-muted">Sessão {session}</p>}
       </header>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto" aria-live="polite">
@@ -281,7 +281,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
                 <span className="font-mono font-semibold">{item.name}</span>
                 <span className="min-w-0 truncate font-mono text-muted">{item.input}</span>
               </summary>
-              <pre className="mt-2 max-h-48 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-muted">
+              <pre className="mt-2 max-h-48 overflow-auto font-mono text-xs whitespace-pre-wrap text-muted">
                 {item.input}
                 {item.output && `\n\n${item.output}`}
               </pre>
@@ -292,7 +292,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             </p>
           ) : (
             <div key={i} className={cn(item.kind === "user" && "ml-8 rounded-2xl rounded-br-md bg-accent/12 px-3 py-2")}>
-              <p className="text-[11px] font-semibold text-muted">{item.kind === "user" ? "Você" : name}</p>
+              <p className="text-xs font-semibold text-muted">{item.kind === "user" ? "Você" : name}</p>
               <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{item.text}</p>
             </div>
           ),
@@ -300,7 +300,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
         <div ref={end} />
       </div>
 
-      {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
+      {error && <Message tone="error">{error}</Message>}
       {view.usage && <Usage usage={view.usage} />}
 
       <form onSubmit={submit} className="flex items-end gap-2">
@@ -318,7 +318,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             type="button"
             onClick={() => void stopChat(id, chat).catch(() => setError("Não foi possível parar."))}
             aria-label="Parar"
-            className="grid size-12 shrink-0 place-items-center rounded-xl bg-critical text-white"
+            className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-critical text-critical"
           >
             <Icon name="stop" className="size-5" />
           </button>
@@ -348,5 +348,5 @@ function Usage({ usage }: { usage: NonNullable<View["usage"]> }) {
     parts.push(
       `${usage.cost.toLocaleString("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 4 })}${usage.costKind === "estimated" ? " (preço de API)" : ""}`,
     );
-  return <p className="text-[11px] text-muted">{parts.join(" · ")}</p>;
+  return <p className="text-xs text-muted">{parts.join(" · ")}</p>;
 }

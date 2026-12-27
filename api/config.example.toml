@@ -81,6 +81,17 @@ code_minutes = 5             # validade do código para digitar no celular
 # Só aceita *.ts.net, 100.64.0.0/10 e IPs de rede local. Vale na hora, sem reiniciar.
 url = ""                     # vazio = usa o endereço salvo pelo app; preenchido = o app não muda
 
+[ant]
+# Modo Ant: onde fica a pasta de cada plano (rule.md, plan.md, board.md, references/...).
+folder = ""                  # vazio = "~/Documents/Paradgma Ant"
+allow_commands = true        # nível "Arquivos e comandos": terminal, programas e sites. "Acesso completo" segue [agents] allow_full
+
+[database]
+# Vazio = SQLite, um arquivo em %APPDATA%\Paradgma (nada a instalar).
+# Postgres: "postgresql://usuario@localhost:5432/paradgma". A senha NÃO vem aqui: fica na
+# variável de ambiente PARADGMA_DB_PASSWORD. Para levar os dados: paradgma db to-postgres
+url = ""
+
 [dev]
 debug = false                # true = /api/docs e recarregamento automático
 app_port = 3000              # porta do app no "npm run dev"

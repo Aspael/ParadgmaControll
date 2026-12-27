@@ -36,7 +36,7 @@ from app.desktop.server import ServerController
 from app.services import access_service, auth_service, tailscale_service, terminal_service, update_service
 from app.services.tailscale_service import TailscaleError
 
-THEMES = ("laranja", "carmesim", "amoled")
+THEMES = ("claro", "grafite", "carmesim", "amoled")
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_\-.]{20,300}$")
 
 
@@ -48,7 +48,7 @@ def _qr_svg(text: str) -> str:
     import segno
 
     qr = segno.make(text, error="m")
-    return qr.svg_inline(scale=6, border=2, dark="#2a1d14", light="#ffffff")
+    return qr.svg_inline(scale=6, border=2, dark="#18181b", light="#ffffff")
 
 
 class PanelApi:
@@ -134,7 +134,7 @@ class PanelApi:
                 "supported": winreg_utils.autostart_supported(),
                 "enabled": winreg_utils.autostart_enabled(),
             },
-            "theme": self._prefs().get("theme", "laranja"),
+            "theme": self._theme(),
             "updateCheck": self._prefs().get("updateCheck", True) is True,
         }
 
@@ -294,6 +294,11 @@ class PanelApi:
         except OSError as err:
             raise PanelError(str(err)) from None
         return winreg_utils.autostart_enabled()
+
+    def _theme(self) -> str:
+        """Tema salvo. Um que não existe mais (ex.: laranja) vira o padrão."""
+        saved = self._prefs().get("theme")
+        return saved if saved in THEMES else THEMES[0]
 
     def set_theme(self, theme: str) -> None:
         if theme not in THEMES:

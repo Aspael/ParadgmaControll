@@ -1,15 +1,18 @@
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core import security
+from app.core import db, security
 from app.core.config import get_settings
 from app.main import create_app
 from app.routers import access as access_router
 from app.services import access_service, agents_service, auth_service, chat_service, pc_service, schedule_service, screen_service, session_adapters
 
+# Ex.: postgresql://postgres@127.0.0.1:55432/postgres. Os dados desse banco são APAGADOS.
+POSTGRES = os.environ.get("PARADGMA_TEST_POSTGRES")
 ORIGIN = {"Origin": "http://127.0.0.1"}
 
 
@@ -87,6 +90,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     path = tmp_path / "config.toml"
     monkeypatch.setenv("PARADGMA_CONFIG", str(path))
     monkeypatch.setenv("PARADGMA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PARADGMA_ANT__FOLDER", str(tmp_path / "planos"))
     # Detecção de agentes: nada de rodar claude/opencode reais nos testes.
     monkeypatch.setattr(agents_service, "which", lambda name: None)
     monkeypatch.setattr(agents_service, "OLLAMA_DEFAULT_URL", "http://127.0.0.1:1")
@@ -108,7 +112,15 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
                     access_router.code_attempts, access_router.code_failures):
         limiter.reset()
     get_settings.cache_clear()
+    if POSTGRES:  # a mesma suíte em cima de um Postgres de teste, com o banco zerado
+        from tests.test_dbkit import wipe
+
+        wipe(POSTGRES)
+        monkeypatch.setenv("PARADGMA_DATABASE__URL", POSTGRES)
     yield path
+    if POSTGRES:
+        db._open(POSTGRES, os.environ.get("PARADGMA_DB_PASSWORD")).close()
+    db._open.cache_clear()
     get_settings.cache_clear()
 
 

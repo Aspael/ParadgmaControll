@@ -13,18 +13,20 @@ import {
   type UpdateInfo,
 } from "@/lib/desktop";
 import { setTheme, THEMES, type ThemeId } from "@/lib/theme";
-import { cn, Spinner } from "@/components/ui/primitives";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
+import { Button, cn, Message, Spinner } from "@/components/ui/primitives";
 import { DevicesSection, HomeSection, PairSection, ServerSection, SettingsSection, TerminalSection } from "./sections";
 
 export type SectionId = "home" | "server" | "pair" | "devices" | "terminal" | "settings";
 
-const NAV: { id: SectionId; label: string }[] = [
-  { id: "home", label: "Início" },
-  { id: "server", label: "Servidor" },
-  { id: "pair", label: "Conectar celular" },
-  { id: "devices", label: "Aparelhos" },
-  { id: "terminal", label: "Terminal remoto" },
-  { id: "settings", label: "Configuração" },
+const NAV: { id: SectionId; label: string; icon: IconName }[] = [
+  { id: "home", label: "Início", icon: "home" },
+  { id: "server", label: "Servidor", icon: "server" },
+  { id: "pair", label: "Conectar celular", icon: "phone" },
+  { id: "devices", label: "Aparelhos", icon: "shield" },
+  { id: "terminal", label: "Terminal remoto", icon: "terminal" },
+  { id: "settings", label: "Configuração", icon: "settings" },
 ];
 
 export type PanelContext = {
@@ -191,9 +193,12 @@ export function DesktopPanel() {
   };
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-border bg-surface px-4">
-        <nav aria-label="Menu do painel" className="flex justify-center gap-1">
+    <div className="flex h-dvh overflow-hidden">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-surface">
+        <div className="px-5 py-5">
+          <Logo />
+        </div>
+        <nav aria-label="Menu do painel" className="flex flex-1 flex-col gap-1 px-3">
           {NAV.map((item) => (
             <button
               key={item.id}
@@ -201,23 +206,30 @@ export function DesktopPanel() {
               onClick={() => setSection(item.id)}
               aria-current={section === item.id ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 border-b-2 px-3.5 py-4 text-sm font-medium whitespace-nowrap transition",
-                section === item.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-text",
+                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors",
+                section === item.id ? "bg-accent text-white" : "text-muted hover:bg-surface-2 hover:text-text",
               )}
             >
-              {item.label}
+              <Icon name={item.icon} className="size-5 shrink-0" />
+              <span className="flex-1">{item.label}</span>
               {!!badges[item.id] && (
-                <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-semibold text-white">
+                <span
+                  className={cn(
+                    "min-w-5 rounded-lg px-1.5 text-center text-xs font-semibold",
+                    section === item.id ? "bg-white text-black" : "bg-accent text-white",
+                  )}
+                >
                   {badges[item.id]}
                 </span>
               )}
             </button>
           ))}
         </nav>
-      </header>
+        <p className="border-t border-border px-5 py-4 text-xs text-muted">Versão {status.version}</p>
+      </aside>
 
       <main className="relative min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex min-h-full max-w-3xl flex-col px-8 py-8">
+        <div className="mx-auto flex min-h-full max-w-4xl flex-col px-8 py-7">
           {status.configError && (
             <Banner tone="error">
               <p className="font-medium">O config.toml tem um erro</p>
@@ -231,16 +243,16 @@ export function DesktopPanel() {
             <Banner tone="warning">
               <div className="flex items-center justify-between gap-4">
                 <p>As mudanças valem depois de reiniciar o servidor.</p>
-                <button
-                  type="button"
-                  className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-strong"
+                <Button
+                  icon="refresh"
+                  className="shrink-0"
                   onClick={async () => {
                     await run(() => api.server_restart(), "Reiniciando o servidor…");
                     setRestartNeeded(false);
                   }}
                 >
                   Reiniciar agora
-                </button>
+                </Button>
               </div>
             </Banner>
           )}
@@ -252,14 +264,8 @@ export function DesktopPanel() {
           {section === "settings" && <SettingsSection ctx={ctx} />}
         </div>
         {toast && (
-          <div
-            role="status"
-            className={cn(
-              "fixed right-6 bottom-6 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg",
-              toast.tone === "error" ? "bg-critical" : "bg-[#2a1d14]",
-            )}
-          >
-            {toast.message}
+          <div className="fixed right-6 bottom-6 max-w-sm rounded-xl bg-surface">
+            <Message tone={toast.tone}>{toast.message}</Message>
           </div>
         )}
       </main>
@@ -275,16 +281,9 @@ export function Banner({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "mb-5 rounded-2xl border px-4 py-3 text-sm",
-        tone === "error" && "border-critical/30 bg-critical/8 text-critical",
-        tone === "warning" && "border-warning/30 bg-warning/10 text-text",
-        tone === "info" && "border-border bg-surface-2 text-text",
-      )}
-    >
+    <Message tone={tone} className="mb-5 [&:has(button)]:items-center">
       {children}
-    </div>
+    </Message>
   );
 }
 

@@ -17,7 +17,7 @@ import {
 import type { TerminalStatus } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Spinner, cn } from "@/components/ui/primitives";
+import { Message, Spinner, cn } from "@/components/ui/primitives";
 
 /**
  * Terminal remoto: o cmd do PC no celular.
@@ -27,7 +27,7 @@ import { Spinner, cn } from "@/components/ui/primitives";
  */
 export function TerminalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Terminal remoto" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
+    <Sheet open={open} onClose={onClose} title="Terminal remoto" icon="terminal" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
       {open && <RemoteTerminal />}
     </Sheet>
   );
@@ -159,7 +159,7 @@ function RemoteTerminal() {
               A senha vale {status?.codeMinutes ?? 5} minutos, só uma vez e só neste aparelho.
             </p>
           </Notice>
-          <label className="block text-xs font-medium text-muted" htmlFor="terminal-code">
+          <label className="block text-sm font-medium" htmlFor="terminal-code">
             Senha do terminal
           </label>
           <input
@@ -194,7 +194,7 @@ function RemoteTerminal() {
         </form>
       )}
 
-      {error && <p className="rounded-xl bg-critical/10 px-3 py-2 text-sm text-critical">{error}</p>}
+      {error && <Message tone="error">{error}</Message>}
     </div>
   );
 }
@@ -202,12 +202,7 @@ function RemoteTerminal() {
 function Notice({ tone, children }: { tone: "warn" | "accent" | "muted"; children: ReactNode }) {
   return (
     <div
-      className={cn(
-        "rounded-xl px-3 py-2.5 text-sm text-muted",
-        tone === "warn" && "border border-critical/30 bg-critical/10",
-        tone === "accent" && "bg-accent/10",
-        tone === "muted" && "bg-surface-2",
-      )}
+      className={cn("rounded-xl border px-3 py-2.5 text-sm text-muted", tone === "warn" ? "border-warning/50 bg-warning/10" : "border-border bg-surface-2")}
     >
       {children}
     </div>
@@ -289,7 +284,7 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         fontSize: 13,
         scrollback: 3000,
-        theme: { background: "#0c0c0c", foreground: "#e6e6e6", cursor: "#f97316" },
+        theme: { background: "#0c0c0c", foreground: "#e6e6e6", cursor: "#ff6b7c" },
       });
       const fit: FitAddon = new FitAddon();
       t.loadAddon(fit);
@@ -351,13 +346,9 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
 
   return (
     <div className="space-y-2 pb-2">
-      <p className="flex items-center gap-2 rounded-xl bg-critical/10 px-3 py-2 text-xs text-text">
-        <Icon name="alert" className="size-4 shrink-0 text-critical" />
-        <span>
-          Os comandos rodam <span className="font-semibold">de verdade</span> no PC. Fechar este pop-up encerra o
-          terminal.
-        </span>
-      </p>
+      <Message tone="warning">
+        Os comandos rodam <b>de verdade</b> no PC. Fechar este pop-up encerra o terminal.
+      </Message>
       <div
         className="relative h-[52dvh] min-h-64 overflow-hidden rounded-xl border border-border bg-[#0c0c0c] p-1.5"
         onClick={() => term.current?.focus()}
@@ -379,7 +370,7 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
               typeRef.current(k.data);
               term.current?.focus();
             }}
-            className="min-h-9 shrink-0 rounded-lg border border-border bg-surface-2 px-3 font-mono text-xs font-semibold active:scale-95"
+            className="min-h-11 min-w-11 shrink-0 rounded-lg border border-border bg-surface-2 px-3 font-mono text-xs font-semibold"
           >
             {k.label}
           </button>

@@ -194,6 +194,11 @@ def test_theme_is_saved(api: PanelApi) -> None:
         api.set_theme("<script>")
 
 
+def test_removed_theme_falls_back_to_default(api: PanelApi) -> None:
+    api._save_pref("theme", "laranja")
+    assert api.status()["theme"] == "claro"
+
+
 def test_panel_exposes_no_private_attributes(api: PanelApi) -> None:
     """O pywebview expõe ao JavaScript só o que não começa com "_"."""
     public = {name for name in vars(api) if not name.startswith("_")}

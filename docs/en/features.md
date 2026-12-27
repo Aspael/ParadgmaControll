@@ -43,6 +43,7 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 - **Chat**: the **Conversar** button in each integration, showing model, permission, folder, session, tools used and cost. Levels: **Só leitura** (read-only, default), **Editar arquivos** (edit files), **Arquivos e comandos** (files and commands, only with `[agents] allow_commands = true` on the PC) and **Acesso completo ao PC** (full PC access, only if turned on in the PC panel). When the AI changes files, the answer lists them with a **Reverter** (revert) button ([guide](ai-chat.md)). Folders come from `[permissions]`. Ollama runs on the PC and can query usage, processes and programs. Needs the PC code.
 - **Integrações › Neurix**: uses the [`aspael-neurix`](https://www.npmjs.com/package/aspael-neurix) package on the PC. **Custo** (cost) compares what a text costs on each model (BRL and USD), **Otimizar** (optimize) finds wasted tokens and **Meu PC** (my PC) shows the hardware, the largest model that runs well and the installed models.
 - **Integrações › Ant**: a form with goal, orchestrator, workers, tasks and libraries becomes a plan the PC runs, one task at a time, with LangChain or the AI programs. It can repeat, stop at a set time and hold an agent until another one finishes. Neurix calculates the budget, and the plan is also kept in a folder on the PC ([guide](ant-mode.md)).
+- **Integrações › MCP**: extra tools for the agents: memory in `lessons.md`, web pages, Tailscale, Playwright and the ones you add ([guide](ant-mode.md#mcps)).
 
 
 ## PC panel (Paradgma.exe)

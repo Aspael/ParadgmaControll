@@ -1,0 +1,17 @@
+# DNS de quem está na VPN: o endereço do Paradgma vira o IP de dentro do túnel.
+{$PARADGMA_DOMAIN} {
+    template IN A {
+        answer "{{ .Name }} 60 IN A 10.13.13.1"
+    }
+    template ANY ANY {
+        rcode NOERROR
+    }
+    errors
+}
+
+. {
+    loop
+    errors
+    health
+    forward . /etc/resolv.conf
+}

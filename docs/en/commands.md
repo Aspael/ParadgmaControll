@@ -40,6 +40,8 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 | `paradgma tailscale status` | Tells you whether access from the phone is ready and, if not, what is missing |
 | `paradgma tailscale up` | Publishes the server on the tailnet with HTTPS (`tailscale serve`); `http://` redirects to `https://`. Persists after restarting the PC |
 | `paradgma tailscale down` | Stops publishing (only removes the Paradgma publication) |
+| `paradgma vps status` | Tells you whether access through [your VPS](vps.md) is ready and, if not, what is missing |
+| `paradgma ntfy test` | Sends a test notification to the phone |
 | `paradgma config check` | Validates `api/config.toml` and shows a summary |
 | `paradgma config path` | Shows where `config.toml` is |
 | `paradgma config init --force` | Recreates `api/config.toml` from the template |

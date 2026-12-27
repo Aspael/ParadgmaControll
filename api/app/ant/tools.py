@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.ant import board, pc, store
+from app.mcps.service import Hub
 
 SERVER = "quadro"
 MAX_PUBLISH = 30       # publicações por tarefa
@@ -33,6 +34,7 @@ class Desk:
     published: int = 0
     needs: str = ""  # preenchido = o worker declarou que não consegue seguir
     level: str = "edit"
+    hub: Hub | None = None  # os MCPs ligados que valem para este worker
 
 
 def _consultar(desk: Desk, tipo: str = "", busca: str = "", numero: int = 0) -> str:
@@ -159,9 +161,28 @@ def catalog(desk: Desk) -> list[Tool]:
     return [t for t in CATALOG.values() if not t.pc or desk.level in pc.LEVELS]
 
 
+@dataclass(frozen=True)
+class Offer:
+    """Uma ferramenta como o modelo a vê, do quadro ou de um MCP."""
+
+    name: str
+    description: str
+    schema: dict[str, Any]
+    reads: bool
+    outside: bool  # alcança algo fora do plano
+
+
+def offers(desk: Desk) -> list[Offer]:
+    own = [Offer(t.name, t.description, t.schema, t.name in ("consultar_quadro", "ler_documento"), t.pc) for t in catalog(desk)]
+    more = desk.hub.tools.values() if desk.hub else ()
+    return [*own, *(Offer(t.name, t.description, t.schema, t.reads, True) for t in more if t.name not in CATALOG)]
+
+
 def call(desk: Desk, name: str, args: Any) -> tuple[str, bool]:
     """(texto, deu certo). Confere os argumentos: eles vêm do modelo."""
     tool = next((t for t in catalog(desk) if t.name == name), None)
+    if tool is None and desk.hub and name in desk.hub.tools:
+        return _call_hub(desk.hub, name, args)
     if tool is None:
         return f"Erro: ferramenta desconhecida: {name}", False
     values = {k: v for k, v in args.items() if v is not None} if isinstance(args, dict) else {}
@@ -177,6 +198,21 @@ def call(desk: Desk, name: str, args: Any) -> tuple[str, bool]:
         return f"Erro: {err}", False
 
 
+def _call_hub(hub: Hub, name: str, args: Any) -> tuple[str, bool]:
+    values = {k: v for k, v in args.items() if v is not None} if isinstance(args, dict) else {}
+    schema = hub.tools[name].schema
+    known = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
+    for key, value in values.items():
+        wanted = TYPES.get(str((known.get(key) or {}).get("type"))) if isinstance(known.get(key), dict) else None
+        if wanted and type(value) is not wanted:
+            return f"Erro: {key} tem o tipo errado", False
+        if key not in known and hub.tools[name].original == name:  # as do Paradgma não aceitam nada a mais
+            return f"Erro: argumento desconhecido: {key}", False
+    if missing := [k for k in schema.get("required") or [] if k not in values]:
+        return f"Erro: falta {', '.join(map(str, missing))}", False
+    return hub.call(name, values)
+
+
 def langchain(desk: Desk) -> list[Any]:
     from langchain_core.tools import StructuredTool
 
@@ -184,4 +220,4 @@ def langchain(desk: Desk) -> list[Any]:
         return lambda **values: call(desk, name, values)[0]
 
     return [StructuredTool.from_function(bind(t.name), name=t.name, description=t.description, args_schema=t.schema)
-            for t in catalog(desk)]
+            for t in offers(desk)]

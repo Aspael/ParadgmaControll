@@ -19,7 +19,8 @@ from app.ant import adapters, board, graph, store, tools
 from app.core.config import AI_KEY_VARS, ConfigError, ai_key_configured, data_dir, load_settings
 from app.core.db import iso
 from app.dbkit import DatabaseError
-from app.services import agents_service, chat_service, history_service, neurix_service
+from app.mcps import service as mcps
+from app.services import agents_service, chat_service, history_service, neurix_service, ntfy_service
 
 ROUNDS = 5             # chamadas ao modelo que uma tarefa costuma fazer (estimativa)
 OUTPUT_TOKENS = 800    # tokens de resposta por chamada (estimativa)
@@ -168,7 +169,7 @@ def options() -> dict[str, Any]:
     with ThreadPoolExecutor(len(adapters.NAMES)) as pool:
         executors = list(pool.map(executor_option, adapters.NAMES))
     return {"executors": executors, "folders": [f for f in chat_service.folders() if f != "vazia"],
-            "levels": _levels(), "maxTasks": board.MAX_TASKS}
+            "levels": _levels(), "mcps": mcps.choices(), "maxTasks": board.MAX_TASKS}
 
 
 def check(plan: dict[str, Any]) -> dict[str, Any]:
@@ -187,6 +188,8 @@ def check(plan: dict[str, Any]) -> dict[str, Any]:
             raise AntError(422, "A área do worker deve ser uma pasta dentro da pasta de trabalho.")
         if any(other not in names for other in w["after"]):
             raise AntError(422, f"{w['name']} espera um worker que não está na lista.")
+        if w["mcps"] is not None:
+            w["mcps"] = [m["id"] for m in mcps.choices() if m["id"] in w["mcps"]]  # os que foram desligados ficam de fora
     for name in names:
         if name in board.awaited(plan["workers"], name):
             raise AntError(422, f"{name} acaba esperando por ele mesmo. Reveja quem começa depois de quem.")
@@ -336,8 +339,11 @@ class Session:
             price=_price(worker["executor"], worker["model"]),
             budget=None if limit is None else limit - store.spent(plan["id"], plan["session"]),
             stop=self.stop, notify=notify, report=report, cache=self.cache,
-            desk=tools.Desk(plan["id"], worker["name"], claim["number"], notify, level=plan["level"]))
+            desk=tools.Desk(plan["id"], worker["name"], claim["number"], notify, level=plan["level"], hub=self.hub(plan, worker)))
         return self.job
+
+    def hub(self, plan: dict[str, Any], worker: dict[str, Any]) -> mcps.Hub:
+        return mcps.Hub(plan["level"], worker["mcps"], f"{plan['name']} · {worker['name']}", self.stop.is_set)
 
 
 _session: Session | None = None
@@ -430,6 +436,8 @@ def _work(session: Session, history: str) -> None:
         else:
             status, text = "failed", error or "Sessão encerrada com tarefas por fazer"
         store.set_status(project_id, status, text)
+        if status != "stopped":  # quem interrompeu foi a pessoa
+            ntfy_service.notify(f"Modo Ant: {plan['name']}", text.partition(":")[0] + ".")
         board.write(project_id)
         history_service.finish(history, {"done": "completed", "stopped": "cancelled", "time": "cancelled"}.get(status, "failed"), text)
     finally:

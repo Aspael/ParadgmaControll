@@ -158,6 +158,7 @@ Download the **installer** (or the portable version) from the **[releases page](
 | [Features](docs/en/features.md) | What each screen does, in detail |
 | [AI chat](docs/en/ai-chat.md) | Edit files from the phone, permissions and revert |
 | [Tailscale](docs/en/tailscale.md) | Phone access from anywhere, step by step |
+| [Your own VPS](docs/en/vps.md) | Alternative to Tailscale with WireGuard, Caddy and ntfy |
 | [Commands](docs/en/commands.md) | Every `paradgma` command |
 | [Configuration](docs/en/configuration.md) | Every `api/config.toml` option |
 | [Security](docs/en/security.md) | Threat model, defenses and checklist |

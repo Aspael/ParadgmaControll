@@ -1,0 +1,72 @@
+# Alternativa ao Tailscale: um servidor seu (VPS) liga o celular ao PC.
+# Passo a passo: docs/pt/vps.md (English: docs/en/vps.md)
+#
+#   celular ──WireGuard──► VPS (Caddy, HTTPS) ──WireGuard──► PC (Paradgma)
+#
+# O Paradgma só responde a quem está na VPN. Na internet ficam o ntfy, com senha, e a porta da VPN.
+
+name: paradgma
+
+services:
+  wireguard:
+    image: linuxserver/wireguard:1.0.20260223-r0-ls135
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: 1
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TZ:-America/Sao_Paulo}
+      SERVERURL: ${VPS_IP:?preencha VPS_IP no arquivo .env}
+      SERVERPORT: 51820
+      INTERNAL_SUBNET: 10.13.13.0
+      ALLOWEDIPS: 10.13.13.0/24   # só o Paradgma passa pela VPN; o resto da internet do celular não muda
+      PEERDNS: auto
+      PEERS: pc,${CELULARES:-celular}   # o pc fica sempre em primeiro: é ele que recebe o 10.13.13.2
+      LOG_CONFS: "false"          # não escreve as chaves no log
+      PARADGMA_DOMAIN: ${PARADGMA_DOMAIN:?preencha PARADGMA_DOMAIN no arquivo .env}
+    volumes:
+      - ./wireguard:/config       # chaves dos aparelhos: não compartilhe esta pasta
+    ports:
+      - "51820:51820/udp"
+      - "80:80"                   # Caddy: certificado e redirecionamento para https
+      - "443:443"                 # Caddy
+
+  # Os dois usam a rede do WireGuard: é assim que o Caddy alcança o PC pela VPN.
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    network_mode: service:wireguard
+    depends_on: [wireguard, ntfy]
+    environment:
+      PARADGMA_DOMAIN: ${PARADGMA_DOMAIN}
+      NTFY_DOMAIN: ${NTFY_DOMAIN:?preencha NTFY_DOMAIN no arquivo .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # certificados
+      - caddy_config:/config
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.39.0
+    command: serve
+    restart: unless-stopped
+    network_mode: service:wireguard
+    depends_on: [wireguard]
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      NTFY_BASE_URL: https://${NTFY_DOMAIN}
+      NTFY_LISTEN_HTTP: 127.0.0.1:2586          # só o Caddy alcança
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all        # sem usuário, ninguém lê nem escreve
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_WEB_ROOT: disable
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh   # só para o iPhone avisar na hora; o texto do aviso não vai para lá
+    volumes:
+      - ntfy_data:/var/lib/ntfy
+
+volumes:
+  caddy_data:
+  caddy_config:
+  ntfy_data:

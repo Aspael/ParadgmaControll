@@ -24,6 +24,7 @@ class WorkerIn(OrchestratorIn):
     role: str = Field("", max_length=300)
     area: str = Field("", max_length=120)
     after: list[str] = Field([], max_length=8)  # só começa depois que estes workers encerrarem
+    mcps: list[str] | None = Field(None, max_length=30)  # quais MCPs ele usa; null = todos os ligados
 
 
 class TaskIn(BaseModel):

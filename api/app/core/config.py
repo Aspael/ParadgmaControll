@@ -121,8 +121,11 @@ class AiConfig(_Section):
         return data
 
 
+_HOME_NETWORKS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+
 class NetworkConfig(_Section):
-    mode: Literal["tailscale", "lan", "local"] = "tailscale"
+    mode: Literal["tailscale", "vps", "lan", "local"] = "tailscale"
     host: str = "127.0.0.1"
     port: int = Field(8000, ge=1, le=65535)
     # Só no modo "lan": certificado HTTPS (obrigatório, o cookie de sessão é Secure).
@@ -130,6 +133,9 @@ class NetworkConfig(_Section):
     tls_key: Path | None = None
     # Endereço público do PC (ex.: https://meu-pc.tailXXXX.ts.net). Vazio = detecta pelo Tailscale.
     public_url: str = ""
+    # Só no modo "vps" (docs/pt/vps.md): o IP do PC e o da VPS dentro da VPN.
+    vpn_ip: str = "10.13.13.2"
+    vpn_gateway: str = "10.13.13.1"
 
     @field_validator("public_url")
     @classmethod
@@ -148,7 +154,17 @@ class NetworkConfig(_Section):
 
     @model_validator(mode="after")
     def _check_mode(self) -> NetworkConfig:
-        if self.mode in ("tailscale", "local"):
+        if self.mode == "vps":
+            if not self.public_url.startswith("https://"):
+                raise ValueError('o modo "vps" precisa de public_url com o endereço da sua VPS, ex.: "https://paradgma.exemplo.com".')
+            for name, value in (("vpn_ip", self.vpn_ip), ("vpn_gateway", self.vpn_gateway)):
+                try:
+                    ip = ipaddress.IPv4Address(value)
+                except ValueError:
+                    ip = None
+                if ip is None or not any(ip in net for net in _HOME_NETWORKS):
+                    raise ValueError(f'{name} deve ser um IP da VPN, ex.: "10.13.13.2" (recebido "{value}").')
+        if self.mode in ("tailscale", "vps", "local"):
             if self.host not in LOOPBACK_HOSTS:
                 raise ValueError(
                     f'no modo "{self.mode}" o servidor escuta só no próprio PC: use host = "127.0.0.1". '
@@ -228,7 +244,7 @@ class AccessConfig(_Section):
 
 
 # Tailscale (100.64.0.0/10) e redes de casa, que a tailnet alcança por um subnet router.
-_WAKE_NETWORKS = [ipaddress.ip_network(n) for n in ("100.64.0.0/10", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+_WAKE_NETWORKS = [ipaddress.ip_network(n) for n in ("100.64.0.0/10",)] + _HOME_NETWORKS
 
 
 def check_wake_url(url: str) -> str:
@@ -271,6 +287,29 @@ class AntConfig(_Section):
     folder: str = Field("", max_length=260)
     # Nível "arquivos e comandos": terminal, programas e sites. O "acesso completo" segue [agents] allow_full.
     allow_commands: bool = True
+
+
+NTFY_TOKEN_VAR = "PARADGMA_NTFY_TOKEN"
+
+
+class NtfyConfig(_Section):
+    """Avisos no celular (docs/pt/vps.md#avisos-com-o-ntfy)."""
+
+    # Servidor e tópico. Vazio = sem avisos. O token fica em PARADGMA_NTFY_TOKEN.
+    url: str = Field("", max_length=300)
+
+    @field_validator("url")
+    @classmethod
+    def _check_url(cls, v: str) -> str:
+        v = v.strip().rstrip("/")
+        if not v:
+            return ""
+        parts = urlsplit(v)
+        topic = parts.path.strip("/")
+        if (parts.scheme != "https" or not parts.hostname or "@" in parts.netloc or parts.query or parts.fragment
+                or not topic.replace("-", "").replace("_", "").isalnum() or not topic.isascii()):
+            raise ValueError('url deve ser o servidor e o tópico, ex.: "https://ntfy.exemplo.com/paradgma".')
+        return v
 
 
 DB_PASSWORD_VAR = "PARADGMA_DB_PASSWORD"
@@ -320,6 +359,7 @@ class Settings(BaseSettings):
     access: AccessConfig = AccessConfig()
     wake: WakeConfig = WakeConfig()
     ant: AntConfig = AntConfig()
+    ntfy: NtfyConfig = NtfyConfig()
     database: DatabaseConfig = DatabaseConfig()
     dev: DevConfig = DevConfig()
 

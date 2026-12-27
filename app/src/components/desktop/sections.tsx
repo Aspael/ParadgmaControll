@@ -8,6 +8,7 @@ import {
   timeAgo,
   type AccessCode,
   type PairingCode,
+  type TailscaleInfo,
   type TerminalCode,
 } from "@/lib/desktop";
 import { setTheme, THEMES } from "@/lib/theme";
@@ -87,11 +88,15 @@ function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelC
   );
 }
 
+/** Pela tailnet ou pela VPS, o endereço só vale depois de testado. */
+const isReachable = (info: TailscaleInfo | null) =>
+  !!info?.phoneUrl && (info.ready || (info.mode !== "tailscale" && info.mode !== "vps"));
+
 // ------------------------------------------------------------------ Início
 export function HomeSection({ ctx }: { ctx: PanelContext }) {
   const { api, status, access, requests, update, run, devices, tailscale } = ctx;
   const online = status.server.state === "running" || status.server.state === "external";
-  const reachable = !!tailscale?.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale");
+  const reachable = isReachable(tailscale);
   const ready = online && (reachable || !tailscale) && devices.length > 0;
   return (
     <>
@@ -242,7 +247,11 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
         info={
           <>
             <p>O servidor é o que o celular usa para controlar este PC. Ele precisa estar rodando.</p>
-            <p>O endereço do celular só funciona nos aparelhos com o Tailscale ligado na mesma conta deste PC.</p>
+            {status.mode === "vps" ? (
+              <p>O endereço do celular só funciona nos aparelhos com o WireGuard da sua VPS ligado.</p>
+            ) : (
+              <p>O endereço do celular só funciona nos aparelhos com o Tailscale ligado na mesma conta deste PC.</p>
+            )}
           </>
         }
       />
@@ -278,7 +287,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
         <Card title="Endereço do celular" icon="globe">
           {!tailscale ? (
             <Spinner />
-          ) : tailscale.phoneUrl && (tailscale.ready || tailscale.mode !== "tailscale") ? (
+          ) : tailscale.phoneUrl && isReachable(tailscale) ? (
             <>
               <p className="font-mono text-sm break-all">{tailscale.phoneUrl}</p>
               <div className="mt-4 flex gap-2">
@@ -306,7 +315,7 @@ function TailscaleProblems({ ctx }: { ctx: PanelContext }) {
     <div className="space-y-3 text-sm">
       <ul className="list-disc space-y-1 pl-4 text-muted">
         {tailscale.problems.map((p) => (
-          <li key={p}>{p}</li>
+          <li key={p} className="break-words">{p}</li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
@@ -369,7 +378,7 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
             <div className="py-4">
               {expired && <p className="mb-3 text-sm text-warning">O código expirou. Gere outro.</p>}
               <ol className="mb-5 space-y-2 text-sm text-muted">
-                <li>1. No celular, ligue o Tailscale (mesma conta deste PC).</li>
+                <li>1. No celular, ligue o {status.mode === "vps" ? "WireGuard da sua VPS" : "Tailscale (mesma conta deste PC)"}.</li>
                 <li>2. Gere o código aqui e aponte a câmera para o QR Code.</li>
                 <li>3. Confira o código na tela do celular e toque em Parear.</li>
               </ol>

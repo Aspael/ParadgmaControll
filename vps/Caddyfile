@@ -1,0 +1,20 @@
+{
+	admin off
+}
+
+# O Paradgma: só para quem chega pela VPN. O certificado é emitido sozinho.
+{$PARADGMA_DOMAIN} {
+	@fora not remote_ip 10.13.13.0/24
+	abort @fora
+
+	reverse_proxy 10.13.13.2:8000 {
+		transport http {
+			dial_timeout 5s
+		}
+	}
+}
+
+# O ntfy fica na internet para avisar com a VPN desligada. Exige usuário e senha.
+{$NTFY_DOMAIN} {
+	reverse_proxy 127.0.0.1:2586
+}

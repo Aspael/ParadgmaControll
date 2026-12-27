@@ -340,7 +340,43 @@ export interface AntOptions {
   executors: AntExecutor[];
   folders: string[];
   levels: AntLevel[];
+  /** Os MCPs ligados. commands: só nos níveis com comandos. */
+  mcps: { id: string; name: string; commands: boolean }[];
   maxTasks: number;
+}
+
+export interface McpServer {
+  id: string;
+  name: string;
+  /** Para que serve. */
+  about: string;
+  /** own: feito pelo Paradgma; ready: já vem na lista; custom: acrescentado pela pessoa. */
+  kind: "own" | "ready" | "custom";
+  state: "on" | "off" | "checking";
+  /** Por que o último teste falhou. */
+  error: string | null;
+  /** O que falta no PC para usar. */
+  missing: string | null;
+  commands: boolean;
+  /** O comando ou o endereço. */
+  run: string;
+  /** Só os nomes das variáveis do Windows. */
+  env: string[];
+  tools: { name: string; description: string }[];
+}
+
+export interface McpList {
+  servers: McpServer[];
+  canAdd: boolean;
+  neurix: { available: boolean; reason: string | null };
+}
+
+export interface McpInput {
+  name: string;
+  about: string;
+  command: string;
+  url: string;
+  env: string[];
 }
 
 export interface AntAgent {
@@ -354,6 +390,8 @@ export interface AntWorker extends AntAgent {
   area: string;
   /** Só começa depois que estes workers encerrarem. */
   after: string[];
+  /** Quais MCPs ele usa; null = todos os ligados. */
+  mcps: string[] | null;
 }
 
 export interface AntTaskInput {

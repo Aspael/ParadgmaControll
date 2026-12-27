@@ -170,6 +170,7 @@ Endpoints do MVP:
 | `GET` · `POST` | `/api/ant/options` · `/suggest` · `/estimate` | [Modo Ant](modo-ant.md): agentes e pastas disponíveis · tarefas sugeridas pelo orquestrador · orçamento do formulário |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/ant/plans` · `/{id}` · `/{id}/estimate` · `/start` · `/stop` · `/suggest` · `/tasks` | Planos: listar, criar, ler, orçar, executar, parar e apagar |
 | `GET` · `POST` | `/api/sessions/{id}/painel` · `/events` · `/runs` · `/tasks/{n}/approval` | [Painel ao vivo](modo-ant.md#painel-ao-vivo): resumo, eventos (SSE), tentativas e aprovação |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/api/mcps` · `/{id}` · `/lessons` | [MCPs](modo-ant.md#mcps): listar, adicionar, ligar ou desligar (`{"on": true}`), apagar e ler o `lessons.md` |
 | `GET` | `/api/devices` | Dispositivos pareados |
 | `DELETE` | `/api/devices/{id}` | Revoga um dispositivo |
 | `GET` | `/api/screenshots/{id}.png` | Baixa uma captura de tela gerada (fica só na memória, 10 min, últimas 3); o app tem o botão **Baixar** |

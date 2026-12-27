@@ -9,7 +9,7 @@ from app.core import db, security
 from app.core.config import get_settings
 from app.main import create_app
 from app.routers import access as access_router
-from app.services import access_service, agents_service, auth_service, chat_service, pc_service, schedule_service, screen_service, session_adapters
+from app.services import access_service, agents_service, auth_service, chat_service, ntfy_service, pc_service, schedule_service, screen_service, session_adapters
 
 # Ex.: postgresql://postgres@127.0.0.1:55432/postgres. Os dados desse banco são APAGADOS.
 POSTGRES = os.environ.get("PARADGMA_TEST_POSTGRES")
@@ -102,6 +102,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     for var in ("PARADGMA_NETWORK__PORT", "PARADGMA_DEV__DEBUG", "PARADGMA_AI__PROVIDER"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(pc_service, "backend", FakeBackend())
+    monkeypatch.setattr(ntfy_service, "notify", lambda *_: None)  # nenhum aviso de verdade
     monkeypatch.setattr(screen_service, "indicator", FakeIndicator())
     monkeypatch.setattr(screen_service, "chat_window", FakeChatWindow())
     screen_service.room.reset()

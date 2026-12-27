@@ -170,6 +170,7 @@ A quantidade de computadores **não** é o que decide: o Tailscale também conec
 | **Headscale** + apps do Tailscale | ✅ | ✅ WireGuard | ❌ sem o `serve` com certificado automático | ✅ | ⚠️ grátis, mas exige um servidor seu, público, sempre ligado | Para quem não quer depender da empresa Tailscale |
 | **ZeroTier** | ✅ | ✅ | ❌ só IP privado | ✅ | ⚠️ grátis só até 10 aparelhos | Funciona, mas sem HTTPS pronto |
 | **WireGuard puro** | ✅ | ✅ | ❌ | ❌ exige IP público ou porta aberta no roteador | ⚠️ configuração manual de chaves | Difícil para iniciante |
+| **[VPS própria](vps.md)** (WireGuard + Caddy) | ✅ | ⚠️ o HTTPS termina na sua VPS | ❌ exige domínio próprio | ✅ | ❌ paga a VPS e o domínio / mais etapas | **Alternativa pronta** no projeto |
 | **Cloudflare Tunnel** (endereço público) | ❌ endereço público; restringir exige configurar o Cloudflare Access | ❌ o HTTPS termina na Cloudflare, que vê o tráfego | ⚠️ HTTPS automático, mas **exige domínio próprio** na Cloudflare | ✅ | ✅ Access grátis até 50 usuários / mais etapas (domínio, DNS, `cloudflared`, regras) | Feito para **publicar** serviços |
 | **Cloudflare Tunnel + WARP** (rede privada) | ✅ | ❌ passa pela Cloudflare | ❌ | ✅ | ⚠️ Zero Trust, mais complexo de configurar | Possível, mas complexo |
 | **ngrok** | ❌ público | ❌ passa pelo ngrok | ✅ domínio `ngrok-free.app` | ✅ | ⚠️ página de aviso antes do site e limites de tráfego no plano grátis | Feito para demonstrações |
@@ -178,7 +179,7 @@ A quantidade de computadores **não** é o que decide: o Tailscale também conec
 
 **Conclusão:** o Tailscale é a única opção que cumpre os cinco critérios de uma vez. O ponto decisivo é o `tailscale serve`, que entrega **HTTPS válido sem domínio**, dentro de uma rede **que só os seus aparelhos alcançam**. O Cloudflare Tunnel é ótimo para **publicar** um site ou serviço na internet (para clientes, uma equipe ou o público), mas aqui isso seria um risco: o PC ganharia um endereço público, e a Cloudflare veria o tráfego.
 
-O código do servidor não depende do Tailscale. Ele só escuta em `127.0.0.1`, então outras opções (NetBird, Headscale) podem ser adicionadas no futuro sem mudar a arquitetura.
+O código do servidor não depende do Tailscale. Ele só escuta em `127.0.0.1`, então outras opções funcionam sem mudar a arquitetura. Uma já vem pronta: a [VPS própria](vps.md).
 
 <sub>Limites dos planos conferidos em dezembro de 2026; podem mudar. Fontes: [Tailscale](https://tailscale.com/pricing), [NetBird](https://docs.netbird.io/manage/settings/plans-and-billing), [ZeroTier](https://www.zerotier.com/pricing), [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/setup), [ngrok](https://ngrok.com/docs/pricing-limits/free-plan-limits).</sub>
 

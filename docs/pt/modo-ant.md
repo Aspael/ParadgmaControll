@@ -98,6 +98,32 @@ Cada worker usa **um** agente, então uma tarefa nunca tem dois laços disputand
 
 Dá para mudar a permissão de um plano parado. Se uma tarefa parou por falta de terminal, mude para **Arquivos e comandos** e toque em **Continuar**. Para desligar esse nível, use `allow_commands = false` em `[ant]`.
 
+## MCPs
+
+MCP é um jeito padrão de dar ferramentas a uma IA. A aba **Integrações › MCP** mostra os disponíveis, para que servem, as ferramentas de cada um e a chave de ligar. Os ligados valem para todos os agentes, inclusive os do Ollama.
+
+| MCP | Para que serve | Vem | Pede comandos |
+|---|---|---|---|
+| Memória | Lê e registra decisões e lições no `lessons.md`, que vale para todos os planos | Ligado | Não |
+| Páginas da web (fetch) | Baixa páginas e APIs públicas (só GET) e entrega o texto | Ligado | Sim |
+| Tailscale | Lista os aparelhos da tailnet e testa se respondem. Só consulta | Desligado | Não |
+| Playwright | Controla o Edge do PC, sem janela: abre sites, clica, preenche. Precisa do Node.js 20 ou mais novo e usa bastante memória | Desligado | Sim |
+
+Os que pedem comandos só funcionam em planos com **Arquivos e comandos** ou **Acesso completo**. No formulário do plano, em **Mais opções** do worker, dá para escolher quais MCPs ele usa.
+
+O `lessons.md` fica em `Documentos\Paradgma Ant` (ou na pasta de `[ant] folder`), fora das pastas dos planos. Pode ser editado à mão: cada item começa com `## data · tipo · título`, e o tipo é `decisao` ou `licao`.
+
+### Adicionar outro
+
+Toque em **Adicionar MCP** e diga o nome, para que serve e:
+
+- **Programa no PC**: o comando que o site do MCP manda usar, como `npx -y @upstash/context7-mcp`; ou
+- **Endereço**: a URL `https://` de um MCP por HTTP (streamable). `http://` só vale no próprio PC. MCPs que pedem login pelo navegador (OAuth) não funcionam.
+
+Se ele pede uma chave, crie uma variável de ambiente no Windows, reabra o Paradgma e escreva só o **nome** dela. Num endereço, a variável é enviada como `Authorization: Bearer`.
+
+O Paradgma abre o MCP, lê as ferramentas e liga. Se falhar, ele fica desligado com o motivo. Se o MCP ganhar ferramentas depois, desligue e ligue para atualizar a lista.
+
 ## Pedir mais ao orquestrador
 
 No plano salvo, **Pedir ao orquestrador** lê o plano, o quadro e as tarefas paradas e sugere o que falta. Você pode escrever o que quer. As tarefas só entram se você tocar em **Acrescentar**.
@@ -157,9 +183,9 @@ sincronizar_board ──► executar_agente (create_agent) ──┐
 ```
 
 1. `sincronizar_board` lê o `plan.md`, atualiza o banco, reserva a próxima tarefa (claim) e monta o prompt `despachar`, com regras, plano, lanes e o quadro.
-2. O adaptador daquela IA roda, publica no quadro e grava o resultado no banco. Os programas do PC recebem as ferramentas do quadro por um servidor MCP local, que só existe durante a tarefa.
+2. O adaptador daquela IA roda, publica no quadro e grava o resultado no banco. Os programas do PC recebem as ferramentas do quadro e dos MCPs ligados por um servidor MCP local, que só existe durante a tarefa.
 3. O grafo volta ao início, até acabar a fila e as repetições, o orçamento ou o tempo, ou você parar.
 
-A fonte da verdade é o banco: SQLite, ou [Postgres](banco-de-dados.md) se você trocar. `ant_tasks` guarda cada tarefa e o estado dela; `ant_runs` guarda cada tentativa, com quem fez, a rodada (`round`), o custo e como terminou. A repetição e o horário ficam em `ant_projects` (`repeat_times`, `round` e `end_time`), e a ordem entre os workers em `ant_workers.after`. O state do LangGraph só espelha o número da tarefa e o prompt, e não há checkpointer. Se o PC desligar no meio, **Continuar** solta a claim aberta e refaz aquela tarefa. Um índice único no banco impede duas claims abertas na mesma tarefa.
+A fonte da verdade é o banco: SQLite, ou [Postgres](banco-de-dados.md) se você trocar. `ant_tasks` guarda cada tarefa e o estado dela; `ant_runs` guarda cada tentativa, com quem fez, a rodada (`round`), o custo e como terminou. A repetição e o horário ficam em `ant_projects` (`repeat_times`, `round` e `end_time`), e a ordem entre os workers em `ant_workers.after`. Os MCPs ficam em `mcp_servers`, e os escolhidos por worker em `ant_workers.mcps` (`null` = todos os ligados). O state do LangGraph só espelha o número da tarefa e o prompt, e não há checkpointer. Se o PC desligar no meio, **Continuar** solta a claim aberta e refaz aquela tarefa. Um índice único no banco impede duas claims abertas na mesma tarefa.
 
-Código em `api/app/ant/`. Para ligar outra IA, acrescente um adaptador em `adapters.py`.
+Código em `api/app/ant/`. Para ligar outra IA, acrescente um adaptador em `adapters.py`. Os MCPs ficam em `api/app/mcps/`.

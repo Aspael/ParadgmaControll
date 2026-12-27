@@ -98,6 +98,32 @@ Each worker uses **one** agent, so a task never has two loops competing for it:
 
 You can change the permission of a stopped plan. If a task stopped because it had no terminal, switch to **Arquivos e comandos** and tap **Continuar** (continue). To turn this level off, set `allow_commands = false` in `[ant]`.
 
+## MCPs
+
+MCP is a standard way to give tools to an AI. The **Integrações › MCP** tab shows the ones available, what they are for, the tools in each one and a switch. The ones turned on work for every agent, Ollama included.
+
+| MCP | What it is for | Default | Needs commands |
+|---|---|---|---|
+| Memória (memory) | Reads and records decisions and lessons in `lessons.md`, shared by all plans | On | No |
+| Páginas da web (fetch) | Downloads public pages and APIs (GET only) and returns the text | On | Yes |
+| Tailscale | Lists the tailnet devices and tests whether they answer. Read only | Off | No |
+| Playwright | Drives the PC's Edge with no window: opens sites, clicks, fills in forms. Needs Node.js 20 or newer and uses a lot of memory | Off | Yes |
+
+The ones that need commands only work in plans with **Arquivos e comandos** or **Acesso completo**. In the plan form, under the worker's **Mais opções** (more options), you can choose which MCPs it uses.
+
+`lessons.md` is in `Documents\Paradgma Ant` (or the `[ant] folder` folder), outside the plan folders. You can edit it by hand: each item starts with `## date · kind · title`, and the kind is `decisao` (decision) or `licao` (lesson).
+
+### Add another one
+
+Tap **Adicionar MCP** (add MCP) and give the name, what it is for and:
+
+- **Programa no PC** (program on the PC): the command the MCP's site tells you to use, such as `npx -y @upstash/context7-mcp`; or
+- **Endereço** (address): the `https://` URL of an MCP over HTTP (streamable). `http://` is only accepted on the PC itself. MCPs that need a browser login (OAuth) do not work.
+
+If it needs a key, create an environment variable on Windows, reopen Paradgma and type only its **name**. For an address, the variable is sent as `Authorization: Bearer`.
+
+Paradgma opens the MCP, reads its tools and turns it on. If that fails, it stays off and shows the reason. If the MCP gains tools later, turn it off and on to refresh the list.
+
 ## Ask the orchestrator for more
 
 In a saved plan, **Pedir ao orquestrador** (ask the orchestrator) reads the plan, the board and the stuck tasks and suggests what is missing. You can write what you want. The tasks are only added if you tap **Acrescentar** (add).
@@ -157,9 +183,9 @@ sincronizar_board ──► executar_agente (create_agent) ──┐
 ```
 
 1. `sincronizar_board` reads `plan.md`, updates the database, claims the next task and builds the `despachar` prompt, with the rules, plan, lanes and the board.
-2. The adapter for that AI runs, publishes on the board and saves the result to the database. The programs on the PC get the board tools from a local MCP server that only exists during the task.
+2. The adapter for that AI runs, publishes on the board and saves the result to the database. The programs on the PC get the tools of the board and of the active MCPs from a local MCP server that only exists during the task.
 3. The graph goes back to the start until the queue and the repetitions, the budget or the time run out, or you stop it.
 
-The source of truth is the database: SQLite, or [Postgres](database.md) if you switch. `ant_tasks` keeps each task and its status; `ant_runs` keeps each attempt, with who did it, the round (`round`), the cost and how it ended. Repetition and end time are in `ant_projects` (`repeat_times`, `round` and `end_time`), and the order between workers in `ant_workers.after`. The LangGraph state only mirrors the task number and the prompt, and there is no checkpointer. If the PC shuts down midway, **Continuar** releases the open claim and redoes that task. A unique index in the database prevents two open claims on the same task.
+The source of truth is the database: SQLite, or [Postgres](database.md) if you switch. `ant_tasks` keeps each task and its status; `ant_runs` keeps each attempt, with who did it, the round (`round`), the cost and how it ended. Repetition and end time are in `ant_projects` (`repeat_times`, `round` and `end_time`), and the order between workers in `ant_workers.after`. MCPs are in `mcp_servers`, and the ones chosen per worker in `ant_workers.mcps` (`null` = all that are on). The LangGraph state only mirrors the task number and the prompt, and there is no checkpointer. If the PC shuts down midway, **Continuar** releases the open claim and redoes that task. A unique index in the database prevents two open claims on the same task.
 
 Code in `api/app/ant/`. To plug in another AI, add an adapter in `adapters.py`.

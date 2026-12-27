@@ -29,7 +29,7 @@ function merge(imported: ImportedPlan, current: Worker[], agent: AntAgent): { wo
     ? names.map((name, i) => {
         const found = wanted.find((w) => w.name === name);
         return {
-          key: ids[i], name, role: found?.role ?? "", area: "", executor: agent.executor, model: agent.model,
+          key: ids[i], name, role: found?.role ?? "", area: "", mcps: null, executor: agent.executor, model: agent.model,
           after: (found?.after ?? []).flatMap((other) => ids[names.indexOf(other)] ?? []),
         };
       })
@@ -54,7 +54,7 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
   const start: AntAgent = { executor: first.id, model: first.kind === "agent" ? (first.models[0] ?? "") : "" };
 
   const [seed] = useState(() => {
-    const workers: Worker[] = [{ key: nextKey(), name: "worker-1", role: "", area: "", after: [], ...start }];
+    const workers: Worker[] = [{ key: nextKey(), name: "worker-1", role: "", area: "", mcps: null, after: [], ...start }];
     return imported ? merge(imported, workers, start) : { workers, tasks: [] };
   });
   const [name, setName] = useState(imported?.name ?? "");
@@ -88,8 +88,8 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
       repeat: readRepeat(repeat) ?? 1, endTime,
       libraries: libraries.split(/[,\n]/).map((l) => l.trim()).filter(Boolean),
       references: referenceLines,
-      workers: workers.map(({ name, role, area, executor, model, after }) => ({
-        name: name.trim(), role, area, executor, model: model.trim(),
+      workers: workers.map(({ name, role, area, executor, model, after, mcps }) => ({
+        name: name.trim(), role, area, mcps, executor, model: model.trim(),
         after: workers.filter((w) => after.includes(w.key)).map((w) => w.name.trim()),
       })),
       tasks: tasks.map((t) => ({
@@ -210,6 +210,15 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
               <Field label="Pasta onde ele mexe">
                 <input value={w.area} onChange={(e) => setWorker(w.key, { area: e.target.value })} maxLength={120} autoCapitalize="none" placeholder="api" className={FIELD} />
               </Field>
+              {options.mcps.length > 0 && (
+                <Chips
+                  label="MCPs"
+                  about={`MCPs de ${w.name}`}
+                  options={options.mcps.map((m, i) => ({ key: i, text: m.name, disabled: m.commands && level !== "commands" && level !== "full" }))}
+                  value={options.mcps.flatMap((m, i) => (w.mcps === null || w.mcps.includes(m.id) ? [i] : []))}
+                  onChange={(on) => setWorker(w.key, { mcps: on.length === options.mcps.length ? null : on.map((i) => options.mcps[i].id) })}
+                />
+              )}
             </More>
           </div>
         ))}
@@ -217,7 +226,7 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
           <Button variant="outline" className="w-full" onClick={() => {
             let n = workers.length + 1;
             while (workers.some((w) => w.name === `worker-${n}`)) n++;
-            setWorkers([...workers, { key: nextKey(), name: `worker-${n}`, role: "", area: "", after: [], ...start }]);
+            setWorkers([...workers, { key: nextKey(), name: `worker-${n}`, role: "", area: "", mcps: null, after: [], ...start }]);
           }}>
             <Icon name="plus" className="size-4" /> Worker
           </Button>

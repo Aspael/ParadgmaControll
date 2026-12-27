@@ -315,7 +315,7 @@ def finished(p: dict[str, Any]) -> bool:
 
 # --- Prompt ------------------------------------------------------------------
 
-def dispatch(p: dict[str, Any], task: dict[str, Any]) -> str:
+def dispatch(p: dict[str, Any], task: dict[str, Any], mcps: list[str] | None = None) -> str:
     """O prompt "despachar", igual para todos os adaptadores: regras, plano, quadro e tarefa.
 
     Vai completo mesmo quando o programa retoma uma sessão: a memória dele é só cache."""
@@ -337,6 +337,7 @@ def dispatch(p: dict[str, Any], task: dict[str, Any]) -> str:
                  " rodada anterior: aproveite o que ela descobriu, atualize e melhore.", ""] if p["round"] > 1 else []),
               "# Como trabalhar",
               "- Ferramentas do quadro: consultar_quadro, publicar_no_quadro, ler_documento e bloquear_tarefa.",
+              *(["- Você também tem as ferramentas destes MCPs:", *(f"  - {m}" for m in mcps)] if mcps else []),
               f"- {ABILITIES[p['level']]}",
               *(["- Resolva você mesmo antes de bloquear: tente pelo terminal, por outro comando ou por abrir_programa e abrir_site.",
                  "- Não apague nem altere fora da pasta atual o que a tarefa não pede, e não mude a segurança do Windows."]

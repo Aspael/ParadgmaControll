@@ -170,6 +170,7 @@ MVP endpoints:
 | `GET` · `POST` | `/api/ant/options` · `/suggest` · `/estimate` | [Ant mode](ant-mode.md): available agents and folders · tasks suggested by the orchestrator · budget for the form |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/ant/plans` · `/{id}` · `/{id}/estimate` · `/start` · `/stop` · `/suggest` · `/tasks` | Plans: list, create, read, estimate, run, stop and delete |
 | `GET` · `POST` | `/api/sessions/{id}/painel` · `/events` · `/runs` · `/tasks/{n}/approval` | [Live panel](ant-mode.md#live-panel): summary, events (SSE), attempts and approval |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/api/mcps` · `/{id}` · `/lessons` | [MCPs](ant-mode.md#mcps): list, add, turn on or off (`{"on": true}`), delete and read `lessons.md` |
 | `GET` | `/api/devices` | Paired devices |
 | `DELETE` | `/api/devices/{id}` | Revokes a device |
 | `GET` | `/api/screenshots/{id}.png` | Downloads a generated screenshot (kept in memory only, 10 min, last 3); the app has a **Baixar** (Download) button |

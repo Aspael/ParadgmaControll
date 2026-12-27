@@ -50,6 +50,7 @@ Out of scope: an attacker who already has physical or administrator access to th
   ```
 
   Access from the smartphone: `https://<pc-name>.<tailnet>.ts.net`.
+- **Your own VPS:** in [`vps`](vps.md#security) mode, Paradgma also listens on the PC's VPN address and only answers the VPS. HTTPS ends at the VPS, which can therefore see the traffic.
 - **Local network:** requires an explicit `network.mode = "lan"` in the configuration. When started in this mode, the server:
   - requires a configured HTTPS certificate (without it the browser does not accept the `Secure` cookie, and the server refuses to start in LAN mode);
   - listens only on the IP of the chosen local interface, never implicitly on `0.0.0.0`.
@@ -313,7 +314,12 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - The AI programs (Claude Code, Codex, OpenCode) follow the same rules as the chat. For them the lane is an instruction in the prompt, not a block.
 - **Changes have no revert button.** By default the plan uses a folder of its own. If you choose a folder with a project of yours, use Git.
 - The board and the files in `references/` are read by every worker: malicious text read by one can reach the others.
-- The AI programs use the board tools through an MCP server on `127.0.0.1`, on a random port and with a new password per task, passed in an environment variable. It refuses requests from web pages, closes when the task ends and only gives access to that plan's board.
+- The AI programs use the board tools through an MCP server on `127.0.0.1`, on a random port and with a new password per task, passed in an environment variable. It refuses requests from web pages, closes when the task ends and only gives access to that plan's board and to the MCPs that are on for that worker.
+- **MCPs** ([list](ant-mode.md#mcps)): viewing, turning on and adding them requires the unlocked device. An outside MCP is a program running as your Windows user, so adding one is equivalent to having the terminal: only add ones you trust. `[ant] allow_commands = false` also blocks adding, turning on and using outside ones.
+- The MCP command does not go through a shell and does not accept `& | < > ^ % !`. The process only gets basic Windows variables and the ones you listed; `PARADGMA_*` ones are refused. The database keeps only the variable's name, never the key.
+- The web page MCP refuses the PC itself, the home network and the tailnet, including after a redirect. Playwright has no such block, because it is used to test local screens.
+- The Tailscale MCP only reads. Device names and IPs go to the model provider, which is why it is off by default.
+- `lessons.md` is read by every plan: a malicious lesson written in one plan reaches the next ones. Check the file from time to time.
 - The prompt goes to the provider of the chosen model. LangSmith tracing stays off, even if it is on in Windows.
 
 ## PC panel (Paradgma.exe)

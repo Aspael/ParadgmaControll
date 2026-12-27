@@ -19,6 +19,8 @@
     paradgma tailscale status    mostra se o acesso pela tailnet está pronto
     paradgma tailscale up        publica o servidor com HTTPS na tailnet
     paradgma tailscale down      para de publicar
+    paradgma vps status          mostra se o acesso pela sua VPS está pronto (alternativa ao Tailscale)
+    paradgma ntfy test           envia um aviso de teste para o celular
     paradgma config check        valida o api/config.toml
     paradgma config init --force recria o api/config.toml a partir do modelo
     paradgma config path         mostra onde fica o config.toml
@@ -48,7 +50,7 @@ from app.core.config import (
     load_settings,
 )
 from app.main import web_dir
-from app.services import access_service, auth_service, tailscale_service, terminal_service
+from app.services import access_service, auth_service, ntfy_service, tailscale_service, terminal_service, vps_service
 from app.services.tailscale_service import TailscaleError, TailscaleStatus
 
 EXAMPLE = EXAMPLE_PATH
@@ -80,6 +82,13 @@ def _print_tailscale(status: TailscaleStatus) -> None:
             print(f"    - {problem}")
     for warning in status.warnings():
         print(f"    ! {warning}")
+
+
+def _print_vps(status: vps_service.VpsStatus) -> None:
+    if status.ready:
+        print(f"  VPS:        pronta → {status.url}")
+    else:
+        print(f"  VPS:        não está pronta\n    - {status.problem}")
 
 
 def _server_running(port: int) -> bool:
@@ -140,6 +149,8 @@ def cmd_start(args: argparse.Namespace) -> None:
         print("  App:        não compilado; só a API responde. Rode \"paradgma build\" (precisa do Node.js).")
     if net.mode == "tailscale":
         _print_tailscale(tailscale_service.get_status(net.port))
+    if net.mode == "vps":
+        print('  VPS:        confira com "paradgma vps status" depois que o servidor iniciar')
     if net.public_url:
         print(f"  Endereço:   {net.public_url}")
     if settings.terminal.enabled:
@@ -268,6 +279,29 @@ def cmd_tailscale(args: argparse.Namespace) -> None:
     else:
         print(f"  Servidor:   NÃO está rodando na porta {port} — o endereço vai dar erro 502.")
         print("              Inicie com \"paradgma start\".")
+
+
+def cmd_vps(_: argparse.Namespace) -> None:
+    net = _load().network
+    if net.mode != "vps":
+        print(f'O modo de rede é "{net.mode}". Para usar a sua VPS, veja docs/pt/vps.md.', file=sys.stderr)
+        sys.exit(1)
+    if not _server_running(net.port):
+        print("  Servidor:   NÃO está rodando. Inicie com \"paradgma start\".")
+    status = vps_service.get_status(net)
+    _print_vps(status)
+    if not status.ready:
+        sys.exit(1)
+    print("  Abra esse endereço no celular, com o WireGuard ligado.")
+
+
+def cmd_ntfy(_: argparse.Namespace) -> None:
+    try:
+        ntfy_service.send("Paradgma", "Os avisos estão funcionando.")
+    except ntfy_service.NtfyError as err:
+        print(f"Erro: {err}", file=sys.stderr)
+        sys.exit(1)
+    print("Aviso enviado. Veja o app do ntfy no celular.")
 
 
 def cmd_pair(_: argparse.Namespace) -> None:
@@ -513,6 +547,14 @@ def build_parser() -> argparse.ArgumentParser:
     ts = sub.add_parser("tailscale", help="acesso pela tailnet (tailscale serve)")
     ts.add_argument("action", choices=["status", "up", "down"])
     ts.set_defaults(func=cmd_tailscale)
+
+    vps = sub.add_parser("vps", help="acesso pela sua VPS, com WireGuard e Caddy (alternativa ao Tailscale)")
+    vps.add_argument("action", nargs="?", choices=["status"], default="status")
+    vps.set_defaults(func=cmd_vps)
+
+    ntfy = sub.add_parser("ntfy", help="avisos no celular")
+    ntfy.add_argument("action", nargs="?", choices=["test"], default="test")
+    ntfy.set_defaults(func=cmd_ntfy)
 
     sub.add_parser(
         "pair", aliases=["generate"],

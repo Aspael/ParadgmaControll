@@ -29,10 +29,11 @@ The key does **not** go here (the server rejects the file if it finds `key`, `to
 
 | Option | Default | Description |
 |---|---|---|
-| `mode` | `"tailscale"` | `"tailscale"` (recommended), `"local"` (PC only) or `"lan"` (local network with HTTPS) |
-| `host` | `"127.0.0.1"` | In `tailscale` and `local` modes it is always `127.0.0.1`. In `lan`, the PC's IP on the network (never `0.0.0.0`) |
+| `mode` | `"tailscale"` | `"tailscale"` (recommended), `"vps"` ([your own server](vps.md)), `"local"` (PC only) or `"lan"` (local network with HTTPS) |
+| `host` | `"127.0.0.1"` | In `tailscale`, `vps` and `local` modes it is always `127.0.0.1`. In `lan`, the PC's IP on the network (never `0.0.0.0`) |
 | `port` | `8000` | API port, the one `tailscale serve` publishes |
-| `public_url` | `""` | The PC's link on the tailnet, e.g. `"https://meu-pc.tailXXXX.ts.net"`. Empty = detected from Tailscale |
+| `public_url` | `""` | The PC's link on the tailnet, e.g. `"https://meu-pc.tailXXXX.ts.net"`. Empty = detected from Tailscale. Required in `vps` mode: your VPS address |
+| `vpn_ip`, `vpn_gateway` | `10.13.13.2`, `10.13.13.1` | `vps` mode only: the PC's and the VPS's addresses inside the VPN. No need to change |
 | `tls_cert`, `tls_key` | — | `lan` mode only: HTTPS certificate and key |
 
 ### `[agents]`
@@ -48,6 +49,12 @@ Servers the API checks for the **Integrações** (Integrations) screen. Only add
 | `codex_url` | `""` | Codex server: `codex app-server --listen ws://127.0.0.1:4500` → `"ws://127.0.0.1:4500"` |
 | `ollama_url` | `""` | Ollama server. Empty = `http://127.0.0.1:11434` |
 | `langgraph_url` | `""` | The `langgraph dev` server, e.g. `"http://127.0.0.1:2024"` |
+
+### `[ntfy]`
+
+| Option | Default | Description |
+|---|---|---|
+| `url` | `""` | Server and topic for [phone notifications](vps.md#notifications-with-ntfy), e.g. `"https://ntfy.example.com/paradgma"`. Empty = no notifications. The token goes in `PARADGMA_NTFY_TOKEN` |
 
 ### `[auth]`
 
@@ -110,7 +117,7 @@ Address of the device that turns the PC on, used in **Ferramentas › Ligar comp
 | Option | Default | Description |
 |---|---|---|
 | `folder` | `""` | Where the [Ant mode](ant-mode.md) plan folders live. Empty = `Documents\Paradgma Ant` |
-| `allow_commands` | `true` | Allows the **Arquivos e comandos** (files and commands) level in Ant mode: terminal, programs and websites. `false` turns it off. Full access follows `[agents] allow_full` |
+| `allow_commands` | `true` | Allows the **Arquivos e comandos** (files and commands) level in Ant mode: terminal, programs, websites and outside [MCPs](ant-mode.md#mcps). `false` turns it off. Full access follows `[agents] allow_full` |
 
 ### `[database]`
 
@@ -130,6 +137,7 @@ Address of the device that turns the PC on, used in **Ferramentas › Ligar comp
 | Variable | What for |
 |---|---|
 | `PARADGMA_OPENAI_API_KEY` / `PARADGMA_ANTHROPIC_API_KEY` | AI key |
+| `PARADGMA_NTFY_TOKEN` | ntfy token, for phone notifications |
 | `PARADGMA_<SECTION>__<OPTION>` | Overrides an option without editing the file, e.g. `PARADGMA_NETWORK__PORT=8001` |
 | `PARADGMA_CONFIG` | Uses another configuration file (tests) |
 | `PARADGMA_DATA_DIR` | Uses another data folder (tests) |

@@ -588,7 +588,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     desktop = sub.add_parser("desktop", help="painel do PC com ícone na bandeja (o que o Paradgma.exe abre)")
     desktop.add_argument("--minimized", action="store_true", help="inicia só na bandeja, sem abrir a janela")
-    desktop.add_argument("--section", choices=["pair", "devices", "terminal", "settings"], help=argparse.SUPPRESS)
+    desktop.add_argument("--section", choices=["server", "pair", "devices", "terminal", "settings"], help=argparse.SUPPRESS)
     desktop.set_defaults(func=cmd_desktop)
     return parser
 

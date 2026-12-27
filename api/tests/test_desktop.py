@@ -287,3 +287,46 @@ def test_no_console_window_from_the_exe() -> None:
                     and "creationflags" not in [k.arg for k in node.keywords]):
                 missing.append((file.name, ast.unparse(node.args[0])))
     assert missing == [("panel.py", "[program, str(target)]")]  # Bloco de Notas e Explorer têm janela própria
+
+
+# ---------------------------------------------------------------- conexão
+def test_switch_to_vps_and_back(isolated: Path, api: PanelApi) -> None:
+    assert api.connection()["mode"] == "tailscale"
+    assert api.set_connection("vps", "paradgma.exemplo.com/") == {"restartNeeded": True}
+    now = api.connection()
+    assert (now["mode"], now["vpsUrl"], now["vpnIp"]) == ("vps", "https://paradgma.exemplo.com", "10.13.13.2")
+    assert "10.13.13.1" in now["firewallCommand"]
+
+    api.set_connection("tailscale")
+    assert config_mod.load_settings().network.public_url == ""
+    # O endereço da VPS continua no formulário, para voltar sem digitar.
+    assert api.connection() == {**now, "mode": "tailscale"}
+
+
+@pytest.mark.parametrize("args", [("vps", ""), ("vps", "http://exemplo.com"), ("vps", "exemplo.com", "8.8.8.8"), ("lan", ""), ("local", "")])
+def test_invalid_connection_changes_nothing(isolated: Path, api: PanelApi, args: tuple[str, ...]) -> None:
+    with pytest.raises(PanelError):
+        api.set_connection(*args)
+    assert config_mod.load_settings().network.mode == "tailscale"
+
+
+def test_tailscale_keeps_custom_address(isolated: Path, api: PanelApi) -> None:
+    write_config(isolated, '[network]\npublic_url = "https://meu-pc.tailXXXX.ts.net"\n')
+    api.set_connection("tailscale")
+    assert config_mod.load_settings().network.public_url == "https://meu-pc.tailXXXX.ts.net"
+
+
+def test_ntfy_token_goes_to_windows_only(isolated: Path, api: PanelApi, registry: dict[str, str]) -> None:
+    assert api.save_ntfy("https://ntfy.exemplo.com/paradgma") == {"restartNeeded": False}
+    assert api.save_ntfy("https://ntfy.exemplo.com/paradgma", "tk_abcdefghij1234") == {"restartNeeded": True}
+    assert registry == {config_mod.NTFY_TOKEN_VAR: "tk_abcdefghij1234"}
+    assert "tk_" not in config_mod.config_path().read_text(encoding="utf-8")
+    assert api.connection()["ntfyToken"] is True
+    for bad in (("https://ntfy.exemplo.com/paradgma", "senha"), ("http://ntfy.exemplo.com/x", "")):
+        with pytest.raises(PanelError):
+            api.save_ntfy(*bad)
+
+
+def test_ntfy_test_reports_the_problem(isolated: Path, api: PanelApi) -> None:
+    with pytest.raises(PanelError, match="desligados"):
+        api.ntfy_test()

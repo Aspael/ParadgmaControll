@@ -1,0 +1,56 @@
+# Novidades do Paradgma
+
+O que mudou em cada versão. Também aparece no celular, em **Ajustes › Novidades**, e no painel do PC, em **Configuração › Novidades**. [In English](CHANGELOG.en.md).
+
+## 0.4.0 (2026-12-27)
+
+### Conexão
+
+- **VPS própria:** alternativa ao Tailscale, com um servidor seu (WireGuard, Caddy e ntfy). O Tailscale continua sendo o padrão. Os arquivos da VPS estão no `Paradgma-0.4.0-vps.zip`.
+- **Escolha da conexão:** Tailscale ou VPS própria, no instalador e no painel do PC, em **Servidor › Conexão**, sem editar arquivos.
+- **Avisos no celular (ntfy):** quando um plano espera aprovação, termina ou para, e quando um aparelho novo é pareado. Funcionam também com o Tailscale.
+
+### Agentes de IA
+
+- **Modo Ant:** um plano com vários agentes, que trabalham em volta de um quadro compartilhado. O PC executa uma tarefa por vez.
+- **Planejamento:** o orquestrador divide o objetivo em tarefas, ou você escreve as suas. Dá para repetir o plano, marcar a hora de terminar, limitar o gasto e fazer um agente esperar outro.
+- **Importar Markdown:** um arquivo `.md` preenche o formulário do plano.
+- **Painel ao vivo:** kanban, agentes, eventos e execuções, com o custo da sessão.
+- **MCPs:** ferramentas a mais para os agentes do modo Ant: memória em `lessons.md`, páginas da web, Tailscale, Playwright e os que você adicionar.
+
+### Aplicativo e painel
+
+- **Visual novo:** vermelho nas ações e nos indicadores, telas mais simples e ícones em tudo. O tema Laranja saiu; entraram o Claro (novo padrão) e o Grafite.
+- **Instalador novo:** com o visual do app e a escolha da conexão.
+- **Novidades no app:** esta lista, no celular e no painel do PC.
+
+### Dados
+
+- **PostgreSQL:** pode substituir o SQLite, que continua sendo o padrão e não precisa de configuração.
+
+## 0.3.2 (2026-12-24)
+
+- **Instalação nova:** apresenta as funcionalidades enquanto instala e termina com os passos para conectar o celular.
+- **Desinstalação nova:** explica o que sai e o que continua salvo.
+
+## 0.3.1 (2026-12-24)
+
+- **Reverter:** desfaz tudo ou só alguns dos arquivos que a IA mudou no chat.
+- **Acesso completo ao PC:** novo nível de permissão no chat, desligado por padrão e que só se liga no PC.
+
+## 0.3.0 (2026-12-23)
+
+- **Aviso de versão nova:** no Início do painel, com o botão **Baixar**, e uma vez na bandeja.
+
+## 0.2.0 (2026-12-23)
+
+- **Integrações:** conversa com Claude Code, Codex, OpenCode e Ollama pelo celular, e aba Neurix.
+- **Celular principal:** não precisa mais de código para ver a tela, capturar, desligar e usar o chat.
+- **Ferramentas:** agendar desligamento e **Ligar computador**.
+- **Painel novo:** menu **Servidor** e explicações no botão **i**.
+- **Corrigido:** a janela do CMD não pisca mais enquanto o Paradgma está aberto.
+
+## 0.1.0 (2026-12-20)
+
+- **Primeira versão:** o PC pelo celular, com métricas, processos, programas, volume, bloquear, ver a tela, captura, suspender, desligar, terminal remoto e pedidos para a IA.
+- **Paradgma.exe:** ícone na bandeja, painel do PC, pareamento por QR Code, instalador e versão portátil.

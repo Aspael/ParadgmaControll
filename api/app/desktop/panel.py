@@ -24,6 +24,7 @@ from typing import Any
 from app import __version__
 from app.core.config import (
     AI_KEY_VARS,
+    NTFY_TOKEN_VAR,
     ConfigError,
     Settings,
     config_path,
@@ -33,11 +34,20 @@ from app.core.config import (
 )
 from app.desktop import config_edit, winreg_utils
 from app.desktop.server import ServerController
-from app.services import access_service, auth_service, tailscale_service, terminal_service, update_service, vps_service
+from app.services import (
+    access_service,
+    auth_service,
+    ntfy_service,
+    tailscale_service,
+    terminal_service,
+    update_service,
+    vps_service,
+)
 from app.services.tailscale_service import TailscaleError
 
 THEMES = ("claro", "grafite", "carmesim", "amoled")
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_\-.]{20,300}$")
+NTFY_TOKEN_PATTERN = re.compile(r"^tk_[A-Za-z0-9]{10,100}$")
 
 
 class PanelError(Exception):
@@ -182,12 +192,78 @@ class PanelApi:
     def _tailscale_action(self, action: Callable[[int], object]) -> dict[str, Any]:
         settings = self._settings()
         if settings.network.mode != "tailscale":
-            raise PanelError(f'O modo de rede é "{settings.network.mode}". Mude para "tailscale" no config.toml.')
+            raise PanelError(f'O modo de rede é "{settings.network.mode}". Mude para o Tailscale em Servidor › Conexão.')
         try:
             action(settings.network.port)
         except TailscaleError as err:
             raise PanelError(str(err)) from None
         return self.tailscale()
+
+    # --------------------------------------------------------------- conexão
+    def connection(self) -> dict[str, Any]:
+        """Como o celular chega ao PC (Tailscale ou VPS própria) e os avisos do ntfy."""
+        settings = self._settings()
+        net = settings.network
+        # O endereço da VPS fica guardado ao voltar para o Tailscale, para não digitar de novo.
+        vps_url = net.public_url if net.mode == "vps" else self._prefs().get("vpsUrl", "")
+        return {
+            "mode": net.mode,
+            "vpsUrl": vps_url,
+            "vpnIp": net.vpn_ip,
+            "vpnGateway": net.vpn_gateway,
+            "firewallCommand": vps_service.firewall_command(net),
+            "ntfyUrl": settings.ntfy.url,
+            "ntfyToken": bool(winreg_utils.user_env(NTFY_TOKEN_VAR)),
+        }
+
+    def set_connection(self, mode: str, url: str = "", vpn_ip: str = "", vpn_gateway: str = "") -> dict[str, Any]:
+        if mode not in ("tailscale", "vps"):
+            raise PanelError("Escolha Tailscale ou VPS própria.")
+        before = self._settings().network
+        values: dict[str, object] = {"mode": mode, "host": "127.0.0.1"}
+        if mode == "vps":
+            url = (url or "").strip().rstrip("/")
+            if url and "://" not in url:
+                url = f"https://{url}"
+            values["public_url"] = url
+            values["vpn_ip"] = (vpn_ip or before.vpn_ip).strip()
+            values["vpn_gateway"] = (vpn_gateway or before.vpn_gateway).strip()
+        elif before.mode != "tailscale":
+            values["public_url"] = ""  # era o endereço do outro modo
+        if before.mode == "vps":
+            self._save_pref("vpsUrl", before.public_url)
+        self._edit_section("network", values)
+        self._tailscale_cache = None
+        return {"restartNeeded": self._needs_restart()}
+
+    def save_ntfy(self, url: str, token: str = "") -> dict[str, Any]:
+        """Endereço dos avisos (vazio desliga) e, se vier, o token, que fica no Windows."""
+        token = (token or "").strip()
+        if token and not NTFY_TOKEN_PATTERN.match(token):
+            raise PanelError('Esse token não parece válido. Ele começa com "tk_".')
+        self._edit_section("ntfy", {"url": (url or "").strip().rstrip("/")})
+        if token:
+            try:
+                winreg_utils.set_user_env(NTFY_TOKEN_VAR, token)
+            except OSError as err:
+                raise PanelError(f"Não foi possível salvar o token: {err}") from None
+        # O endereço é lido a cada aviso; só o token novo precisa chegar ao servidor.
+        return {"restartNeeded": bool(token) and self._needs_restart()}
+
+    def ntfy_test(self) -> None:
+        try:
+            ntfy_service.send("Paradgma", "Os avisos estão funcionando.")
+        except ntfy_service.NtfyError as err:
+            raise PanelError(str(err)) from None
+
+    def _edit_section(self, section: str, values: dict[str, object]) -> None:
+        try:
+            config_edit.set_section(section, values)
+        except config_edit.ConfigEditError as err:
+            raise PanelError(str(err)) from None
+
+    def _needs_restart(self) -> bool:
+        return self._server.state() in ("running", "starting", "external")
 
     # ------------------------------------------------------------ pareamento
     def pair(self) -> dict[str, Any]:
@@ -277,7 +353,7 @@ class PanelApi:
             raise PanelError(str(err)) from None
         # A seção [agents] é lida a cada uso: vale na hora.
         live = key.startswith("agents.")
-        return {"restartNeeded": not live and self._server.state() in ("running", "starting", "external")}
+        return {"restartNeeded": not live and self._needs_restart()}
 
     def save_ai_key(self, provider: str, key: str) -> dict[str, Any]:
         var = AI_KEY_VARS.get(provider)
@@ -352,8 +428,8 @@ def _open_with(program: str, target: Path) -> None:
 
 
 def refresh_ai_keys_from_registry() -> None:
-    """Chaves salvas no Windows depois que o painel abriu passam para o servidor."""
-    for var in AI_KEY_VARS.values():
+    """Chaves (e o token do ntfy) salvas no Windows depois que o painel abriu passam para o servidor."""
+    for var in (*AI_KEY_VARS.values(), NTFY_TOKEN_VAR):
         value = winreg_utils.user_env(var)
         if value:
             os.environ[var] = value

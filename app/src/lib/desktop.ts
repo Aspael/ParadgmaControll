@@ -49,6 +49,17 @@ export type PairedDevice = { id: string; name: string; lastSeenAt: string };
 
 export type TerminalRequest = { deviceId: string; deviceName: string; requestedAt: string };
 
+/** Como o celular chega ao PC e os avisos do ntfy. O token nunca volta para a tela. */
+export type ConnectionInfo = {
+  mode: "tailscale" | "vps" | "local" | "lan";
+  vpsUrl: string;
+  vpnIp: string;
+  vpnGateway: string;
+  firewallCommand: string;
+  ntfyUrl: string;
+  ntfyToken: boolean;
+};
+
 /** Aparelhos que pediram para ver tela, capturar e desligar, e os já liberados. */
 export type AccessInfo = {
   requests: TerminalRequest[];
@@ -76,6 +87,10 @@ export type DesktopApi = {
   tailscale(): Promise<TailscaleInfo>;
   tailscale_up(): Promise<TailscaleInfo>;
   tailscale_down(): Promise<TailscaleInfo>;
+  connection(): Promise<ConnectionInfo>;
+  set_connection(mode: "tailscale" | "vps", url: string, vpnIp: string, vpnGateway: string): Promise<{ restartNeeded: boolean }>;
+  save_ntfy(url: string, token: string): Promise<{ restartNeeded: boolean }>;
+  ntfy_test(): Promise<void>;
   pair(): Promise<PairingCode>;
   devices(): Promise<PairedDevice[]>;
   revoke(id: string): Promise<PairedDevice[]>;

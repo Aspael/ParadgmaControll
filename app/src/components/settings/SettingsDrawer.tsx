@@ -7,6 +7,7 @@ import { cleanText } from "@/lib/sanitize";
 import { THEMES, getServerTheme, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
 import type { Device } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { ChangelogSheet } from "@/components/settings/ChangelogSheet";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Badge, Heading, Message, Skeleton, cn } from "@/components/ui/primitives";
@@ -30,6 +31,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState<string | null>(null);
   const [toRevoke, setToRevoke] = useState<Device | null>(null);
   const [revoking, setRevoking] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -109,6 +111,15 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           </div>
           <Switch checked={demo} onChange={setDemoMode} label="Modo demonstração" />
         </div>
+        <button
+          type="button"
+          onClick={() => setNewsOpen(true)}
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface-2 p-3 text-left text-sm font-medium hover:text-accent"
+        >
+          <Icon name="sparkle" className="size-5 text-accent" />
+          <span className="flex-1">Novidades</span>
+          <Icon name="chevron" className="size-4 text-muted" />
+        </button>
       </Group>
 
       <Group title="Dispositivos pareados" icon="phone">
@@ -145,6 +156,8 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           próprio computador, no arquivo <code className="font-mono text-text">config.toml</code>.
         </p>
       </Group>
+
+      <ChangelogSheet open={newsOpen} onClose={() => setNewsOpen(false)} />
 
       <ConfirmSheet
         open={toRevoke !== null}

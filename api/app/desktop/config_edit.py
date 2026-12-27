@@ -58,18 +58,25 @@ def set_option(key: str, value: object) -> None:
         raise ConfigEditError(f"Valor inválido para {key}.")
 
     with _lock:
-        _write(key, value)
+        _write({key: value})
 
 
-def _write(key: str, value: object) -> None:
+def set_section(section: str, values: dict[str, object]) -> None:
+    """Várias opções da mesma seção de uma vez (já conferidas por quem chama): ou valem todas, ou nenhuma."""
+    with _lock:
+        _write({f"{section}.{name}": value for name, value in values.items()})
+
+
+def _write(changes: dict[str, object]) -> None:
     ensure_config()
     path = config_path()
     before = path.read_text(encoding="utf-8") if path.is_file() else ""
     doc = tomlkit.parse(before)
-    section, name = key.split(".", 1)
-    if section not in doc:
-        doc.add(section, tomlkit.table())
-    doc[section][name] = value  # type: ignore[index]
+    for key, value in changes.items():
+        section, name = key.split(".", 1)
+        if section not in doc:
+            doc.add(section, tomlkit.table())
+        doc[section][name] = value  # type: ignore[index]
     path.write_text(tomlkit.dumps(doc), encoding="utf-8")
     try:
         load_settings()

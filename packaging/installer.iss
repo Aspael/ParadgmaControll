@@ -98,8 +98,8 @@ pt_br.telaText=Veja a tela do PC e converse com quem está nele.
 en.telaText=See the PC screen and chat with whoever is there.
 pt_br.iaTitle=Integrações de IA
 en.iaTitle=AI integrations
-pt_br.iaText=Converse com Claude Code, Codex e Ollama, ou monte um plano.
-en.iaText=Chat with Claude Code, Codex and Ollama, or build a plan.
+pt_br.iaText=Converse com agentes como o Claude Code ou monte um plano.
+en.iaText=Chat with agents like Claude Code or build a plan.
 pt_br.comandosTitle=Comandos rápidos
 en.comandosTitle=Quick commands
 pt_br.comandosText=Volume, bloquear, capturar, suspender e desligar.
@@ -117,8 +117,8 @@ en.DoneTitle=All set!
 pt_br.DoneText=O Paradgma já está neste PC. Para usar no celular:%n%n1.  Instale o Tailscale no PC e no celular, com a mesma conta.%n%n2.  No painel do Paradgma, clique em Conectar celular.%n%n3.  Aponte a câmera do celular para o QR Code.
 en.DoneText=Paradgma is on this PC. To use it on your phone:%n%n1.  Install Tailscale on the PC and the phone, with the same account.%n%n2.  In the Paradgma panel, click Conectar celular (Connect phone).%n%n3.  Point the phone camera at the QR code.
 
-pt_br.DoneTextVps=O Paradgma já está neste PC. Para usar com a sua VPS:%n%n1.  Monte a VPS com os arquivos do Paradgma-{#AppVersion}-vps.zip, que está na página de download.%n%n2.  No painel, em Servidor, escolha VPS própria. O guia abre por lá.%n%n3.  Em Conectar celular, aponte a câmera para o QR Code.
-en.DoneTextVps=Paradgma is on this PC. To use it with your own VPS:%n%n1.  Set up the VPS with the files in Paradgma-{#AppVersion}-vps.zip, on the download page.%n%n2.  In the panel, under Servidor (Server), choose VPS própria. The guide opens from there.%n%n3.  In Conectar celular (Connect phone), point the camera at the QR code.
+pt_br.DoneTextVps=O Paradgma já está neste PC. Para usar com a sua VPS:%n%n1.  Monte a VPS com os arquivos do Paradgma-{#AppVersion}-vps.zip, que está na página de download.%n%n2.  No painel, em Servidor, escolha VPS própria e abra o guia.%n%n3.  Em Conectar celular, aponte a câmera para o QR Code.
+en.DoneTextVps=Paradgma is on this PC. To use it with your own VPS:%n%n1.  Set up the VPS with the files in Paradgma-{#AppVersion}-vps.zip, on the download page.%n%n2.  In the panel, under Servidor (Server), choose VPS própria and open the guide.%n%n3.  In Conectar celular (Connect phone), point the camera at the QR code.
 
 pt_br.ConnTitle=Conexão com o celular
 en.ConnTitle=Phone connection

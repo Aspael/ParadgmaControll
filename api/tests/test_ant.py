@@ -328,6 +328,11 @@ def test_open_program_by_name(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="terminal do Windows")
+def test_terminal_output_in_the_old_code_page() -> None:
+    assert pc._decode("olá\r\n".encode() + b"ol\xa0") == "olá\r\nol" + b"\xa0".decode("oem", "replace")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="terminal do Windows")
 def test_terminal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PARADGMA_ANTHROPIC_API_KEY", "segredo")
     stop = threading.Event()

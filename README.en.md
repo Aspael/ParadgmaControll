@@ -18,7 +18,7 @@
 <p align="center">
 <b>Paradgma</b> turns your smartphone into a smart remote control for your PC.<br>
 Keep an eye on the computer, fix problems and ask for tasks in plain language, from anywhere,<br>
-without exposing anything to the internet.
+without exposing the PC to the internet.
 </p>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -35,7 +35,10 @@ without exposing anything to the internet.
 - **Quick controls**: volume, lock, screenshot, sleep and shut down
 - **See the PC screen** live, with a chat between the phone and whoever is at the computer
 - **Ask the AI**: "open Chrome and search for cake recipes"
-- **Follow AI agents** such as Claude Code running on the PC
+- **Chat with AI agents** such as Claude Code, Codex, OpenCode and Ollama running on the PC, and revert what they changed
+- **Ant mode**: build a plan with several agents, tasks, an end time and a spending limit, and watch it on a live panel
+- **MCPs**: memory, web pages, Tailscale, Playwright and the ones you add
+- **Neurix**: how much a text costs in each model and what runs on your PC
 - **Remote terminal** (optional), unlocked by a password generated on the PC itself
 - **PC panel**: a tray icon to connect the phone with a QR code, see the devices and unlock the terminal in one click
 
@@ -56,7 +59,8 @@ Your PC stays on doing important things while you are away from it. Paradgma let
 | The computer got slow or a program froze | See what is heavy and close the program with one tap |
 | You need to check something on the PC screen | See the screen live, view-only, with no risk of a wrong click |
 | You are on the couch and want to open something on the PC | Ask the AI or open the program from the list |
-| You left an AI agent coding | See whether Claude Code is still working |
+| You left an AI agent coding | See whether Claude Code is still working and carry on the chat |
+| You want several agents to do a job in steps | Build the plan in Ant mode and follow each task |
 
 All of that **without opening router ports** and **without making the PC visible on the internet**.
 
@@ -75,7 +79,7 @@ All of that **without opening router ports** and **without making the PC visible
 ## How it works
 
 <p align="center">
-  <img src="docs/assets/readme/how-it-works-en.svg" width="100%" alt="Phone, private Tailscale network and PC">
+  <img src="docs/assets/readme/how-it-works-en.svg" width="100%" alt="Phone, private network (Tailscale or your own VPS) and PC">
 </p>
 
 1. **Install it on the PC.** Download the installer and open Paradgma: it lives in the tray icon, next to the clock.
@@ -83,17 +87,20 @@ All of that **without opening router ports** and **without making the PC visible
 3. **Pair once** by pointing the phone camera at the panel's QR code (or typing the 8-letter code), like a two-step verification code.
 4. **Done:** at home, at work or on mobile data, the phone becomes the computer's remote control.
 
+Rather not depend on Tailscale? You can use [your own VPS](docs/en/vps.md), with WireGuard, Caddy and phone alerts through ntfy. Tailscale is still the default and the simplest way.
+
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Security first
 
 A program that controls your computer has to be trustworthy. That is why Paradgma was designed this way from day one:
 
-- **Nothing exposed to the internet.** Only your devices, on your private network, can reach the PC, always over HTTPS.
+- **The PC is not exposed to the internet.** Only your devices, on your private network, can reach the PC, always over HTTPS.
 - **Paired devices only.** Each phone joins once, with a code that lasts 5 minutes and works only once.
 - **The AI does not act on its own.** It only uses predefined actions checked by the code, and sensitive actions ask for your confirmation on the phone.
 - **Protected against AI tricks.** Program names and web pages are treated as data, never as orders.
 - **Never silent.** When the PC's screen or terminal is being used remotely, the PC shows a warning.
+- **Screen, shutdown and agents ask for one more code.** It is generated on the PC and lasts 24 hours; only the main phone, chosen by you, skips it.
 - **Terminal only with authorization.** It is disabled by default and every access needs a password generated on the PC itself.
 
 Want the details? See the [full security model](docs/en/security.md).
@@ -102,10 +109,10 @@ Want the details? See the [full security model](docs/en/security.md).
 
 ## Tech stack
 
-Everything runs on your PC: a Python server serves the phone app and the API at the same address, and Tailscale carries that address, over HTTPS, only to your devices.
+Everything runs on your PC: a Python server serves the phone app and the API at the same address, and Tailscale carries that address, over HTTPS, only to your devices. A VPS of yours, with WireGuard, Caddy and ntfy, can take its place.
 
 <p align="center">
-  <img src="docs/assets/readme/stack-en.svg" width="100%" alt="Tech stack: Python, FastAPI, SQLite, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI and Anthropic">
+  <img src="docs/assets/readme/stack-en.svg" width="100%" alt="Tech stack: Python, FastAPI, SQLite or PostgreSQL, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI, Anthropic, WireGuard, Caddy, ntfy, LangChain, LangGraph and MCP">
 </p>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -128,10 +135,22 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 <tr>
   <td align="center"><img src="docs/assets/telas/09-conversa.webp" width="180" alt="Mini chat"><br><sub>Ask the AI</sub></td>
   <td align="center"><img src="docs/assets/telas/10-integracoes.webp" width="180" alt="Integrations"><br><sub>AI integrations</sub></td>
+  <td align="center"><img src="docs/assets/telas/19-neurix.webp" width="180" alt="Neurix"><br><sub>Neurix: model costs</sub></td>
+  <td align="center"><img src="docs/assets/telas/17-mcp.webp" width="180" alt="MCPs"><br><sub>MCPs for the agents</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/assets/telas/15-ant-formulario.webp" width="180" alt="Ant mode form"><br><sub>Ant mode: the plan</sub></td>
+  <td align="center"><img src="docs/assets/telas/16-ant-painel.webp" width="180" alt="Ant mode live panel"><br><sub>Ant mode: live panel</sub></td>
   <td align="center"><img src="docs/assets/telas/11-ajustes.webp" width="180" alt="Settings"><br><sub>Settings and themes</sub></td>
-  <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Crimson theme"><br><sub>Carmesim (crimson) theme</sub></td>
+  <td align="center"><img src="docs/assets/telas/12-tema-grafite.webp" width="180" alt="Graphite theme"><br><sub>Grafite (graphite) theme</sub></td>
 </tr>
 </table>
+
+**The panel on the PC**, opened from the tray icon:
+
+<p align="center"><img src="docs/assets/telas/18-painel-pc.webp" width="760" alt="Paradgma panel on the PC, with the state of the server, address, devices, AI and terminal"></p>
+
+<sub>Screenshots from demo mode, with sample data. The interface is in Portuguese.</sub>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
@@ -140,6 +159,9 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](https://tailscale.com)** account. The AI works with **OpenAI** or **Anthropic**.
 
 Download the **installer** (or the portable version) from the **[releases page](https://github.com/Aspael/ParadgmaControll/releases/latest)**, open Paradgma and follow **Conectar celular** (Connect phone) in the panel.
+
+> [!NOTE]
+> The current installer (v0.3.2) predates Ant mode, MCPs, your own VPS and the new look in the screenshots. To use them now, run [from source](docs/en/installation.md#from-source), on the `developer` branch.
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Download for Windows</b></a> ·
@@ -157,6 +179,9 @@ Download the **installer** (or the portable version) from the **[releases page](
 | [Installation and use](docs/en/installation.md) | Requirements, installation, main commands and basic configuration |
 | [Features](docs/en/features.md) | What each screen does, in detail |
 | [AI chat](docs/en/ai-chat.md) | Edit files from the phone, permissions and revert |
+| [Ant mode](docs/en/ant-mode.md) | A plan with an orchestrator, workers, tasks and a budget |
+| [Database](docs/en/database.md) | SQLite by default, or Postgres |
+| [Power on](docs/en/power-on.md) | What your own device needs to do to turn the PC on |
 | [Tailscale](docs/en/tailscale.md) | Phone access from anywhere, step by step |
 | [Your own VPS](docs/en/vps.md) | Alternative to Tailscale with WireGuard, Caddy and ntfy |
 | [Commands](docs/en/commands.md) | Every `paradgma` command |

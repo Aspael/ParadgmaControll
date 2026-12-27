@@ -18,7 +18,7 @@
 <p align="center">
 O <b>Paradgma</b> transforma o smartphone num controle remoto inteligente para o PC.<br>
 Acompanhe o computador, resolva problemas e peça tarefas em linguagem natural, de onde estiver,<br>
-sem expor nada na internet.
+sem expor o PC na internet.
 </p>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -35,7 +35,10 @@ sem expor nada na internet.
 - **Comandos rápidos**: volume, bloquear, capturar a tela, suspender e desligar
 - **Ver a tela do PC** ao vivo, com chat entre o celular e quem está no computador
 - **Pedir para a IA**: "abra o Chrome e pesquise receitas de bolo"
-- **Acompanhar agentes de IA** como o Claude Code rodando no PC
+- **Conversar com agentes de IA** como Claude Code, Codex, OpenCode e Ollama rodando no PC, e reverter o que eles mudaram
+- **Modo Ant**: monte um plano com vários agentes, tarefas, horário e limite de gasto, e veja tudo num painel ao vivo
+- **MCPs**: memória, páginas da web, Tailscale, Playwright e os que você adicionar
+- **Neurix**: quanto um texto custa em cada modelo e o que roda no seu PC
 - **Terminal remoto** (opcional), liberado por uma senha gerada no próprio PC
 - **Painel no PC**: ícone na bandeja para conectar o celular por QR Code, ver os aparelhos e liberar o terminal com um clique
 
@@ -56,7 +59,8 @@ O PC fica ligado fazendo coisas importantes enquanto você está longe dele. O P
 | O computador ficou lento ou um programa travou | Veja o que está pesando e feche o programa com um toque |
 | Precisa conferir algo na tela do PC | Veja a tela ao vivo, só para olhar, sem risco de clicar errado |
 | Está no sofá e quer abrir algo no PC | Peça para a IA ou abra o programa pela lista |
-| Deixou um agente de IA programando | Veja se o Claude Code ainda está trabalhando |
+| Deixou um agente de IA programando | Veja se o Claude Code ainda está trabalhando e continue a conversa |
+| Quer que vários agentes façam um trabalho em etapas | Monte o plano no modo Ant e acompanhe cada tarefa |
 
 E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na internet**.
 
@@ -75,7 +79,7 @@ E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na int
 ## Como funciona
 
 <p align="center">
-  <img src="docs/assets/readme/how-it-works-pt.svg" width="100%" alt="Celular, rede privada do Tailscale e PC">
+  <img src="docs/assets/readme/how-it-works-pt.svg" width="100%" alt="Celular, rede privada (Tailscale ou a sua própria VPS) e PC">
 </p>
 
 1. **Instale no PC.** Baixe o instalador e abra o Paradgma: ele fica no ícone da bandeja, perto do relógio.
@@ -83,17 +87,20 @@ E tudo isso **sem abrir portas no roteador** e **sem deixar o PC visível na int
 3. **Pareie uma vez** apontando a câmera do celular para o QR Code do painel (ou digitando o código de 8 letras), como um código de verificação em duas etapas.
 4. **Pronto:** de casa, do trabalho ou no 4G, o celular vira o controle do computador.
 
+Prefere não depender do Tailscale? Dá para usar [uma VPS sua](docs/pt/vps.md), com WireGuard, Caddy e avisos no celular pelo ntfy. O Tailscale continua sendo o caminho padrão e o mais simples.
+
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
 ## Segurança em primeiro lugar
 
 Um programa que controla o computador precisa ser confiável. Por isso o Paradgma foi pensado assim desde o início:
 
-- **Nada exposto na internet.** Só os seus aparelhos, na sua rede privada, chegam ao PC, sempre com HTTPS.
+- **O PC não fica exposto na internet.** Só os seus aparelhos, na sua rede privada, chegam ao PC, sempre com HTTPS.
 - **Só aparelhos pareados.** Cada celular entra uma vez, com um código que vale 5 minutos e só pode ser usado uma vez.
 - **A IA não age sozinha.** Ela só usa ações pré-definidas e verificadas pelo código, e as ações sensíveis pedem a sua confirmação no celular.
 - **Protegido contra truques na IA.** Nomes de programas e páginas são tratados como dados, nunca como ordens.
 - **Nunca em silêncio.** Quando a tela ou o terminal do PC estão sendo usados de longe, o PC mostra um aviso.
+- **Tela, desligar e agentes pedem mais um código.** Ele é gerado no PC e vale 24 horas; só o celular principal, escolhido por você, dispensa.
 - **Terminal só com autorização.** Vem desligado e cada acesso exige uma senha gerada no próprio PC.
 
 Quer os detalhes? Veja o [modelo de segurança completo](docs/pt/seguranca.md).
@@ -102,10 +109,10 @@ Quer os detalhes? Veja o [modelo de segurança completo](docs/pt/seguranca.md).
 
 ## Stack de tecnologia
 
-Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mesmo endereço, e o Tailscale leva esse endereço, com HTTPS, só até os seus aparelhos.
+Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mesmo endereço, e o Tailscale leva esse endereço, com HTTPS, só até os seus aparelhos. No lugar dele pode ficar uma VPS sua, com WireGuard, Caddy e ntfy.
 
 <p align="center">
-  <img src="docs/assets/readme/stack-pt.svg" width="100%" alt="Stack de tecnologia: Python, FastAPI, SQLite, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI e Anthropic">
+  <img src="docs/assets/readme/stack-pt.svg" width="100%" alt="Stack de tecnologia: Python, FastAPI, SQLite ou PostgreSQL, pywinpty, uv, Next.js, React, TypeScript, Tailwind CSS, xterm.js, Tailscale, OpenAI, Anthropic, WireGuard, Caddy, ntfy, LangChain, LangGraph e MCP">
 </p>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
@@ -128,10 +135,22 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
 <tr>
   <td align="center"><img src="docs/assets/telas/09-conversa.webp" width="180" alt="Mini conversa"><br><sub>Pedidos para a IA</sub></td>
   <td align="center"><img src="docs/assets/telas/10-integracoes.webp" width="180" alt="Integrações"><br><sub>Integrações de IA</sub></td>
+  <td align="center"><img src="docs/assets/telas/19-neurix.webp" width="180" alt="Neurix"><br><sub>Neurix: custo dos modelos</sub></td>
+  <td align="center"><img src="docs/assets/telas/17-mcp.webp" width="180" alt="MCPs"><br><sub>MCPs dos agentes</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/assets/telas/15-ant-formulario.webp" width="180" alt="Formulário do modo Ant"><br><sub>Modo Ant: o plano</sub></td>
+  <td align="center"><img src="docs/assets/telas/16-ant-painel.webp" width="180" alt="Painel ao vivo do modo Ant"><br><sub>Modo Ant: painel ao vivo</sub></td>
   <td align="center"><img src="docs/assets/telas/11-ajustes.webp" width="180" alt="Ajustes"><br><sub>Ajustes e temas</sub></td>
-  <td align="center"><img src="docs/assets/telas/12-tema-carmesim.webp" width="180" alt="Tema Carmesim"><br><sub>Tema Carmesim</sub></td>
+  <td align="center"><img src="docs/assets/telas/12-tema-grafite.webp" width="180" alt="Tema Grafite"><br><sub>Tema Grafite</sub></td>
 </tr>
 </table>
+
+**O painel no PC**, que abre pelo ícone da bandeja:
+
+<p align="center"><img src="docs/assets/telas/18-painel-pc.webp" width="760" alt="Painel do Paradgma no PC, com o estado do servidor, do endereço, dos aparelhos, da IA e do terminal"></p>
+
+<sub>Prints do modo demonstração, com dados de exemplo.</sub>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 
@@ -140,6 +159,9 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
 Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta gratuita do **[Tailscale](https://tailscale.com)**. A IA funciona com **OpenAI** ou **Anthropic**.
 
 Baixe o **instalador** (ou a versão portátil) na **[página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest)**, abra o Paradgma e siga **Conectar celular** no painel.
+
+> [!NOTE]
+> O instalador atual (v0.3.2) é anterior ao modo Ant, aos MCPs, à VPS própria e ao visual novo dos prints. Para usar essas novidades agora, rode [pelo código-fonte](docs/pt/instalacao.md#pelo-código-fonte), na branch `developer`.
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Baixar para Windows</b></a> ·
@@ -158,6 +180,8 @@ Baixe o **instalador** (ou a versão portátil) na **[página de releases](https
 | [Funcionalidades](docs/pt/funcionalidades.md) | O que cada tela faz, em detalhe |
 | [Chat com a IA](docs/pt/chat-ia.md) | Editar arquivos pelo celular, permissões e reverter |
 | [Modo Ant](docs/pt/modo-ant.md) | Plano com orquestrador, workers, tarefas e orçamento |
+| [Banco de dados](docs/pt/banco-de-dados.md) | SQLite por padrão, ou Postgres |
+| [Ligar computador](docs/pt/ligar-computador.md) | O que o seu equipamento precisa fazer para ligar o PC |
 | [Tailscale](docs/pt/tailscale.md) | Acesso pelo celular de qualquer lugar, passo a passo |
 | [VPS própria](docs/pt/vps.md) | Alternativa ao Tailscale com WireGuard, Caddy e ntfy |
 | [Comandos](docs/pt/comandos.md) | Todos os comandos `paradgma` |

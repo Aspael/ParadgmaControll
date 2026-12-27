@@ -98,16 +98,16 @@ pt_br.telaText=Veja a tela do PC e converse com quem está nele.
 en.telaText=See the PC screen and chat with whoever is there.
 pt_br.iaTitle=Integrações de IA
 en.iaTitle=AI integrations
-pt_br.iaText=Converse com Claude Code, Codex, OpenCode e Ollama.
-en.iaText=Chat with Claude Code, Codex, OpenCode and Ollama.
+pt_br.iaText=Converse com agentes como o Claude Code ou monte um plano.
+en.iaText=Chat with agents like Claude Code or build a plan.
 pt_br.comandosTitle=Comandos rápidos
 en.comandosTitle=Quick commands
 pt_br.comandosText=Volume, bloquear, capturar, suspender e desligar.
 en.comandosText=Volume, lock, screenshot, sleep and shut down.
 pt_br.seguroTitle=Seguro por padrão
 en.seguroTitle=Secure by default
-pt_br.seguroText=Só os seus celulares, na sua rede privada do Tailscale.
-en.seguroText=Only your phones, on your private Tailscale network.
+pt_br.seguroText=Só os seus celulares, pelo Tailscale ou por uma VPS sua.
+en.seguroText=Only your phones, through Tailscale or your own VPS.
 
 pt_br.Installing=INSTALANDO O PARADGMA
 en.Installing=INSTALLING PARADGMA
@@ -116,6 +116,20 @@ pt_br.DoneTitle=Tudo pronto!
 en.DoneTitle=All set!
 pt_br.DoneText=O Paradgma já está neste PC. Para usar no celular:%n%n1.  Instale o Tailscale no PC e no celular, com a mesma conta.%n%n2.  No painel do Paradgma, clique em Conectar celular.%n%n3.  Aponte a câmera do celular para o QR Code.
 en.DoneText=Paradgma is on this PC. To use it on your phone:%n%n1.  Install Tailscale on the PC and the phone, with the same account.%n%n2.  In the Paradgma panel, click Conectar celular (Connect phone).%n%n3.  Point the phone camera at the QR code.
+
+pt_br.DoneTextVps=O Paradgma já está neste PC. Para usar com a sua VPS:%n%n1.  Monte a VPS com os arquivos do Paradgma-{#AppVersion}-vps.zip, que está na página de download.%n%n2.  No painel, em Servidor, escolha VPS própria e abra o guia.%n%n3.  Em Conectar celular, aponte a câmera para o QR Code.
+en.DoneTextVps=Paradgma is on this PC. To use it with your own VPS:%n%n1.  Set up the VPS with the files in Paradgma-{#AppVersion}-vps.zip, on the download page.%n%n2.  In the panel, under Servidor (Server), choose VPS própria and open the guide.%n%n3.  In Conectar celular (Connect phone), point the camera at the QR code.
+
+pt_br.ConnTitle=Conexão com o celular
+en.ConnTitle=Phone connection
+pt_br.ConnSub=Como o celular vai chegar a este PC?
+en.ConnSub=How will your phone reach this PC?
+pt_br.ConnText=Nos dois casos o PC não fica exposto na internet. Dá para trocar depois no painel, em Servidor. Esta escolha só muda os próximos passos: uma conexão já configurada continua igual.
+en.ConnText=Either way, the PC is not exposed to the internet. You can change it later in the panel, under Servidor (Server). This choice only changes the next steps: a connection already set up stays as it is.
+pt_br.ConnTailscale=Tailscale (recomendado): conta gratuita, pronto em alguns minutos
+en.ConnTailscale=Tailscale (recommended): free account, ready in a few minutes
+pt_br.ConnVps=VPS própria: um servidor e um domínio seus, com WireGuard
+en.ConnVps=Your own VPS: your own server and domain, with WireGuard
 
 pt_br.ByeAskTitle=Desinstalar o Paradgma?
 en.ByeAskTitle=Uninstall Paradgma?
@@ -154,7 +168,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
   ValueData: """{app}\{#AppName}.exe"" --minimized"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\{#AppName}.exe"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppName}.exe"; Parameters: "{code:LaunchParams}"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /T /IM {#AppName}.exe"; Flags: runhidden; RunOnceId: "StopParadgma"
@@ -164,10 +178,10 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [Code]
 const
-  { Cores do tema laranja (app/src/app/globals.css), em BGR. }
-  COLOR_TEXT = $141D2A;
-  COLOR_MUTED = $46546B;
-  COLOR_ACCENT = $0C41C2;
+  { Cores do tema claro (app/src/app/globals.css), em BGR. }
+  COLOR_TEXT = $1B1818;
+  COLOR_MUTED = $5B5252;
+  COLOR_ACCENT = $2F12C4;
 
   ART_WIDTH = 236;
   ART_HEIGHT = 404;
@@ -181,6 +195,7 @@ const
   UNINSTALL_PARAMS = '/SILENT /TELAS';
 
 var
+  ConnPage: TInputOptionWizardPage;
   InstallPanel: TPanel;
   Slides: array of TBitmapImage;
   Dots: array of TNewStaticText;
@@ -362,8 +377,33 @@ begin
   WizardForm.RunList.Left := ScaleX(TEXT_LEFT);
 end;
 
+{ Só muda as instruções do fim e a tela em que o painel abre: quem grava a
+  conexão é o painel. }
+procedure BuildConnection;
+begin
+  ConnPage := CreateInputOptionPage(wpSelectTasks, CustomMessage('ConnTitle'), CustomMessage('ConnSub'),
+    CustomMessage('ConnText'), True, False);
+  ConnPage.Add(CustomMessage('ConnTailscale'));
+  ConnPage.Add(CustomMessage('ConnVps'));
+  ConnPage.SelectedValueIndex := StrToIntDef(GetPreviousData('Connection', '0'), 0);
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'Connection', IntToStr(ConnPage.SelectedValueIndex));
+end;
+
+function LaunchParams(Param: String): String;
+begin
+  if ConnPage.SelectedValueIndex = 1 then
+    Result := 'desktop --section server'
+  else
+    Result := '';
+end;
+
 procedure InitializeWizard;
 begin
+  BuildConnection;
   BuildWelcome;
   BuildInstalling;
   BuildFinished;
@@ -380,7 +420,10 @@ begin
   if (CurPageID = wpFinished) and not WizardForm.YesRadio.Visible then begin
     WizardForm.FinishedHeadingLabel.Caption := CustomMessage('DoneTitle');
     StyleText(WizardForm.FinishedLabel, TEXT_LEFT, 92, TEXT_WIDTH, 160, 10, COLOR_MUTED, 'Segoe UI');
-    WizardForm.FinishedLabel.Caption := CustomMessage('DoneText');
+    if ConnPage.SelectedValueIndex = 1 then
+      WizardForm.FinishedLabel.Caption := CustomMessage('DoneTextVps')
+    else
+      WizardForm.FinishedLabel.Caption := CustomMessage('DoneText');
     WizardForm.RunList.SetBounds(ScaleX(TEXT_LEFT), ScaleY(274), ScaleX(TEXT_WIDTH), ScaleY(60));
   end;
 end;

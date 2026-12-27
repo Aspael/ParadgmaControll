@@ -50,9 +50,9 @@ O **PC é o servidor** e o **smartphone é o controle remoto**. Os dois conversa
 ### Pelo instalador (recomendado)
 
 1. Baixe o **Paradgma-…-setup.exe** na [página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest). Prefere sem instalar? Baixe o **Paradgma-…-portable.zip**, extraia e abra o `Paradgma.exe`.
-2. Instale. Não pede administrador: vai para `%LOCALAPPDATA%\Programs\Paradgma`, com atalho no menu Iniciar e a opção de **iniciar com o Windows**.
+2. Instale. Não pede administrador: vai para `%LOCALAPPDATA%\Programs\Paradgma`, com atalho no menu Iniciar e a opção de **iniciar com o Windows**. O instalador pergunta como o celular vai se conectar, por [Tailscale](tailscale.md) ou [VPS própria](vps.md), e mostra os passos certos no fim.
 3. Abra o **Paradgma**. Ele fica no **ícone da bandeja**, perto do relógio, com o servidor rodando, e abre o **painel do PC**:
-   - **Servidor:** iniciar e parar, endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**;
+   - **Servidor:** iniciar e parar, endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**, a escolha da **conexão** e os **avisos no celular**;
    - **Conectar celular:** gera o código de pareamento com **QR Code**; aponte a câmera do celular e toque em Parear;
    - **Aparelhos:** quem está conectado, com o botão para remover e a opção de **celular principal**, que não pede mais código;
    - **Terminal remoto:** liga/desliga e gera a senha quando o celular pede acesso (a bandeja avisa);
@@ -69,7 +69,7 @@ O instalador acompanha o tema claro ou escuro do Windows.
 <table>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-01-boas-vindas.webp" width="400" alt="Boas-vindas"><br><sub>Boas-vindas</sub></td>
-  <td align="center" width="50%"><img src="../../print/claro-02-atalhos.webp" width="400" alt="Atalhos e início com o Windows"><br><sub>Atalhos e início com o Windows</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-03-conexao.webp" width="400" alt="Escolha da conexão"><br><sub>Escolha da conexão</sub></td>
 </tr>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-04-instalando-programas.webp" width="400" alt="Instalando, com as funcionalidades"><br><sub>Instalando, com as funcionalidades</sub></td>
@@ -194,8 +194,8 @@ Na raiz do projeto, com o uv e o Node.js:
 uv run --project api --extra desktop --group build python scripts/build_release.py
 ```
 
-Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 ou mais novo). `--skip-web` reaproveita o `app/out` já compilado.
+Gera `dist/Paradgma/Paradgma.exe` e, em `release/`, o `Paradgma-<versão>-portable.zip`, o `Paradgma-<versão>-vps.zip`, o `SHA256SUMS.txt` e o instalador `Paradgma-<versão>-setup.exe` (este só com o [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 ou mais novo). `--skip-web` reaproveita o `app/out` já compilado.
 
 As imagens das telas de instalação e desinstalação ficam em `packaging/installer/`. Só ao mudar a arte, gere de novo com o Chrome ou o Edge instalado: `uv run --project api --extra desktop python scripts/build_installer_art.py`.
 
-Para publicar: atualize `__version__` em `api/app/__init__.py`, crie a tag (`git tag v0.3.2`) e envie (`git push origin v0.3.2`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.
+Para publicar: atualize `__version__` em `api/app/__init__.py`, o `CHANGELOG.md` e o `packaging/release-notes.md`, crie a tag (`git tag v0.4.0`) e envie (`git push origin v0.4.0`). O workflow **Release** do GitHub Actions roda os testes, monta tudo no Windows e publica a página de release com os arquivos. Rodado à mão (Actions › Release › Run workflow), ele só monta: os arquivos ficam em *Artifacts*.

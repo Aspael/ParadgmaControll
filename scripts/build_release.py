@@ -8,7 +8,8 @@ Passos:
 3. compacta a versão portátil: release/Paradgma-<versão>-portable.zip;
 4. gera o instalador release/Paradgma-<versão>-setup.exe, se o Inno Setup 6.7+
    (ISCC.exe) estiver instalado;
-5. escreve release/SHA256SUMS.txt.
+5. compacta a pasta vps/ (alternativa ao Tailscale): release/Paradgma-<versão>-vps.zip;
+6. escreve release/SHA256SUMS.txt.
 
 Opções: --skip-web (usa o app/out que já existe), --skip-installer.
 """
@@ -105,6 +106,17 @@ def build_zip(folder: Path, ver: str) -> Path:
     return target
 
 
+def build_vps_zip(ver: str) -> Path:
+    """Os arquivos que vão para a VPS, só os que estão no Git (nunca um .env ou chaves locais)."""
+    listed = subprocess.run(["git", "ls-files", "-z", "vps"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    target = RELEASE / f"Paradgma-{ver}-vps.zip"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for name in filter(None, listed.split("\0")):
+            if not name.endswith(".gitattributes"):
+                zf.write(ROOT / name, Path("paradgma") / Path(name).relative_to("vps"))
+    return target
+
+
 PORTABLE_README = """Paradgma {version} (versão portátil)
 
 1. Abra Paradgma.exe. Ele fica no ícone da bandeja (perto do relógio).
@@ -114,8 +126,9 @@ Configuração: por padrão fica em %APPDATA%\\Paradgma\\config.toml.
 Para uma instalação 100% portátil, copie o config.example.toml que está em
 _internal para esta pasta com o nome config.toml: o Paradgma passa a usar esse.
 
-O Tailscale (https://tailscale.com/download) é necessário para usar o celular
-fora da rede de casa. Documentação: https://github.com/Aspael/ParadgmaControll
+Para usar o celular de qualquer lugar, instale o Tailscale
+(https://tailscale.com/download) ou use uma VPS sua: Servidor > Conexão.
+Documentação: https://github.com/Aspael/ParadgmaControll
 """
 
 
@@ -173,7 +186,7 @@ def main() -> None:
     if RELEASE.exists():
         shutil.rmtree(RELEASE)
     RELEASE.mkdir()
-    outputs = [build_zip(folder, ver)]
+    outputs = [build_zip(folder, ver), build_vps_zip(ver)]
     if not args.skip_installer:
         installer = build_installer(folder, ver)
         if installer:

@@ -115,8 +115,9 @@ MISSING_PAGE = """<!doctype html><meta charset="utf-8"><body style="font-family:
 
 # ------------------------------------------------------------------- app
 class DesktopApp:
-    def __init__(self, minimized: bool) -> None:
+    def __init__(self, minimized: bool, section: str | None = None) -> None:
         self.minimized = minimized
+        self.section = section
         self.server = ServerController(_configured_port)
         self.api = PanelApi(self.server, on_quit=self.quit)
         self.window: Any = None
@@ -226,7 +227,7 @@ class DesktopApp:
         page = web_dir() / "desktop" / "index.html"
         self.window = webview.create_window(
             "PARADGMA",
-            url=f"{base}/desktop/" if page.is_file() else None,
+            url=f"{base}/desktop/#{self.section or ''}" if page.is_file() else None,
             html=None if page.is_file() else MISSING_PAGE,
             js_api=self.api,
             width=1120, height=780, min_size=(860, 620),
@@ -250,4 +251,4 @@ def run_desktop(minimized: bool = False, section: str | None = None) -> int:
     if handle is None:
         _wake_running_instance(section)
         return 0
-    return DesktopApp(minimized).run()
+    return DesktopApp(minimized, section).run()

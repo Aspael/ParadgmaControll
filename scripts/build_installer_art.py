@@ -46,33 +46,29 @@ SLIDES = {
 }
 
 LOGO = """<svg class="logo" viewBox="0 0 256 256"><rect x="8" y="8" width="240" height="240" rx="56" fill="#fff"/>
-<path d="M84 196V60h58a40 40 0 0 1 0 80h-30v56Z" fill="none" stroke="#ea580c" stroke-width="28" stroke-linejoin="round"/>
-<circle cx="176" cy="188" r="16" fill="#ea580c"/></svg>"""
+<path d="M84 196V60h58a40 40 0 0 1 0 80h-30v56Z" fill="none" stroke="#c4122f" stroke-width="28" stroke-linejoin="round"/>
+<circle cx="176" cy="188" r="16" fill="#c4122f"/></svg>"""
 
 CSS = f"""
 *{{box-sizing:border-box;margin:0}} body{{background:transparent;font-family:"Segoe UI",sans-serif}}
 .art{{position:absolute;top:0;width:{ART_W}px;height:{ART_H}px;overflow:hidden;
-  background:linear-gradient(160deg,#fb923c,#ea580c 48%,#b93a0a)}}
-.art::before,.art::after{{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.09}}
-.art::before{{width:230px;height:230px;right:-96px;top:-86px}}
-.art::after{{width:190px;height:190px;left:-92px;bottom:-62px}}
+  background:#c4122f}}
 .brand{{position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:10px;color:#fff;
   font-size:19px;font-weight:700;letter-spacing:-.3px;z-index:2}}
 .logo{{width:32px;height:32px}}
 .head{{position:absolute;top:{ART_H + 6}px;width:58px;height:58px;padding:10px}} .head svg{{width:38px;height:38px}}
-.phone{{position:absolute;left:33px;width:170px;height:326px;border-radius:26px;background:#2a1d14;padding:6px;z-index:1;
-  box-shadow:0 16px 34px rgba(70,20,0,.42)}}
-.phone div{{width:100%;height:100%;border-radius:20px;overflow:hidden;background:#fffaf5}}
+.phone{{position:absolute;left:33px;width:170px;height:326px;border-radius:26px;background:#18181b;padding:6px;z-index:1}}
+.phone div{{width:100%;height:100%;border-radius:20px;overflow:hidden;background:#fff}}
 .phone img{{width:158px;display:block}}
-.face{{position:absolute;left:18px;top:112px;width:200px;overflow:visible;z-index:1;filter:drop-shadow(0 14px 20px rgba(70,20,0,.35))}}
+.face{{position:absolute;left:18px;top:112px;width:200px;overflow:visible;z-index:1}}
 .ico{{position:absolute;top:{ART_H + 20}px;width:{ICON}px;height:{ICON}px;border-radius:9px;
-  background:linear-gradient(135deg,#f97316,#c2410c);display:grid;place-items:center}}
+  background:#c4122f;display:grid;place-items:center}}
 .ico svg{{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}}
 """
 
-# Logo laranja do cabeçalho das páginas internas (58x58, com respiro).
+# Logo vermelho do cabeçalho das páginas internas (58x58, com respiro).
 HEADER = 58
-HEADER_LOGO = LOGO.replace("#fff", "#tmp").replace("#ea580c", "#fff").replace("#tmp", "#ea580c")
+HEADER_LOGO = LOGO.replace("#fff", "#tmp").replace("#c4122f", "#fff").replace("#tmp", "#c4122f")
 
 BRAND = f'<div class="brand">{LOGO}Paradgma</div>'
 
@@ -84,15 +80,15 @@ def phone(screen: str, top: int) -> str:
 
 def monitor(mouth: str, eyes: str, extra: str) -> str:
     return f"""<svg class="face" viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M82 140h36l5 26H77z" fill="#ffd9bd"/><rect x="58" y="162" width="84" height="11" rx="5.5" fill="#fff"/>
-<rect x="18" y="24" width="164" height="120" rx="18" fill="#fff"/><rect x="28" y="34" width="144" height="100" rx="11" fill="#fff1e6"/>
-<g stroke="#2a1d14" stroke-width="6">{eyes}{mouth}</g>
-<g fill="#fdba74"><circle cx="54" cy="94" r="8"/><circle cx="146" cy="94" r="8"/></g>{extra}</svg>"""
+<path d="M82 140h36l5 26H77z" fill="#e4e4e7"/><rect x="58" y="162" width="84" height="11" rx="5.5" fill="#fff"/>
+<rect x="18" y="24" width="164" height="120" rx="18" fill="#fff"/><rect x="28" y="34" width="144" height="100" rx="11" fill="#f4f4f5"/>
+<g stroke="#18181b" stroke-width="6">{eyes}{mouth}</g>
+<g fill="#e58a97"><circle cx="54" cy="94" r="8"/><circle cx="146" cy="94" r="8"/></g>{extra}</svg>"""
 
 
-WAVE = """<g transform="rotate(16 166 142)"><rect x="146" y="106" width="42" height="74" rx="9" fill="#2a1d14"/>
+WAVE = """<g transform="rotate(16 166 142)"><rect x="146" y="106" width="42" height="74" rx="9" fill="#18181b"/>
 <rect x="150.5" y="111" width="33" height="64" rx="5" fill="#fff"/>
-<path d="M167 153c-7-5-11-9-11-14a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 5-4 9-11 14z" fill="#ea580c"/></g>
+<path d="M167 153c-7-5-11-9-11-14a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 5-4 9-11 14z" fill="#c4122f"/></g>
 <g stroke="#fff" stroke-width="4"><path d="M190 92q9 6 11 17"/><path d="M144 176q-8-4-11-12"/></g>"""
 
 ARTS = {

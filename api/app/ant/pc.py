@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -66,6 +67,17 @@ def open_site(address: str) -> str:
     return address
 
 
+def _decode(data: bytes) -> str:
+    """UTF-8. O cmd de alguns Windows ignora o chcp: a linha que não é UTF-8 está na página de código do terminal."""
+    def line(raw: bytes) -> str:
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return raw.decode("oem" if sys.platform == "win32" else "utf-8", errors="replace")
+
+    return "".join(line(raw) for raw in data.splitlines(keepends=True))
+
+
 def run_command(command: str, folder: Path, shell: str, seconds: int, stop: threading.Event) -> str:
     """Roda um comando e devolve a saída. O que ele deixar aberto (um programa, por exemplo) continua aberto."""
     if not command.strip():
@@ -94,7 +106,7 @@ def run_command(command: str, folder: Path, shell: str, seconds: int, stop: thre
                 break
             time.sleep(0.05)
         output.seek(0)
-        text = output.read(MAX_OUTPUT * 4).decode("utf-8", errors="replace").strip()
+        text = _decode(output.read(MAX_OUTPUT * 4)).strip()
     if len(text) > MAX_OUTPUT:
         text = text[:MAX_OUTPUT] + "\n… (cortado)"
     return f"{ending or f'código de saída {proc.returncode}'}\n{text}".strip()

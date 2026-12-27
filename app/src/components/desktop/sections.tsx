@@ -14,6 +14,7 @@ import {
 import { setTheme, THEMES } from "@/lib/theme";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, cn, Spinner } from "@/components/ui/primitives";
+import { ChangelogSheet } from "@/components/settings/ChangelogSheet";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Banner, type PanelContext } from "./DesktopPanel";
@@ -47,7 +48,7 @@ function Title({ title, info }: { title: string; info: ReactNode }) {
   );
 }
 
-function Card({ title, icon, info, children, className }: {
+export function Card({ title, icon, info, children, className }: {
   title?: string;
   icon?: IconName;
   info?: ReactNode;
@@ -68,7 +69,7 @@ function Card({ title, icon, info, children, className }: {
   );
 }
 
-function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelContext; label?: string }) {
+export function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelContext; label?: string }) {
   return (
     <Button
       variant="outline"
@@ -404,7 +405,7 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-warning">
-                  O acesso pela tailnet ainda não está pronto: veja o menu Servidor.
+                  O endereço do celular ainda não está pronto: veja o menu Servidor.
                 </p>
               )}
               <Button variant="ghost" className="mt-4 px-0" onClick={generate} disabled={busy}>
@@ -668,6 +669,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
   const [key, setKey] = useState("");
   const [savingKey, setSavingKey] = useState(false);
   const [theme, setThemeState] = useState(status.theme);
+  const [newsOpen, setNewsOpen] = useState(false);
   const provider = status.ai.provider;
 
   const setOption = async (name: Parameters<typeof api.set_option>[0], value: string | boolean, msg: string) => {
@@ -894,7 +896,11 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <div className="flex justify-end">
+        <div className="flex justify-between gap-2">
+          <Button icon="sparkle" variant="outline" onClick={() => setNewsOpen(true)}>
+            Novidades
+          </Button>
+          <ChangelogSheet open={newsOpen} onClose={() => setNewsOpen(false)} />
           <Button icon="power" variant="outline" onClick={() => void api.quit()}>
             Encerrar o Paradgma
           </Button>

@@ -16,6 +16,7 @@ import { setTheme, THEMES, type ThemeId } from "@/lib/theme";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { Button, cn, Message, Spinner } from "@/components/ui/primitives";
+import { ConnectionCards } from "./ConnectionCards";
 import { DevicesSection, HomeSection, PairSection, ServerSection, SettingsSection, TerminalSection } from "./sections";
 
 export type SectionId = "home" | "server" | "pair" | "devices" | "terminal" | "settings";
@@ -133,6 +134,10 @@ export function DesktopPanel() {
       if (document.visibilityState === "visible") void refresh();
     };
     const first = setTimeout(() => {
+      // O instalador e a bandeja abrem direto numa seção: /desktop/#server.
+      const start = NAV.find((n) => `#${n.id}` === window.location.hash);
+      if (start) setSection(start.id);
+      window.history.replaceState(null, "", window.location.pathname);
       tick();
       void refreshTailscale();
       void refreshUpdate();
@@ -257,7 +262,12 @@ export function DesktopPanel() {
             </Banner>
           )}
           {section === "home" && <HomeSection ctx={ctx} />}
-          {section === "server" && <ServerSection ctx={ctx} />}
+          {section === "server" && (
+            <>
+              <ServerSection ctx={ctx} />
+              <ConnectionCards ctx={ctx} />
+            </>
+          )}
           {section === "pair" && <PairSection ctx={ctx} />}
           {section === "devices" && <DevicesSection ctx={ctx} />}
           {section === "terminal" && <TerminalSection ctx={ctx} />}

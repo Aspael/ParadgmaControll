@@ -17,6 +17,7 @@ Start with the [project README](../../README.en.md). Then pick what you need:
 | Use my own VPS instead of Tailscale, with phone notifications | [Your own VPS](vps.md) |
 | Understand what protects the PC | [Security](security.md) |
 | Understand how the code is organized | [Architecture](architecture.md) |
+| See what changed in each version | [What's new](../../CHANGELOG.en.md) |
 | Know what is in the first version | [MVP](mvp.md) |
 | See the full product vision | [Idea](idea.md) |
 

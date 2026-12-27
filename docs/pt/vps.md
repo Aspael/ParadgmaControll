@@ -33,10 +33,10 @@ celular ──WireGuard──► VPS ──WireGuard──► PC
 
 ### 1. Subir a VPS
 
-Copie a pasta `vps/` do projeto para o servidor e entre nele:
+Baixe o `Paradgma-<versão>-vps.zip` na [página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest) e extraia. Ele cria a pasta `paradgma`, a mesma `vps/` do código-fonte. Copie-a para o servidor e entre nele:
 
 ```bash
-scp -r vps usuario@203.0.113.10:~/paradgma
+scp -r paradgma usuario@203.0.113.10:~/paradgma
 ssh usuario@203.0.113.10
 ```
 
@@ -75,7 +75,9 @@ New-NetFirewallRule -DisplayName "Paradgma (VPS)" -Direction Inbound -Action All
 
 ### 3. Mudar o modo do Paradgma
 
-No `config.toml` ([onde fica](configuracao.md)):
+No painel do PC, em **Servidor › Conexão**, escolha **VPS própria**, preencha o endereço, por exemplo `https://paradgma.exemplo.com`, salve e toque em **Reiniciar agora**.
+
+Se preferir o arquivo, no `config.toml` ([onde fica](configuracao.md)):
 
 ```toml
 [network]
@@ -83,13 +85,13 @@ mode = "vps"
 public_url = "https://paradgma.exemplo.com"
 ```
 
-Reinicie o Paradgma e confira:
+Reinicie o Paradgma. Para conferir, veja o endereço em **Servidor** ou use o comando:
 
 ```powershell
 paradgma vps status
 ```
 
-O comando faz o mesmo caminho do celular e diz o que falta. O painel do PC mostra o mesmo em **Servidor**.
+O comando faz o mesmo caminho do celular e diz o que falta.
 
 ### 4. Ligar o celular
 
@@ -114,7 +116,9 @@ docker compose exec ntfy ntfy access pc paradgma write-only
 docker compose exec ntfy ntfy token add pc
 ```
 
-No PC, guarde o token que o último comando mostrou e preencha o endereço:
+No painel do PC, em **Servidor › Avisos no celular**, preencha o endereço `https://ntfy.exemplo.com/paradgma`, cole o token que o último comando mostrou e salve.
+
+Se preferir fazer à mão, no terminal e no `config.toml`:
 
 ```powershell
 setx PARADGMA_NTFY_TOKEN "tk_..."
@@ -125,7 +129,7 @@ setx PARADGMA_NTFY_TOKEN "tk_..."
 url = "https://ntfy.exemplo.com/paradgma"
 ```
 
-No celular, instale o app **ntfy**, cadastre o servidor `https://ntfy.exemplo.com` com o usuário `celular` e assine o tópico `paradgma`. Abra um terminal novo no PC, reinicie o Paradgma e teste com `paradgma ntfy test`.
+No celular, instale o app **ntfy**, cadastre o servidor `https://ntfy.exemplo.com` com o usuário `celular` e assine o tópico `paradgma`. Reinicie o Paradgma e teste com o botão **Enviar aviso de teste** ou, num terminal novo, com `paradgma ntfy test`.
 
 O aviso leva o nome do plano ou do aparelho, nunca o conteúdo das tarefas.
 
@@ -141,7 +145,7 @@ Na pasta da VPS:
 | Ver os registros | `docker compose logs --tail 50` |
 | Desligar | `docker compose down` |
 
-Para voltar ao Tailscale, use `mode = "tailscale"` e `public_url = ""` no `config.toml` e reinicie o Paradgma. Nada do Tailscale é removido, então ele volta como estava.
+Para voltar ao Tailscale, escolha-o em **Servidor › Conexão** ou use `mode = "tailscale"` e `public_url = ""` no `config.toml` e reinicie o Paradgma. Nada do Tailscale é removido, então ele volta como estava.
 
 ## Problemas comuns
 

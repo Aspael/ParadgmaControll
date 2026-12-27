@@ -50,9 +50,9 @@ The **PC is the server** and the **smartphone is the remote control**. They talk
 ### With the installer (recommended)
 
 1. Download **Paradgma-…-setup.exe** from the [releases page](https://github.com/Aspael/ParadgmaControll/releases/latest). Rather not install? Download **Paradgma-…-portable.zip**, extract it and open `Paradgma.exe`.
-2. Install it. No administrator rights needed: it goes to `%LOCALAPPDATA%\Programs\Paradgma`, with a Start menu shortcut and an option to **start with Windows**.
+2. Install it. No administrator rights needed: it goes to `%LOCALAPPDATA%\Programs\Paradgma`, with a Start menu shortcut and an option to **start with Windows**. The installer asks how your phone will connect, through [Tailscale](tailscale.md) or [your own VPS](vps.md), and shows the right steps at the end.
 3. Open **Paradgma**. It lives in the **tray icon**, next to the clock, with the server running, and opens the **PC panel** (in Portuguese):
-   - **Servidor** (server): start and stop, phone address and what Tailscale is missing, with a **Publish on the tailnet** button;
+   - **Servidor** (server): start and stop, phone address and what Tailscale is missing, with a **Publish on the tailnet** button, the **connection** choice and the **phone alerts**;
    - **Conectar celular** (connect phone): generates the pairing code with a **QR code**; point the phone camera and tap Pair;
    - **Aparelhos** (devices): who is connected, with a remove button and the **main phone** option, which stops asking for a code;
    - **Terminal remoto** (remote terminal): on/off and the password when the phone asks for access (the tray notifies you);
@@ -194,8 +194,8 @@ From the project root, with uv and Node.js:
 uv run --project api --extra desktop --group build python scripts/build_release.py
 ```
 
-It creates `dist/Paradgma/Paradgma.exe` and, in `release/`, `Paradgma-<version>-portable.zip`, `SHA256SUMS.txt` and the installer `Paradgma-<version>-setup.exe` (the latter only with [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 or newer). `--skip-web` reuses the already built `app/out`.
+It creates `dist/Paradgma/Paradgma.exe` and, in `release/`, `Paradgma-<version>-portable.zip`, `Paradgma-<version>-vps.zip`, `SHA256SUMS.txt` and the installer `Paradgma-<version>-setup.exe` (the latter only with [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 or newer). `--skip-web` reuses the already built `app/out`.
 
 The images of the install and uninstall screens live in `packaging/installer/`. Only when changing the art, regenerate them with Chrome or Edge installed: `uv run --project api --extra desktop python scripts/build_installer_art.py`.
 
-To publish: bump `__version__` in `api/app/__init__.py`, create the tag (`git tag v0.3.2`) and push it (`git push origin v0.3.2`). The **Release** GitHub Actions workflow runs the tests, builds everything on Windows and publishes the release page with the files. Run by hand (Actions › Release › Run workflow), it only builds: the files are under *Artifacts*.
+To publish: bump `__version__` in `api/app/__init__.py`, update `CHANGELOG.md` and `packaging/release-notes.md`, create the tag (`git tag v0.4.0`) and push it (`git push origin v0.4.0`). The **Release** GitHub Actions workflow runs the tests, builds everything on Windows and publishes the release page with the files. Run by hand (Actions › Release › Run workflow), it only builds: the files are under *Artifacts*.

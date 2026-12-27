@@ -17,6 +17,7 @@
 | VPS própria · Your own VPS | [vps.md](pt/vps.md) | [vps.md](en/vps.md) |
 | Segurança · Security | [seguranca.md](pt/seguranca.md) | [security.md](en/security.md) |
 | Arquitetura · Architecture | [arquitetura.md](pt/arquitetura.md) | [architecture.md](en/architecture.md) |
+| Novidades · What's new | [CHANGELOG.md](../CHANGELOG.md) | [CHANGELOG.en.md](../CHANGELOG.en.md) |
 | MVP | [mvp.md](pt/mvp.md) | [mvp.md](en/mvp.md) |
 | Ideia · Idea | [ideia.md](pt/ideia.md) | [idea.md](en/idea.md) |
 

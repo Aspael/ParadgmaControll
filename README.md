@@ -156,12 +156,12 @@ Tudo roda no seu PC: um servidor em Python serve o app do celular e a API no mes
 
 ## Comece agora
 
-Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta gratuita do **[Tailscale](https://tailscale.com)**. A IA funciona com **OpenAI** ou **Anthropic**.
+Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta gratuita do **[Tailscale](https://tailscale.com)** (ou uma [VPS sua](docs/pt/vps.md)). A IA funciona com **OpenAI** ou **Anthropic**.
 
 Baixe o **instalador** (ou a versão portátil) na **[página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest)**, abra o Paradgma e siga **Conectar celular** no painel.
 
 > [!NOTE]
-> O instalador atual (v0.3.2) é anterior ao modo Ant, aos MCPs, à VPS própria e ao visual novo dos prints. Para usar essas novidades agora, rode [pelo código-fonte](docs/pt/instalacao.md#pelo-código-fonte), na branch `developer`.
+> **Novo na 0.4.0:** VPS própria no lugar do Tailscale, avisos no celular, modo Ant, MCPs e visual novo. Veja [tudo o que mudou](CHANGELOG.md).
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Baixar para Windows</b></a> ·
@@ -188,4 +188,5 @@ Baixe o **instalador** (ou a versão portátil) na **[página de releases](https
 | [Configuração](docs/pt/configuracao.md) | Todas as opções do `api/config.toml` |
 | [Segurança](docs/pt/seguranca.md) | Modelo de ameaças, defesas e checklist |
 | [Arquitetura](docs/pt/arquitetura.md) | Como o código é organizado |
+| [Novidades](CHANGELOG.md) | O que mudou em cada versão |
 | [MVP](docs/pt/mvp.md) e [Ideia](docs/pt/ideia.md) | A primeira versão e a visão completa do produto |

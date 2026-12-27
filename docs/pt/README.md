@@ -17,6 +17,7 @@ Comece pelo [README do projeto](../../README.md). Depois, conforme o que você p
 | Usar uma VPS minha em vez do Tailscale, com avisos no celular | [VPS própria](vps.md) |
 | Entender o que protege o PC | [Segurança](seguranca.md) |
 | Entender como o código é organizado | [Arquitetura](arquitetura.md) |
+| Ver o que mudou em cada versão | [Novidades](../../CHANGELOG.md) |
 | Saber o que entra na primeira versão | [MVP](mvp.md) |
 | Ver a visão completa do produto | [Ideia](ideia.md) |
 

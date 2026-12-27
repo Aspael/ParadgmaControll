@@ -156,12 +156,12 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 
 ## Get started
 
-You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](https://tailscale.com)** account. The AI works with **OpenAI** or **Anthropic**.
+You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](https://tailscale.com)** account (or [your own VPS](docs/en/vps.md)). The AI works with **OpenAI** or **Anthropic**.
 
 Download the **installer** (or the portable version) from the **[releases page](https://github.com/Aspael/ParadgmaControll/releases/latest)**, open Paradgma and follow **Conectar celular** (Connect phone) in the panel.
 
 > [!NOTE]
-> The current installer (v0.3.2) predates Ant mode, MCPs, your own VPS and the new look in the screenshots. To use them now, run [from source](docs/en/installation.md#from-source), on the `developer` branch.
+> **New in 0.4.0:** your own VPS instead of Tailscale, phone alerts, Ant mode, MCPs and a new look. See [everything that changed](CHANGELOG.en.md).
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Download for Windows</b></a> ·
@@ -188,4 +188,5 @@ Download the **installer** (or the portable version) from the **[releases page](
 | [Configuration](docs/en/configuration.md) | Every `api/config.toml` option |
 | [Security](docs/en/security.md) | Threat model, defenses and checklist |
 | [Architecture](docs/en/architecture.md) | How the code is organized |
+| [What's new](CHANGELOG.en.md) | What changed in each version |
 | [MVP](docs/en/mvp.md) and [Idea](docs/en/idea.md) | The first version and the full product vision |

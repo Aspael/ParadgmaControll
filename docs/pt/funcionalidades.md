@@ -80,11 +80,11 @@ Botões diretos, sem passar pela IA: **Volume** (0–100%, mudo), **Bloquear**, 
 O Paradgma no PC fica no **ícone da bandeja**, com o servidor rodando (e reiniciando sozinho se cair). Clicar no ícone abre o painel, com o mesmo visual e os mesmos temas do app do celular:
 
 - **Início:** o estado do servidor, do endereço, dos aparelhos, da IA e do terminal, e os avisos que pedem atenção, como **versão nova disponível**, com o botão **Baixar** (a bandeja avisa uma vez por versão).
-- **Servidor:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**.
+- **Servidor:** o servidor (iniciar, reiniciar, parar), o endereço do celular e o que falta no Tailscale, com o botão **Publicar na tailnet**. Em **Conexão** você escolhe Tailscale ou [VPS própria](vps.md), e em **Avisos no celular** configura o [ntfy](vps.md#avisos-com-o-ntfy).
 - **Conectar celular:** gera o código de pareamento com **QR Code** e contagem regressiva. A câmera do celular abre a tela de pareamento já com o código preenchido.
 - **Aparelhos:** os celulares pareados e quando foram vistos; **Remover** tira o acesso na hora. **Principal** torna um deles o celular principal, que não precisa mais de código para ver tela, capturar, desligar e usar o chat.
 - **Terminal remoto:** liga e desliga o terminal e mostra os pedidos de acesso. **Gerar senha** mostra a senha grande na tela; a bandeja avisa quando um celular pede acesso.
-- **Configuração:** provedor e chave da IA (gravada no Windows, nunca no `config.toml`), terminal (cmd ou PowerShell), **iniciar com o Windows**, tema, e atalhos para abrir o `config.toml`, a pasta de dados e os logs.
+- **Configuração:** provedor e chave da IA (gravada no Windows, nunca no `config.toml`), terminal (cmd ou PowerShell), **iniciar com o Windows**, tema, atalhos para abrir o `config.toml`, a pasta de dados e os logs, e **Novidades**, com o que mudou em cada versão (no celular, em **Ajustes**).
 
 Fechar a janela só esconde o painel; **Sair** no menu do ícone encerra o Paradgma e o servidor. Pelo código-fonte, o mesmo painel abre com `paradgma desktop`.
 

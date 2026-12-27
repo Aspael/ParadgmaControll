@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS ant_workers (
     model      TEXT NOT NULL,
     area       TEXT NOT NULL,
     after      TEXT NOT NULL DEFAULT '[]',  -- JSON: só começa depois que estes workers encerrarem
+    mcps       TEXT NOT NULL DEFAULT 'null', -- JSON: ids dos MCPs que ele usa; null = todos os ligados
     PRIMARY KEY (project_id, name)
 );
 CREATE TABLE IF NOT EXISTS ant_tasks (
@@ -158,6 +159,19 @@ CREATE TABLE IF NOT EXISTS ant_entries (
     based_on   TEXT NOT NULL,               -- JSON: números de publicações
     created_at TEXT NOT NULL,
     PRIMARY KEY (project_id, number)
+);
+-- MCPs acrescentados pela pessoa, e os que já vêm prontos depois que ela mexe neles.
+CREATE TABLE IF NOT EXISTS mcp_servers (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL DEFAULT '',
+    about      TEXT NOT NULL DEFAULT '',    -- para que serve
+    command    TEXT NOT NULL DEFAULT '[]',  -- JSON: programa e argumentos
+    url        TEXT NOT NULL DEFAULT '',    -- ou o endereço HTTP
+    env        TEXT NOT NULL DEFAULT '[]',  -- JSON: só os NOMES das variáveis do Windows, nunca o valor
+    enabled    INTEGER NOT NULL DEFAULT 0,
+    tools      TEXT NOT NULL DEFAULT '[]',  -- JSON: as ferramentas vistas no último teste
+    error      TEXT NOT NULL DEFAULT '',    -- por que o último teste falhou
+    created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS ant_events (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

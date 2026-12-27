@@ -1,6 +1,7 @@
 // Modo Ant: chamadas à API e a simulação do modo demonstração.
 
 import { request } from "./api";
+import { demoMcpChoices } from "./mcps";
 import { isDemoMode } from "./mode";
 import { awaited } from "./planMarkdown";
 import type {
@@ -30,7 +31,7 @@ export async function getAntOptions(): Promise<AntOptions> {
         { id: "claude_code", name: "Claude Code", kind: "cli", ready: true, reason: null, models: ["modelo-a", "modelo-b"] },
         { id: "codex", name: "Codex", kind: "cli", ready: false, reason: "Não está instalado no PC.", models: [] },
       ],
-      folders: ["Documentos"], levels: ["read", "edit", "commands"], maxTasks: 20,
+      folders: ["Documentos"], levels: ["read", "edit", "commands"], mcps: demoMcpChoices(), maxTasks: 20,
     };
   }
   return request("/api/ant/options");

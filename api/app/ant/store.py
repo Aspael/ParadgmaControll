@@ -29,8 +29,8 @@ def create(plan: dict[str, Any]) -> str:
              json.dumps(plan["orchestrator"]), plan["folder"], plan["level"], plan["budgetUsd"],
              plan["repeat"], plan["endTime"], _stamp()))
         db.executemany(
-            "INSERT INTO ant_workers (project_id, name, role, executor, model, area, after) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            [(project_id, w["name"], w["role"], w["executor"], w["model"], w["area"], json.dumps(w["after"])) for w in plan["workers"]])
+            "INSERT INTO ant_workers (project_id, name, role, executor, model, area, after, mcps) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [(project_id, w["name"], w["role"], w["executor"], w["model"], w["area"], json.dumps(w["after"]), json.dumps(w["mcps"])) for w in plan["workers"]])
         db.executemany(
             "INSERT INTO ant_tasks (project_id, number, title, worker, depends, approval) VALUES (?, ?, ?, ?, ?, ?)",
             [(project_id, t["number"], t["title"], t["worker"], json.dumps(t["depends"]), "needed" if t["approval"] else "")
@@ -66,7 +66,7 @@ def load(project_id: str) -> dict[str, Any] | None:
         "orchestrator": json.loads(p["orchestrator"]), "folder": p["folder"], "level": p["level"],
         "budgetUsd": p["budget_usd"], "status": p["status"], "session": p["session"], "createdAt": p["created_at"],
         "repeat": p["repeat_times"], "round": p["round"], "endTime": p["end_time"],
-        "workers": [{**{k: w[k] for k in ("name", "role", "executor", "model", "area")}, "after": json.loads(w["after"])} for w in workers],
+        "workers": [{**{k: w[k] for k in ("name", "role", "executor", "model", "area")}, "after": json.loads(w["after"]), "mcps": json.loads(w["mcps"])} for w in workers],
         "tasks": [{"number": t["number"], "title": t["title"], "worker": t["worker"],
                    "depends": json.loads(t["depends"]), "status": t["status"], "approval": t["approval"], "reason": t["reason"]} for t in tasks],
         "runs": [_run(r) for r in runs],

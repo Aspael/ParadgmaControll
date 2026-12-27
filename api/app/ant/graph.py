@@ -26,7 +26,7 @@ class Mirror(TypedDict, total=False):
 
 
 def build(session: Any) -> Any:
-    """session: ver service.Session (stop, wait, new_job, over_budget, cache)."""
+    """session: ver service.Session (stop, wait, new_job, over_budget, hub, cache)."""
     from langgraph.graph import END, START, StateGraph
 
     def sincronizar_board(state: Mirror) -> Mirror:
@@ -54,7 +54,7 @@ def build(session: Any) -> Any:
             text = f"T{task['number']} → {worker['name']} ({adapters.NAMES[worker['executor']]})"
             if store.claim(project_id, task["number"], worker, plan["session"], text) is not None:
                 board.write(project_id)
-                return {"tarefa": task["number"], "despachar": board.dispatch(plan, task)}
+                return {"tarefa": task["number"], "despachar": board.dispatch(plan, task, session.hub(plan, worker).names())}
             fresh = store.load(project_id)  # outro laço pegou: olha o banco de novo
             if fresh is None or fresh["tasks"] == plan["tasks"]:
                 break
@@ -79,6 +79,8 @@ def build(session: Any) -> Any:
             outcome, text = "stopped", str(err)
         except adapters.RunError as err:
             outcome, text = "failed", str(err)
+        finally:
+            job.desk.hub.close()
         reason = text if outcome == "failed" else ""
         if job.desk.needs and outcome in ("done", "failed"):
             outcome, reason = "blocked", f"precisa: {job.desk.needs}"

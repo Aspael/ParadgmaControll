@@ -37,8 +37,8 @@ def answer(desk: tools.Desk, message: Any) -> dict[str, Any] | None:
         result = {}
     elif method == "tools/list":
         result = {"tools": [{"name": t.name, "description": t.description, "inputSchema": t.schema,
-                             "annotations": {"readOnlyHint": t.name in ("consultar_quadro", "ler_documento"), "destructiveHint": False,
-                                             "openWorldHint": t.pc}} for t in tools.catalog(desk)]}
+                             "annotations": {"readOnlyHint": t.reads, "destructiveHint": False,
+                                             "openWorldHint": t.outside}} for t in tools.offers(desk)]}
     elif method == "tools/call":
         text, ok = tools.call(desk, str(params.get("name")), params.get("arguments") or {})
         result = {"content": [{"type": "text", "text": text}], "isError": not ok}

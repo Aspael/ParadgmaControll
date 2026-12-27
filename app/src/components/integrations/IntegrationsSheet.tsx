@@ -12,6 +12,7 @@ import type { Integration, IntegrationId } from "@/lib/types";
 import { AntTab } from "@/components/integrations/AntTab";
 import { ChatSheet } from "@/components/integrations/ChatSheet";
 import { SessionBanner } from "@/components/integrations/SessionBanner";
+import { McpTab } from "@/components/integrations/McpTab";
 import { NeurixTab } from "@/components/integrations/NeurixTab";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
@@ -229,9 +230,10 @@ const TABS = [
   { id: "programs", label: "Programas", icon: "plug" },
   { id: "neurix", label: "Neurix", icon: "coin" },
   { id: "ant", label: "Ant", icon: "users" },
+  { id: "mcp", label: "MCP", icon: "tools" },
 ] as const;
 
-/** Pop-up "Integrações": programas de IA do PC e as abas Neurix e Ant. */
+/** Pop-up "Integrações": programas de IA do PC e as abas Neurix, Ant e MCP. */
 export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<Integration[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -285,6 +287,12 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
         {tab === "ant" && (
           <div role="tabpanel" aria-label="Ant">
             <AntTab />
+          </div>
+        )}
+
+        {tab === "mcp" && (
+          <div role="tabpanel" aria-label="MCP">
+            <McpTab />
           </div>
         )}
 

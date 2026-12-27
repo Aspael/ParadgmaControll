@@ -77,6 +77,8 @@ New-NetFirewallRule -DisplayName "Paradgma (VPS)" -Direction Inbound -Action All
 
 In the PC panel, under **Servidor › Conexão** (server › connection), choose **VPS própria** (your own VPS), fill in the address, such as `https://paradgma.example.com`, save and click **Reiniciar agora** (restart now).
 
+<p align="center"><img src="../assets/telas/20-conexao.webp" width="700" alt="PC panel with your own VPS chosen"></p>
+
 If you prefer the file, in `config.toml` ([where it is](configuration.md)):
 
 ```toml

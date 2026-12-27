@@ -69,7 +69,7 @@ The installer follows the Windows light or dark theme and is also available in E
 <table>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-01-boas-vindas.webp" width="400" alt="Welcome"><br><sub>Welcome</sub></td>
-  <td align="center" width="50%"><img src="../../print/claro-02-atalhos.webp" width="400" alt="Shortcuts and Windows startup"><br><sub>Shortcuts and Windows startup</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-03-conexao.webp" width="400" alt="Connection choice"><br><sub>Connection choice</sub></td>
 </tr>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-04-instalando-programas.webp" width="400" alt="Installing, with the feature tour"><br><sub>Installing, with the feature tour</sub></td>

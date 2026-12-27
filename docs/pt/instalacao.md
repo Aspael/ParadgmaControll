@@ -69,7 +69,7 @@ O instalador acompanha o tema claro ou escuro do Windows.
 <table>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-01-boas-vindas.webp" width="400" alt="Boas-vindas"><br><sub>Boas-vindas</sub></td>
-  <td align="center" width="50%"><img src="../../print/claro-02-atalhos.webp" width="400" alt="Atalhos e início com o Windows"><br><sub>Atalhos e início com o Windows</sub></td>
+  <td align="center" width="50%"><img src="../../print/claro-03-conexao.webp" width="400" alt="Escolha da conexão"><br><sub>Escolha da conexão</sub></td>
 </tr>
 <tr>
   <td align="center" width="50%"><img src="../../print/claro-04-instalando-programas.webp" width="400" alt="Instalando, com as funcionalidades"><br><sub>Instalando, com as funcionalidades</sub></td>

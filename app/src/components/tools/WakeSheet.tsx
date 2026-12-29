@@ -5,17 +5,18 @@ import { getWakeUrl, removeWakeUrl, saveWakeUrl, type WakeDevice } from "@/lib/a
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Message, Skeleton } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 /** Com o PC desligado a API não responde: o celular abre direto o endereço do equipamento da pessoa. */
 export function WakeSheet({ open, onClose, onInfo }: { open: boolean; onClose: () => void; onInfo: () => void }) {
   return (
     <Sheet icon="plug" open={open} onClose={onClose} title={
         <span className="flex items-center gap-1">
-          Ligar computador
+          {tr("Ligar computador")}
           <button
             type="button"
             onClick={onInfo}
-            aria-label="Como funciona o Ligar computador"
+            aria-label={tr("Como funciona o Ligar computador")}
             className="grid size-9 place-items-center rounded-xl text-muted hover:text-accent hover:bg-surface-2"
           >
             <Icon name="info" className="size-5" />
@@ -38,7 +39,7 @@ function WakePanel() {
     let alive = true;
     getWakeUrl()
       .then((u) => alive && setDevice(u))
-      .catch(() => alive && setError("O PC não respondeu e este celular ainda não tem o endereço do equipamento."));
+      .catch(() => alive && setError(tr("O PC não respondeu e este celular ainda não tem o endereço do equipamento.")));
     return () => {
       alive = false;
     };
@@ -50,7 +51,7 @@ function WakePanel() {
     try {
       setDevice(await action());
     } catch (e) {
-      setError(e instanceof Error && !(e instanceof TypeError) ? e.message : "Não foi possível falar com o PC.");
+      setError(e instanceof Error && !(e instanceof TypeError) ? e.message : tr("Não foi possível falar com o PC."));
     } finally {
       setBusy(false);
     }
@@ -71,19 +72,17 @@ function WakePanel() {
           rel="noreferrer"
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong"
         >
-          <Icon name="power" className="size-5" /> Ligar agora
+          <Icon name="power" className="size-5" />{tr(" Ligar agora")}
         </a>
         <p className="font-mono text-xs break-all text-muted">{url}</p>
         <p className="text-xs leading-relaxed text-muted">
-          Abre o endereço do seu equipamento, com o Tailscale ativo no celular.{" "}
-          <span className="font-semibold text-text">Salve esse endereço também na tela inicial:</span> com o PC desligado, o
-          Paradgma só funciona se já estiver aberto.
+          {tr("Abre o endereço do seu equipamento, com o Tailscale ativo no celular. ")}
+          <span className="font-semibold text-text">{tr("Salve esse endereço também na tela inicial:")}</span>{tr(" com o PC desligado, o Paradgma só funciona se já estiver aberto.")}
         </p>
         {problem}
         {fixed ? (
           <p className="text-xs text-muted">
-            Definido no <code className="font-mono">config.toml</code> do PC, em <code className="font-mono">[wake]</code>. Para
-            mudar, edite o arquivo.
+            {tr("Definido no ")}<code className="font-mono">config.toml</code>{tr(" do PC, em ")}<code className="font-mono">[wake]</code>{tr(". Para mudar, edite o arquivo.")}
           </p>
         ) : (
           <button
@@ -92,7 +91,7 @@ function WakePanel() {
             onClick={() => void act(removeWakeUrl)}
             className="min-h-11 w-full text-sm font-semibold text-critical disabled:opacity-60"
           >
-            Remover endereço
+            {tr("Remover endereço")}
           </button>
         )}
       </div>
@@ -107,18 +106,17 @@ function WakePanel() {
       className="space-y-4 pb-2"
     >
       <p className="text-sm leading-relaxed text-muted">
-        Informe o endereço do equipamento que liga o seu PC (Arduino com Wi-Fi, ESP32, Raspberry Pi). Ele precisa ficar sempre
-        ligado e ser acessível pelo Tailscale. A montagem é por sua conta.
+        {tr("Informe o endereço do equipamento que liga o seu PC (Arduino com Wi-Fi, ESP32, Raspberry Pi). Ele precisa ficar sempre ligado e ser acessível pelo Tailscale. A montagem é por sua conta.")}
       </p>
       <label className="block text-sm font-medium">
-        Endereço do equipamento
+        {tr("Endereço do equipamento")}
         <input
           type="url"
           required
           maxLength={300}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="https://ligador.tailXXXX.ts.net/ligar"
+          placeholder={tr("https://ligador.tailXXXX.ts.net/ligar")}
           autoCapitalize="none"
           autoComplete="off"
           className="mt-1 min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-base text-text outline-none focus:border-accent"
@@ -130,7 +128,7 @@ function WakePanel() {
         disabled={busy}
         className="min-h-11 w-full rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
       >
-        Salvar endereço
+        {tr("Salvar endereço")}
       </button>
     </form>
   );

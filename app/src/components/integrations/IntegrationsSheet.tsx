@@ -17,6 +17,7 @@ import { NeurixTab } from "@/components/integrations/NeurixTab";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Message, Skeleton, Spinner, Tabs, cn } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 // Ícones oficiais de cada projeto em public/integrations/.
 const CATALOG: Record<
@@ -27,28 +28,28 @@ const CATALOG: Record<
   claude_code: {
     name: "Claude Code",
     logo: "/integrations/claude.svg",
-    how: "O Claude Code acessa as ferramentas do Paradgma como um servidor MCP.",
-    setup: "Detectado pelo comando claude e pelas sessões ativas (claude agents).",
+    get how() { return tr("O Claude Code acessa as ferramentas do Paradgma como um servidor MCP."); },
+    get setup() { return tr("Detectado pelo comando claude e pelas sessões ativas (claude agents)."); },
   },
   codex: {
     name: "Codex",
     logo: "/integrations/codex.svg",
-    how: "O Codex acessa as ferramentas do Paradgma como um servidor MCP.",
-    setup: "No PC, rode: codex app-server --listen ws://127.0.0.1:4500",
+    get how() { return tr("O Codex acessa as ferramentas do Paradgma como um servidor MCP."); },
+    get setup() { return tr("No PC, rode: codex app-server --listen ws://127.0.0.1:4500"); },
     address: "ws://127.0.0.1:4500",
   },
   opencode: {
     name: "OpenCode",
     logo: "/integrations/opencode.svg",
-    how: "O OpenCode acessa as ferramentas do Paradgma como um servidor MCP.",
-    setup: "No PC, rode: opencode serve --port 4096",
+    get how() { return tr("O OpenCode acessa as ferramentas do Paradgma como um servidor MCP."); },
+    get setup() { return tr("No PC, rode: opencode serve --port 4096"); },
     address: "http://127.0.0.1:4096",
   },
   ollama: {
     name: "Ollama",
     logo: "/integrations/ollama.svg",
-    how: "O Ollama roda modelos de IA no seu próprio PC, sem depender da nuvem.",
-    setup: "Abra o aplicativo do Ollama no PC ou rode: ollama serve",
+    get how() { return tr("O Ollama roda modelos de IA no seu próprio PC, sem depender da nuvem."); },
+    get setup() { return tr("Abra o aplicativo do Ollama no PC ou rode: ollama serve"); },
     address: "http://127.0.0.1:11434",
   },
 };
@@ -56,17 +57,17 @@ const CATALOG: Record<
 /** Uma linha de status: versão, sessões e servidor. */
 function statusText(it: Integration): string {
   const parts: string[] = [];
-  if (it.installed) parts.push(it.version ? `v${it.version}` : "instalado");
+  if (it.installed) parts.push(it.version ? `v${it.version}` : tr("instalado"));
   if (it.id === "claude_code" && it.installed) {
     parts.push(
       it.sessions === 0
-        ? "nenhuma sessão aberta"
-        : `${it.sessions} ${it.sessions === 1 ? "sessão" : "sessões"}${it.busySessions ? ` (${it.busySessions} trabalhando)` : ""}`,
+        ? tr("nenhuma sessão aberta")
+        : `${it.sessions} ${it.sessions === 1 ? tr("sessão") : tr("sessões")}${it.busySessions ? tr(" ({0} trabalhando)", it.busySessions) : ""}`,
     );
   }
-  if (it.server) parts.push(it.server.error ? "endereço não permitido" : it.server.online ? "servidor online" : "servidor offline");
-  else if ((it.id === "opencode" || it.id === "ollama") && it.installed) parts.push("servidor parado");
-  return parts.length ? parts.join(" · ") : "Não encontrado no PC";
+  if (it.server) parts.push(it.server.error ? tr("endereço não permitido") : it.server.online ? tr("servidor online") : tr("servidor offline"));
+  else if ((it.id === "opencode" || it.id === "ollama") && it.installed) parts.push(tr("servidor parado"));
+  return parts.length ? parts.join(" · ") : tr("Não encontrado no PC");
 }
 
 function detected(it: Integration): boolean {
@@ -75,7 +76,7 @@ function detected(it: Integration): boolean {
 
 function StatusDot({ it }: { it: Integration }) {
   const color = it.running || it.server?.online ? "bg-ok" : detected(it) ? "bg-muted" : "bg-border";
-  const label = it.running || it.server?.online ? "ativo" : detected(it) ? "detectado" : "não encontrado";
+  const label = it.running || it.server?.online ? tr("ativo") : detected(it) ? tr("detectado") : tr("não encontrado");
   return <span className={cn("size-2 shrink-0 rounded-full", color)} title={label} aria-label={label} />;
 }
 
@@ -108,7 +109,7 @@ function ServerControl({ item, onChange }: { item: Integration; onChange: (item:
     try {
       onChange(await (stopping ? stopIntegration(item.id) : startIntegration(item.id)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível falar com o PC.");
+      setError(err instanceof Error ? err.message : tr("Não foi possível falar com o PC."));
     } finally {
       setBusy(false);
       setAsking(false);
@@ -119,18 +120,17 @@ function ServerControl({ item, onChange }: { item: Integration; onChange: (item:
     return (
       <div className="space-y-2">
         <Button className="w-full" disabled>
-          Iniciar servidor
+          {tr("Iniciar servidor")}
         </Button>
         <p className="text-xs leading-relaxed text-muted">
-          Falta liberar no PC: ligue <b className="text-text">Iniciar servidores pelo celular</b> no painel do Paradgma, em
-          Configuração, ou use <span className="font-mono text-text">allow_start = true</span> em{" "}
-          <span className="font-mono text-text">[agents]</span> no config.toml. Depois, toque em atualizar na lista.
+          {tr("Falta liberar no PC: ligue ")}<b className="text-text">{tr("Iniciar servidores pelo celular")}</b>{tr(" no painel do Paradgma, em Configuração, ou use ")}<span className="font-mono text-text">allow_start = true</span>{tr(" em ")}
+          <span className="font-mono text-text">[agents]</span>{tr(" no config.toml. Depois, toque em atualizar na lista.")}
         </p>
       </div>
     );
   }
   if (item.start === "address") {
-    return <p className="text-xs leading-relaxed text-muted">Para iniciar o servidor daqui, desconecte o endereço salvo.</p>;
+    return <p className="text-xs leading-relaxed text-muted">{tr("Para iniciar o servidor daqui, desconecte o endereço salvo.")}</p>;
   }
   if (item.start !== "ready" && !stopping) return null;
 
@@ -143,21 +143,21 @@ function ServerControl({ item, onChange }: { item: Integration; onChange: (item:
         onClick={() => setAsking(true)}
         disabled={busy}
       >
-        {busy ? <Spinner /> : stopping ? "Parar servidor" : "Iniciar servidor"}
+        {busy ? <Spinner /> : stopping ? tr("Parar servidor") : tr("Iniciar servidor")}
       </Button>
       {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
       <ConfirmSheet
         open={asking}
-        title={stopping ? `Parar o ${name}?` : `Iniciar o ${name}?`}
+        title={stopping ? tr("Parar o {0}?", name) : tr("Iniciar o {0}?", name)}
         danger={stopping}
         busy={busy}
-        confirmLabel={stopping ? "Sim, parar" : "Sim, iniciar"}
+        confirmLabel={stopping ? tr("Sim, parar") : tr("Sim, iniciar")}
         onCancel={() => setAsking(false)}
         onConfirm={confirm}
         message={
           stopping
-            ? "O servidor será encerrado no PC. O que estiver em andamento nele é interrompido."
-            : "O servidor abre no seu PC, só em 127.0.0.1, e continua aberto até você parar."
+            ? tr("O servidor será encerrado no PC. O que estiver em andamento nele é interrompido.")
+            : tr("O servidor abre no seu PC, só em 127.0.0.1, e continua aberto até você parar.")
         }
       />
     </div>
@@ -177,7 +177,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
     try {
       onChange(await action());
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível alterar a conexão.");
+      setError(err instanceof Error ? err.message : tr("Não foi possível alterar a conexão."));
     } finally {
       setBusy(false);
     }
@@ -192,7 +192,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block space-y-1.5 text-sm font-medium">
-        <span className="block">Endereço do servidor</span>
+        <span className="block">{tr("Endereço do servidor")}</span>
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -208,7 +208,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
       {error && <p role="alert" className="text-sm break-words text-critical">{error}</p>}
       {!saved && (
         <Button type="submit" variant={item.start === "ready" || item.start === "disabled" ? "outline" : "primary"} className="w-full" disabled={busy || !url.trim()}>
-          {busy ? <Spinner /> : item.connected ? "Salvar endereço" : `Conectar ao ${name}`}
+          {busy ? <Spinner /> : item.connected ? tr("Salvar endereço") : tr("Conectar ao {0}", name)}
         </Button>
       )}
       {item.connected && (
@@ -219,7 +219,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
           disabled={busy}
           onClick={() => run(() => disconnectIntegration(item.id))}
         >
-          {busy && saved ? <Spinner /> : "Desconectar"}
+          {busy && saved ? <Spinner /> : tr("Desconectar")}
         </Button>
       )}
     </form>
@@ -227,7 +227,7 @@ function AddressForm({ item, onChange }: { item: Integration; onChange: (item: I
 }
 
 const TABS = [
-  { id: "programs", label: "Programas", icon: "plug" },
+  { id: "programs", get label() { return tr("Programas"); }, icon: "plug" },
   { id: "neurix", label: "Neurix", icon: "coin" },
   { id: "ant", label: "Ant", icon: "users" },
   { id: "mcp", label: "MCP", icon: "tools" },
@@ -247,7 +247,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
     let cancelled = false;
     getIntegrations()
       .then((list) => !cancelled && setItems(list))
-      .catch(() => !cancelled && setError("Falha ao detectar as integrações."));
+      .catch(() => !cancelled && setError(tr("Falha ao detectar as integrações.")));
     return () => {
       cancelled = true;
     };
@@ -259,7 +259,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
     try {
       setItems(await getIntegrations(true));
     } catch {
-      setError("Falha ao detectar as integrações.");
+      setError(tr("Falha ao detectar as integrações."));
     } finally {
       setRefreshing(false);
     }
@@ -273,9 +273,9 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title="Integrações" icon="plug">
+      <Sheet open={open} onClose={onClose} title={tr("Integrações")} icon="plug">
         <div className="mb-4">
-          <Tabs label="Integrações" tabs={TABS} value={tab} onChange={setTab} />
+          <Tabs label={tr("Integrações")} tabs={TABS} value={tab} onChange={setTab} />
         </div>
 
         {tab === "neurix" && (
@@ -296,16 +296,16 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
           </div>
         )}
 
-        <div role="tabpanel" aria-label="Programas" hidden={tab !== "programs"}>
+        <div role="tabpanel" aria-label={tr("Programas")} hidden={tab !== "programs"}>
           <div className="mb-4 flex items-start gap-3">
             <p className="flex-1 text-sm leading-relaxed text-muted">
-              Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.
+              {tr("Programas de IA do seu PC que funcionam com o Paradgma, com as mesmas regras de permissão.")}
             </p>
             <button
               type="button"
               onClick={refresh}
               disabled={refreshing || !items}
-              aria-label="Detectar de novo"
+              aria-label={tr("Detectar de novo")}
               className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted hover:border-accent hover:text-accent disabled:opacity-50"
             >
               {refreshing ? <Spinner className="size-4" /> : <Icon name="refresh" className="size-4" />}
@@ -333,7 +333,7 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
                       <p className="flex items-center gap-2 text-base font-semibold">
                         <StatusDot it={it} />
                         {info.name}
-                        {it.connected && <Badge className="border-ok/40 text-ok">conectado</Badge>}
+                        {it.connected && <Badge className="border-ok/40 text-ok">{tr("conectado")}</Badge>}
                       </p>
                       <p className={cn("truncate text-xs", detected(it) ? "text-muted" : "text-muted/70")}>
                         {statusText(it)}
@@ -345,12 +345,12 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
                       onClick={() => setSelected(it.id)}
                     >
                       {it.connected || it.canStop
-                        ? "Gerenciar"
+                        ? tr("Gerenciar")
                         : !info.address || it.running
-                          ? "Ver"
+                          ? tr("Ver")
                           : it.start
-                            ? "Iniciar"
-                            : "Conectar"}
+                            ? tr("Iniciar")
+                            : tr("Conectar")}
                     </Button>
                   </li>
                 );
@@ -373,14 +373,14 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
               </p>
               {current.server && (
                 <p className="break-all text-muted">
-                  Servidor: <span className="font-mono">{current.server.url}</span>
+                  {tr("Servidor: ")}<span className="font-mono">{current.server.url}</span>
                   {current.server.error && <span className="block text-critical">{current.server.error}</span>}
                 </p>
               )}
               <p className="leading-relaxed text-muted">{CATALOG[current.id].setup}</p>
             </div>
             <Button icon="chat" className="w-full" onClick={() => setChatting(current.id)}>
-              Conversar
+              {tr("Conversar")}
             </Button>
             {(current.connected || current.running || (current.id === "claude_code" && current.installed)) && (
               <SessionBanner key={`session-${current.id}-${current.server?.url ?? ""}`} id={current.id} />
@@ -388,15 +388,15 @@ export function IntegrationsSheet({ open, onClose }: { open: boolean; onClose: (
             <ul className="space-y-2 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">
               <li className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                No chat, a IA começa em só leitura e só mexe nas pastas liberadas no PC, a menos que você ligue o acesso completo nele.
+                {tr("No chat, a IA começa em só leitura e só mexe nas pastas liberadas no PC, a menos que você ligue o acesso completo nele.")}
               </li>
               <li className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                O que o nível escolhido não permite é negado, sem perguntar.
+                {tr("O que o nível escolhido não permite é negado, sem perguntar.")}
               </li>
               <li className="flex gap-2">
                 <Icon name="history" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                O histórico registra cada conversa, sem guardar o texto.
+                {tr("O histórico registra cada conversa, sem guardar o texto.")}
               </li>
             </ul>
             <ServerControl key={`server-${current.id}`} item={current} onChange={update} />

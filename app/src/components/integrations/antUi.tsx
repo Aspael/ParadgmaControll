@@ -1,10 +1,11 @@
 // Peças pequenas usadas nas telas do modo Ant.
 import type { ReactNode } from "react";
 import { Message, cn } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 export const FIELD = "w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none focus:border-accent";
 
-export const reason = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "Não foi possível falar com o PC.");
+export const reason = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : tr("Não foi possível falar com o PC."));
 
 export function Field({ label, hint, className, children }: { label: string; hint?: string; className?: string; children: ReactNode }) {
   return (

@@ -18,16 +18,18 @@ import { Logo } from "@/components/ui/Logo";
 import { Button, cn, Message, Spinner } from "@/components/ui/primitives";
 import { ConnectionCards } from "./ConnectionCards";
 import { DevicesSection, HomeSection, PairSection, ServerSection, SettingsSection, TerminalSection } from "./sections";
+import { isLanguage, setLanguage, tr } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 
 export type SectionId = "home" | "server" | "pair" | "devices" | "terminal" | "settings";
 
 const NAV: { id: SectionId; label: string; icon: IconName }[] = [
-  { id: "home", label: "Início", icon: "home" },
-  { id: "server", label: "Servidor", icon: "server" },
-  { id: "pair", label: "Conectar celular", icon: "phone" },
-  { id: "devices", label: "Aparelhos", icon: "shield" },
-  { id: "terminal", label: "Terminal remoto", icon: "terminal" },
-  { id: "settings", label: "Configuração", icon: "settings" },
+  { id: "home", get label() { return tr("Início"); }, icon: "home" },
+  { id: "server", get label() { return tr("Servidor"); }, icon: "server" },
+  { id: "pair", get label() { return tr("Conectar celular"); }, icon: "phone" },
+  { id: "devices", get label() { return tr("Aparelhos"); }, icon: "shield" },
+  { id: "terminal", get label() { return tr("Terminal remoto"); }, icon: "terminal" },
+  { id: "settings", get label() { return tr("Configuração"); }, icon: "settings" },
 ];
 
 export type PanelContext = {
@@ -52,6 +54,7 @@ export type PanelContext = {
 const isTheme = (value: string): value is ThemeId => THEMES.some((t) => t.id === value);
 
 export function DesktopPanel() {
+  useLanguage();
   const [api, setApi] = useState<DesktopApi | null | undefined>(undefined);
   const [status, setStatus] = useState<DesktopStatus | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleInfo | null>(null);
@@ -83,6 +86,8 @@ export function DesktopPanel() {
       if (!themeApplied.current && isTheme(s.theme)) {
         themeApplied.current = true;
         setTheme(s.theme);
+        // A janela do painel não guarda nada no navegador: o idioma também vem do PC.
+        if (isLanguage(s.language)) setLanguage(s.language);
       }
     } catch (err) {
       notify(errorMessage(err), "error");
@@ -203,7 +208,7 @@ export function DesktopPanel() {
         <div className="px-5 py-5">
           <Logo />
         </div>
-        <nav aria-label="Menu do painel" className="flex flex-1 flex-col gap-1 px-3">
+        <nav aria-label={tr("Menu do painel")} className="flex flex-1 flex-col gap-1 px-3">
           {NAV.map((item) => (
             <button
               key={item.id}
@@ -230,33 +235,33 @@ export function DesktopPanel() {
             </button>
           ))}
         </nav>
-        <p className="border-t border-border px-5 py-4 text-xs text-muted">Versão {status.version}</p>
+        <p className="border-t border-border px-5 py-4 text-xs text-muted">{tr("Versão {0}", status.version)}</p>
       </aside>
 
       <main className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full max-w-4xl flex-col px-8 py-7">
           {status.configError && (
             <Banner tone="error">
-              <p className="font-medium">O config.toml tem um erro</p>
+              <p className="font-medium">{tr("O config.toml tem um erro")}</p>
               <pre className="mt-1 text-xs whitespace-pre-wrap opacity-90">{status.configError}</pre>
               <button type="button" className="mt-2 text-xs font-semibold underline" onClick={() => void api.open_config()}>
-                Abrir config.toml
+                {tr("Abrir config.toml")}
               </button>
             </Banner>
           )}
           {restartNeeded && (
             <Banner tone="warning">
               <div className="flex items-center justify-between gap-4">
-                <p>As mudanças valem depois de reiniciar o servidor.</p>
+                <p>{tr("As mudanças valem depois de reiniciar o servidor.")}</p>
                 <Button
                   icon="refresh"
                   className="shrink-0"
                   onClick={async () => {
-                    await run(() => api.server_restart(), "Reiniciando o servidor…");
+                    await run(() => api.server_restart(), tr("Reiniciando o servidor…"));
                     setRestartNeeded(false);
                   }}
                 >
-                  Reiniciar agora
+                  {tr("Reiniciar agora")}
                 </Button>
               </div>
             </Banner>
@@ -300,9 +305,9 @@ export function Banner({
 function OutsidePanel() {
   return (
     <div className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 text-center">
-      <h1 className="text-xl font-semibold">Painel do PC</h1>
+      <h1 className="text-xl font-semibold">{tr("Painel do PC")}</h1>
       <p className="mt-2 text-sm text-muted">
-        Esta página só funciona dentro do Paradgma no computador (Paradgma.exe). No celular, use o app normalmente.
+        {tr("Esta página só funciona dentro do Paradgma no computador (Paradgma.exe). No celular, use o app normalmente.")}
       </p>
     </div>
   );

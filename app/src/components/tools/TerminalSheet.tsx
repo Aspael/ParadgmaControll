@@ -18,6 +18,7 @@ import type { TerminalStatus } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Message, Spinner, cn } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 /**
  * Terminal remoto: o cmd do PC no celular.
@@ -27,7 +28,7 @@ import { Message, Spinner, cn } from "@/components/ui/primitives";
  */
 export function TerminalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Terminal remoto" icon="terminal" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
+    <Sheet open={open} onClose={onClose} title={tr("Terminal remoto")} icon="terminal" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
       {open && <RemoteTerminal />}
     </Sheet>
   );
@@ -68,7 +69,7 @@ function RemoteTerminal() {
       setCode("");
       setStage({ kind: "code" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível pedir acesso.");
+      setError(e instanceof Error ? e.message : tr("Não foi possível pedir acesso."));
     } finally {
       setBusy(false);
     }
@@ -84,7 +85,7 @@ function RemoteTerminal() {
       const opened = await openTerminal(code, 60, 20);
       setStage({ kind: "open", token: opened.token });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível abrir o terminal.");
+      setError(err instanceof Error ? err.message : tr("Não foi possível abrir o terminal."));
     } finally {
       setBusy(false);
     }
@@ -108,19 +109,19 @@ function RemoteTerminal() {
     <div className="space-y-4 pb-2">
       {stage.kind === "disabled" && (
         <Notice tone="muted">
-          <p className="font-semibold text-text">O terminal remoto está desativado neste PC.</p>
+          <p className="font-semibold text-text">{tr("O terminal remoto está desativado neste PC.")}</p>
           <p className="mt-1">
-            Ele vem desligado porque dá controle total do PC. Para usar, o dono do PC coloca no{" "}
+            {tr("Ele vem desligado porque dá controle total do PC. Para usar, o dono do PC coloca no ")}
             <code className="font-mono text-text">api/config.toml</code>:
           </p>
           <pre className="mt-2 rounded-lg bg-surface px-3 py-2 font-mono text-xs text-text">{"[terminal]\nenabled = true"}</pre>
-          <p className="mt-2">e reinicia o Paradgma.</p>
+          <p className="mt-2">{tr("e reinicia o Paradgma.")}</p>
         </Notice>
       )}
 
       {stage.kind === "ended" && (
         <Notice tone="muted">
-          <p className="font-semibold text-text">Terminal encerrado.</p>
+          <p className="font-semibold text-text">{tr("Terminal encerrado.")}</p>
           <p className="mt-1">{stage.reason}</p>
         </Notice>
       )}
@@ -128,9 +129,7 @@ function RemoteTerminal() {
       {(stage.kind === "intro" || stage.kind === "ended") && (
         <>
           <Notice tone="warn">
-            Abre o <span className="font-semibold">{shell}</span> do PC aqui no celular: os comandos rodam de verdade no
-            PC. Para liberar, alguém no PC precisa gerar uma senha. Enquanto o terminal estiver aberto, o PC mostra um
-            aviso na tela.
+            {tr("Abre o ")}<span className="font-semibold">{shell}</span>{tr(" do PC aqui no celular: os comandos rodam de verdade no PC. Para liberar, alguém no PC precisa gerar uma senha. Enquanto o terminal estiver aberto, o PC mostra um aviso na tela.")}
           </Notice>
           <button
             type="button"
@@ -139,7 +138,7 @@ function RemoteTerminal() {
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-60"
           >
             {busy ? <Spinner className="size-4" /> : <Icon name="terminal" className="size-4" />}
-            Pedir acesso ao terminal
+            {tr("Pedir acesso ao terminal")}
           </button>
         </>
       )}
@@ -147,20 +146,19 @@ function RemoteTerminal() {
       {stage.kind === "code" && (
         <form onSubmit={enter} className="space-y-3">
           <Notice tone="accent">
-            <p className="font-semibold text-text">Pedido enviado ao PC.</p>
+            <p className="font-semibold text-text">{tr("Pedido enviado ao PC.")}</p>
             <p className="mt-1">
-              No PC, abra o Paradgma (ícone na bandeja) › Terminal remoto › Gerar senha, ou rode o comando abaixo.
-              Depois digite aqui a senha que aparecer:
+              {tr("No PC, abra o Paradgma (ícone na bandeja) › Terminal remoto › Gerar senha, ou rode o comando abaixo. Depois digite aqui a senha que aparecer:")}
             </p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-xs text-text">
               paradgma remote terminal authorize
             </pre>
             <p className="mt-2 text-xs">
-              A senha vale {status?.codeMinutes ?? 5} minutos, só uma vez e só neste aparelho.
+              {tr("A senha vale {0} minutos, só uma vez e só neste aparelho.", status?.codeMinutes ?? 5)}
             </p>
           </Notice>
           <label className="block text-sm font-medium" htmlFor="terminal-code">
-            Senha do terminal
+            {tr("Senha do terminal")}
           </label>
           <input
             id="terminal-code"
@@ -180,7 +178,7 @@ function RemoteTerminal() {
               disabled={busy}
               className="min-h-11 rounded-xl border border-border text-sm font-medium hover:bg-surface-2 disabled:opacity-60"
             >
-              Pedir de novo
+              {tr("Pedir de novo")}
             </button>
             <button
               type="submit"
@@ -188,7 +186,7 @@ function RemoteTerminal() {
               className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
             >
               {busy && <Spinner className="size-4" />}
-              Abrir terminal
+              {tr("Abrir terminal")}
             </button>
           </div>
         </form>
@@ -213,11 +211,11 @@ function Notice({ tone, children }: { tone: "warn" | "accent" | "muted"; childre
 const KEYS: { label: string; data: string; aria: string }[] = [
   { label: "Esc", data: "\x1b", aria: "Esc" },
   { label: "Tab", data: "\t", aria: "Tab" },
-  { label: "Ctrl+C", data: "\x03", aria: "Ctrl+C (interromper)" },
-  { label: "↑", data: "\x1b[A", aria: "Seta para cima" },
-  { label: "↓", data: "\x1b[B", aria: "Seta para baixo" },
-  { label: "←", data: "\x1b[D", aria: "Seta para a esquerda" },
-  { label: "→", data: "\x1b[C", aria: "Seta para a direita" },
+  { label: "Ctrl+C", data: "\x03", get aria() { return tr("Ctrl+C (interromper)"); } },
+  { label: "↑", data: "\x1b[A", get aria() { return tr("Seta para cima"); } },
+  { label: "↓", data: "\x1b[B", get aria() { return tr("Seta para baixo"); } },
+  { label: "←", data: "\x1b[D", get aria() { return tr("Seta para a esquerda"); } },
+  { label: "→", data: "\x1b[C", get aria() { return tr("Seta para a direita"); } },
 ];
 
 // Fechamento adiado: no desenvolvimento o React monta a tela duas vezes seguidas
@@ -309,7 +307,7 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
           if (out.data) t.write(out.data);
           after = out.next;
           if (out.closed) {
-            finish(out.reason ?? "Sessão encerrada.");
+            finish(out.reason ?? tr("Sessão encerrada."));
             break;
           }
         } catch (e) {
@@ -347,7 +345,7 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
   return (
     <div className="space-y-2 pb-2">
       <Message tone="warning">
-        Os comandos rodam <b>de verdade</b> no PC. Fechar este pop-up encerra o terminal.
+        {tr("Os comandos rodam ")}<b>{tr("de verdade")}</b>{tr(" no PC. Fechar este pop-up encerra o terminal.")}
       </Message>
       <div
         className="relative h-[52dvh] min-h-64 overflow-hidden rounded-xl border border-border bg-[#0c0c0c] p-1.5"
@@ -360,7 +358,7 @@ function TerminalView({ token, onEnded }: { token: string; onEnded: (reason: str
           </div>
         )}
       </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="toolbar" aria-label="Teclas especiais">
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="toolbar" aria-label={tr("Teclas especiais")}>
         {KEYS.map((k) => (
           <button
             key={k.label}

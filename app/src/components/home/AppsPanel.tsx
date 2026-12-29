@@ -7,6 +7,7 @@ import { APP_CATEGORIES, type AppCategory, type InstalledApp } from "@/lib/types
 import { Empty, Message, Skeleton, cn } from "@/components/ui/primitives";
 import { AppCard } from "./AppCard";
 import { AppSheet } from "./AppSheet";
+import { tr } from "@/lib/i18n";
 
 const INITIAL_VISIBLE = 6;
 
@@ -21,7 +22,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
   useEffect(() => {
     getApps()
       .then(setApps)
-      .catch(() => setError("Falha ao carregar os programas."));
+      .catch(() => setError(tr("Falha ao carregar os programas.")));
   }, []);
 
   const categories = useMemo(
@@ -56,7 +57,7 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar programa…"
+            placeholder={tr("Buscar programa…")}
             maxLength={60}
             className="mb-3 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base outline-none placeholder:text-muted focus:border-accent"
           />
@@ -72,13 +73,13 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
                   filter === c ? "bg-accent text-white" : "bg-surface-2 text-muted hover:text-text",
                 )}
               >
-                {c === "all" ? "Todos" : CATEGORY_LABELS[c]}
+                {c === "all" ? tr("Todos") : CATEGORY_LABELS[c]}
               </button>
             ))}
           </div>
 
           {visible.length === 0 ? (
-            <Empty icon="apps">Nenhum programa com esse nome ou categoria.</Empty>
+            <Empty icon="apps">{tr("Nenhum programa com esse nome ou categoria.")}</Empty>
           ) : (
             <ul className="-mx-2">
               {visible.map((app) => (
@@ -93,12 +94,12 @@ export function AppsPanel({ onSuggestion }: { onSuggestion: (prompt: string) => 
               onClick={() => setExpanded((v) => !v)}
               className="mt-2 min-h-11 w-full text-center text-sm font-semibold text-accent hover:underline"
             >
-              {expanded ? "Mostrar menos" : `Ver todos (${filtered.length})`}
+              {expanded ? tr("Mostrar menos") : tr("Ver todos ({0})", filtered.length)}
             </button>
           )}
 
           <p className="mt-3 text-xs leading-snug text-muted">
-            Terminais (cmd, PowerShell, WSL…) não aparecem e não podem ser abertos.
+            {tr("Terminais (cmd, PowerShell, WSL…) não aparecem e não podem ser abertos.")}
           </p>
         </>
       )}

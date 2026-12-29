@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MARKDOWN_EXAMPLE, parsePlanMarkdown, type ImportedPlan } from "@/lib/planMarkdown";
+import { markdownExample, parsePlanMarkdown, type ImportedPlan } from "@/lib/planMarkdown";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button, Spinner, cn } from "@/components/ui/primitives";
 import { ErrorText } from "./antUi";
+import { tr } from "@/lib/i18n";
 
 const MAX_BYTES = 200_000;
 const STEP_MS = 300; // cada linha do carregamento fica visível antes da próxima
 
-const PARTS: [string, string][] = [
-  ["# Título", "o nome do plano."],
-  ["## Objetivo", "o que deve ficar pronto. É a única parte obrigatória."],
-  ["## Workers", "um por linha, nome: o que faz. Com (depois de: nome), ele só começa quando o outro encerrar."],
-  ["## Execução", "Repetir: quantas vezes. Terminar até: o horário."],
-  ["## Tarefas", "uma por linha, com @worker. Com (depende: T1), ela espera a T1."],
+const parts = (): [string, string][] => [
+  [tr("# Título"), tr("o nome do plano.")],
+  [tr("## Objetivo"), tr("o que deve ficar pronto. É a única parte obrigatória.")],
+  ["## Workers", tr("um por linha, nome: o que faz. Com (depois de: nome), ele só começa quando o outro encerrar.")],
+  [tr("## Execução"), tr("Repetir: quantas vezes. Terminar até: o horário.")],
+  [tr("## Tarefas"), tr("uma por linha, com @worker. Com (depende: T1), ela espera a T1.")],
 ];
 
 /** "Importar Markdown": explica o formato, lê o arquivo escolhido e entrega o plano que está nele. */
@@ -28,9 +29,9 @@ export function ImportButton({ maxTasks, onImport, className }: {
   return (
     <>
       <Button variant="outline" icon="upload" className={className} onClick={() => setOpen(true)}>
-        Importar Markdown
+        {tr("Importar Markdown")}
       </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Importar Markdown" icon="upload">
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr("Importar Markdown")} icon="upload">
         {open && (
           <Importer
             maxTasks={maxTasks}
@@ -52,42 +53,42 @@ function Importer({ maxTasks, onImport }: { maxTasks: number; onImport: (plan: I
 
   async function read(file: File) {
     setError(null);
-    if (!/\.(md|markdown|txt)$/i.test(file.name)) return setError("Escolha um arquivo .md, .markdown ou .txt.");
-    if (file.size > MAX_BYTES) return setError("Esse arquivo é grande demais. O limite é 200 KB.");
+    if (!/\.(md|markdown|txt)$/i.test(file.name)) return setError(tr("Escolha um arquivo .md, .markdown ou .txt."));
+    if (file.size > MAX_BYTES) return setError(tr("Esse arquivo é grande demais. O limite é 200 KB."));
     try {
       const plan = parsePlanMarkdown(await file.text(), file.name, maxTasks);
-      if (!plan.objective && !plan.tasks.length) return setError("Não achei texto nem tarefas nesse arquivo.");
+      if (!plan.objective && !plan.tasks.length) return setError(tr("Não achei texto nem tarefas nesse arquivo."));
       setFound({ file: file.name, plan });
     } catch {
-      setError("Não foi possível ler esse arquivo.");
+      setError(tr("Não foi possível ler esse arquivo."));
     }
   }
 
   if (found) return <Loading file={found.file} plan={found.plan} onDone={() => onImport(found.plan)} />;
   return (
     <div className="space-y-4 text-sm leading-relaxed">
-      <p className="text-muted">Escreva o plano num arquivo .md como este e ele preenche o formulário. Você revê tudo antes de criar.</p>
-      <pre className="overflow-x-auto rounded-xl bg-surface-2 p-3 text-xs whitespace-pre-wrap">{MARKDOWN_EXAMPLE}</pre>
+      <p className="text-muted">{tr("Escreva o plano num arquivo .md como este e ele preenche o formulário. Você revê tudo antes de criar.")}</p>
+      <pre className="overflow-x-auto rounded-xl bg-surface-2 p-3 text-xs whitespace-pre-wrap">{markdownExample()}</pre>
       <dl className="space-y-2">
-        {PARTS.map(([part, about]) => (
+        {parts().map(([part, about]) => (
           <div key={part}>
             <dt className="inline font-semibold">{part}: </dt>
             <dd className="inline text-muted">{about}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-muted">Um .md em outro formato também serve: o texto vira o objetivo e as caixinhas - [ ] viram tarefas.</p>
+      <p className="text-muted">{tr("Um .md em outro formato também serve: o texto vira o objetivo e as caixinhas - [ ] viram tarefas.")}</p>
       {error && <ErrorText>{error}</ErrorText>}
       <div className="sticky -bottom-5 -mb-5 grid grid-cols-2 gap-2 bg-surface pt-3 pb-5">
         <a
-          href={`data:text/markdown;charset=utf-8,${encodeURIComponent(MARKDOWN_EXAMPLE)}`}
-          download="plano.md"
+          href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdownExample())}`}
+          download={tr("plano.md")}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-2 text-sm font-semibold hover:bg-surface-2"
         >
-          <Icon name="doc" className="size-4" /> Baixar modelo
+          <Icon name="doc" className="size-4" />{tr(" Baixar modelo")}
         </a>
         <Button icon="folder" className="px-2" onClick={() => input.current?.click()}>
-          Escolher arquivo
+          {tr("Escolher arquivo")}
         </Button>
       </div>
       <input
@@ -105,19 +106,19 @@ function Importer({ maxTasks, onImport }: { maxTasks: number; onImport: (plan: I
   );
 }
 
-const count = (n: number, one: string, many: string) => (n === 0 ? "não veio no arquivo" : `${n} ${n === 1 ? one : many}`);
+const count = (n: number, one: string, many: string) => (n === 0 ? tr("não veio no arquivo") : `${n} ${n === 1 ? one : many}`);
 
 /** Mostra o que está entrando no formulário. Fechar o pop-up no meio cancela. */
 function Loading({ file, plan, onDone }: { file: string; plan: ImportedPlan; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const done = useRef(onDone);
-  const run = [plan.repeat && plan.repeat > 1 ? `${plan.repeat} vezes` : "", plan.endTime ? `até ${plan.endTime}` : ""].filter(Boolean).join(", ");
+  const run = [plan.repeat && plan.repeat > 1 ? tr("{0} vezes", plan.repeat) : "", plan.endTime ? tr("até {0}", plan.endTime) : ""].filter(Boolean).join(", ");
   const rows: [string, string][] = [
-    ["Nome", plan.name],
-    ["Objetivo", plan.objective ? plan.objective.split("\n")[0] : "não veio no arquivo"],
-    ["Workers", count(plan.workers.length, "worker", "workers")],
-    ["Tarefas", count(plan.tasks.length, "tarefa", "tarefas")],
-    ...(run ? [["Execução", run] as [string, string]] : []),
+    [tr("Nome"), plan.name],
+    [tr("Objetivo"), plan.objective ? plan.objective.split("\n")[0] : tr("não veio no arquivo")],
+    [tr("Workers"), count(plan.workers.length, tr("worker"), tr("workers"))],
+    [tr("Tarefas"), count(plan.tasks.length, tr("tarefa"), tr("tarefas"))],
+    ...(run ? [[tr("Execução"), run] as [string, string]] : []),
   ];
   const last = rows.length;
 
@@ -129,7 +130,7 @@ function Loading({ file, plan, onDone }: { file: string; plan: ImportedPlan; onD
   return (
     <div className="space-y-4 py-2">
       <p role="status" className="flex items-center gap-2.5 text-base font-semibold">
-        <Spinner className="size-5 text-accent" /> Importando o plano
+        <Spinner className="size-5 text-accent" />{tr(" Importando o plano")}
       </p>
       <p className="truncate text-sm text-muted">{file}</p>
       <ul className="space-y-2.5 text-sm">

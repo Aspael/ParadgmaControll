@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { AlertLevel } from "@/lib/types";
 import { Icon, type IconName } from "./Icon";
+import { tr } from "@/lib/i18n";
 
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -167,7 +168,7 @@ export function LevelTag({ level }: { level: AlertLevel }) {
   return (
     <span className={cn("inline-flex items-center gap-1 text-xs font-semibold", LEVEL_TEXT[level])}>
       <Icon name="alert" className="size-3.5" />
-      {level === "critical" ? "Crítico" : "Alto"}
+      {level === "critical" ? tr("Crítico") : tr("Alto")}
     </span>
   );
 }

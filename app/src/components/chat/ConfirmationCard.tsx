@@ -5,15 +5,16 @@ import { cleanText } from "@/lib/sanitize";
 import type { Confirmation, RiskLevel } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Button, cn } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 export type ConfirmationState = "pending" | "approved" | "denied" | "expired";
 
 const RISK_LABEL: Record<RiskLevel, string> = {
-  read: "Leitura",
-  low: "Risco baixo",
-  medium: "Risco médio",
-  high: "Risco alto",
-  critical: "Crítico",
+  get read() { return tr("Leitura"); },
+  get low() { return tr("Risco baixo"); },
+  get medium() { return tr("Risco médio"); },
+  get high() { return tr("Risco alto"); },
+  get critical() { return tr("Crítico"); },
 };
 
 function secondsLeft(expiresAt: string) {
@@ -53,7 +54,7 @@ export function ConfirmationCard({
       <div className="mb-2 flex items-center justify-between gap-2 text-xs">
         <span className={cn("flex items-center gap-1.5 font-semibold", high ? "text-critical" : "text-warning")}>
           <Icon name="shield" className="size-3.5" />
-          Confirmação necessária · {RISK_LABEL[confirmation.risk]}
+          {tr("Confirmação necessária · {0}", RISK_LABEL[confirmation.risk])}
         </span>
         {state === "pending" && (
           <span className="tabular-nums text-muted">
@@ -76,15 +77,15 @@ export function ConfirmationCard({
       {state === "pending" ? (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Button variant="outline" onClick={() => onDecide(false)}>
-            <Icon name="x" className="size-4" /> Negar
+            <Icon name="x" className="size-4" />{tr(" Negar")}
           </Button>
           <Button variant={high ? "danger" : "primary"} onClick={() => onDecide(true)}>
-            <Icon name="check" className="size-4" /> Aprovar
+            <Icon name="check" className="size-4" />{tr(" Aprovar")}
           </Button>
         </div>
       ) : (
         <p className={cn("mt-2 text-xs font-medium", state === "approved" ? "text-ok" : "text-muted")}>
-          {state === "approved" ? "Aprovado" : state === "expired" ? "Expirou — negado" : "Negado"}
+          {state === "approved" ? tr("Aprovado") : state === "expired" ? tr("Expirou — negado") : tr("Negado")}
         </p>
       )}
     </div>

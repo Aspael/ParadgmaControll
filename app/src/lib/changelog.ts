@@ -1,4 +1,5 @@
-// Novidades de cada versão. A fonte é o CHANGELOG.md da raiz do projeto.
+import { tr, type Language } from "./i18n";
+// Novidades de cada versão. A fonte é o CHANGELOG.md (e o CHANGELOG.en.md) da raiz do projeto.
 
 export type ReleaseNotes = {
   version: string;
@@ -28,8 +29,9 @@ export function parseChangelog(markdown: string): ReleaseNotes[] {
   return releases;
 }
 
-export async function getChangelog(): Promise<ReleaseNotes[]> {
-  const response = await fetch("/changelog.json");
-  if (!response.ok) throw new Error("Não foi possível carregar as novidades.");
+/** Em espanhol vale a lista em inglês: não há um CHANGELOG em espanhol. */
+export async function getChangelog(language: Language): Promise<ReleaseNotes[]> {
+  const response = await fetch(language === "pt" ? "/changelog.json" : "/changelog.en.json");
+  if (!response.ok) throw new Error(tr("Não foi possível carregar as novidades."));
   return response.json();
 }

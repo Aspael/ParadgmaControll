@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Ponte do painel do PC (Paradgma.exe / `paradgma desktop`).
 // As ações são funções Python expostas só para a janela do painel pelo pywebview
 // (window.pywebview.api). No celular ou num navegador comum, elas não existem.
@@ -18,6 +19,7 @@ export type DesktopStatus = {
   pairingMinutes: number;
   autostart: { supported: boolean; enabled: boolean };
   theme: string;
+  language: string;
   updateCheck: boolean;
 };
 
@@ -105,6 +107,7 @@ export type DesktopApi = {
   save_ai_key(provider: string, key: string): Promise<{ restartNeeded: boolean }>;
   set_autostart(on: boolean): Promise<boolean>;
   set_theme(theme: string): Promise<void>;
+  set_language(language: string): Promise<void>;
   server_start(): Promise<ServerState>;
   server_stop(): Promise<ServerState>;
   server_restart(): Promise<ServerState>;
@@ -137,7 +140,7 @@ export function waitForDesktopApi(timeoutMs = 4000): Promise<DesktopApi | null> 
 /** Mensagem legível de um erro vindo do Python (PanelError) ou do JavaScript. */
 export function errorMessage(err: unknown): string {
   if (err && typeof err === "object" && "message" in err && typeof err.message === "string") return err.message;
-  return String(err || "Algo deu errado.");
+  return String(err || tr("Algo deu errado."));
 }
 
 export function formatCode(code: string) {
@@ -156,11 +159,11 @@ export function formatCountdown(seconds: number) {
 
 export function timeAgo(iso: string, nowMs: number) {
   const seconds = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000));
-  if (seconds < 60) return "agora";
+  if (seconds < 60) return tr("agora");
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `há ${minutes} min`;
+  if (minutes < 60) return tr("há {0} min", minutes);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `há ${hours} h`;
+  if (hours < 24) return tr("há {0} h", hours);
   const days = Math.floor(hours / 24);
-  return `há ${days} ${days === 1 ? "dia" : "dias"}`;
+  return tr("há {0} {1}", days, days === 1 ? tr("dia") : tr("dias"));
 }

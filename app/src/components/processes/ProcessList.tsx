@@ -7,6 +7,7 @@ import type { ProcessInfo } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmSheet } from "@/components/ui/Sheet";
 import { LevelTag, Message, Meter, Skeleton } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 function level(cpu: number) {
   return cpu > 50 ? "critical" : cpu > 20 ? "warning" : "ok";
@@ -23,7 +24,7 @@ export function ProcessList() {
   useEffect(() => {
     getProcesses()
       .then((list) => setProcesses([...list].sort((a, b) => b.cpuPercent - a.cpuPercent)))
-      .catch(() => setError("Falha ao carregar os processos."));
+      .catch(() => setError(tr("Falha ao carregar os processos.")));
   }, []);
 
   async function confirmStop() {
@@ -33,9 +34,9 @@ export function ProcessList() {
     try {
       await stopProcess(target.pid);
       setProcesses((list) => list?.filter((p) => p.pid !== target.pid) ?? null);
-      setNotice({ text: `${cleanText(target.name, 60)} foi parado.`, ok: true });
+      setNotice({ text: tr("{0} foi parado.", cleanText(target.name, 60)), ok: true });
     } catch (err) {
-      setNotice({ text: err instanceof Error ? err.message : "Não foi possível parar.", ok: false });
+      setNotice({ text: err instanceof Error ? err.message : tr("Não foi possível parar."), ok: false });
     } finally {
       setStopping(false);
       setToStop(null);
@@ -73,18 +74,18 @@ export function ProcessList() {
                   <span className="truncate text-sm font-medium">{name}</span>
                   <span className="flex shrink-0 items-center gap-2">
                     <LevelTag level={lv} />
-                    <b className="text-sm tabular-nums">{p.cpuPercent.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</b>
+                    <b className="text-sm tabular-nums">{p.cpuPercent.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</b>
                   </span>
                 </div>
-                <Meter value={p.cpuPercent} level={lv} label={`CPU de ${name}`} />
+                <Meter value={p.cpuPercent} level={lv} label={tr("CPU de {0}", name)} />
                 <p className="mt-1 text-xs text-muted">
-                  PID {p.pid} · {p.memoryMb.toLocaleString("pt-BR")} MB
+                  PID {p.pid} · {p.memoryMb.toLocaleString(locale())} MB
                 </p>
               </div>
               {p.protected ? (
-                <span className="flex w-16 shrink-0 flex-col items-center gap-0.5 text-xs text-muted" title="Processo do sistema: não pode ser parado">
+                <span className="flex w-16 shrink-0 flex-col items-center gap-0.5 text-xs text-muted" title={tr("Processo do sistema: não pode ser parado")}>
                   <Icon name="shield" className="size-4" />
-                  protegido
+                  {tr("protegido")}
                 </span>
               ) : (
                 <button
@@ -93,7 +94,7 @@ export function ProcessList() {
                   className="flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-border text-xs font-semibold text-accent transition-colors hover:border-accent"
                 >
                   <Icon name="stop" className="size-4" />
-                  Parar
+                  {tr("Parar")}
                 </button>
               )}
             </li>
@@ -103,18 +104,17 @@ export function ProcessList() {
 
       <ConfirmSheet
         open={toStop !== null}
-        title="Deseja realmente parar?"
+        title={tr("Deseja realmente parar?")}
         danger
         busy={stopping}
-        confirmLabel="Sim, parar"
-        cancelLabel="Não"
+        confirmLabel={tr("Sim, parar")}
+        cancelLabel={tr("Não")}
         onCancel={() => setToStop(null)}
         onConfirm={confirmStop}
         message={
           toStop && (
             <>
-              O processo <span className="font-mono font-medium text-text">{cleanText(toStop.name, 60)}</span> (PID{" "}
-              {toStop.pid}) será encerrado. Trabalho não salvo nele pode ser perdido.
+              {tr("O processo ")}<span className="font-mono font-medium text-text">{cleanText(toStop.name, 60)}</span>{tr(" (PID {0}) será encerrado. Trabalho não salvo nele pode ser perdido.", toStop.pid)}
             </>
           )
         }

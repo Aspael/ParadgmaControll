@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, cn, Message, Spinner } from "@/components/ui/primitives";
 import type { PanelContext } from "./DesktopPanel";
 import { Card, CopyButton } from "./sections";
+import { tr } from "@/lib/i18n";
 
 const FIELD =
   "mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none placeholder:text-muted focus:border-accent";
@@ -23,7 +24,7 @@ export function ConnectionCards({ ctx }: { ctx: PanelContext }) {
     api
       .connection()
       .then((c) => alive && setInfo(c))
-      .catch((err) => alive && setFailed(err instanceof Error ? err.message : "Não foi possível ler a conexão."));
+      .catch((err) => alive && setFailed(err instanceof Error ? err.message : tr("Não foi possível ler a conexão.")));
     return () => {
       alive = false;
     };
@@ -70,86 +71,85 @@ function ConnectionCard({ ctx, info, save }: CardProps) {
     e.preventDefault();
     if (!mode) return;
     setBusy(true);
-    await save(() => api.set_connection(mode, url, ip, gateway), "Conexão salva.");
+    await save(() => api.set_connection(mode, url, ip, gateway), tr("Conexão salva."));
     setBusy(false);
   };
 
   return (
     <Card
-      title="Conexão"
+      title={tr("Conexão")}
       icon="plug"
       info={
         <>
-          <p>É o caminho do celular até este PC. Nos dois casos, nenhuma porta é aberta no roteador.</p>
+          <p>{tr("É o caminho do celular até este PC. Nos dois casos, nenhuma porta é aberta no roteador.")}</p>
           <p>
-            <b className="text-text">Tailscale:</b> pronto em alguns minutos, com uma conta gratuita no PC e no celular.
+            <b className="text-text">Tailscale:</b>{tr(" pronto em alguns minutos, com uma conta gratuita no PC e no celular.")}
           </p>
           <p>
-            <b className="text-text">VPS própria:</b> usa um servidor e um domínio seus, com WireGuard e Caddy. A montagem é
-            mais longa e está no guia.
+            <b className="text-text">{tr("VPS própria:")}</b>{tr(" usa um servidor e um domínio seus, com WireGuard e Caddy. A montagem é mais longa e está no guia.")}
           </p>
-          <p>Os aparelhos pareados precisam parear de novo quando o endereço muda.</p>
+          <p>{tr("Os aparelhos pareados precisam parear de novo quando o endereço muda.")}</p>
         </>
       }
     >
       <form onSubmit={submit}>
         {!current && (
           <p className="mb-3 text-sm text-muted">
-            O modo atual é &quot;{info.mode}&quot;, escolhido no config.toml. Você pode trocar por um destes:
+            {tr("O modo atual é \"{0}\", escolhido no config.toml. Você pode trocar por um destes:", info.mode)}
           </p>
         )}
-        <div role="radiogroup" aria-label="Conexão" className="grid gap-3 sm:grid-cols-2">
+        <div role="radiogroup" aria-label={tr("Conexão")} className="grid gap-3 sm:grid-cols-2">
           <Option icon="globe" title="Tailscale" selected={mode === "tailscale"} onClick={() => setMode("tailscale")}>
-            Recomendado. O mais simples.
+            {tr("Recomendado. O mais simples.")}
           </Option>
-          <Option icon="server" title="VPS própria" selected={mode === "vps"} onClick={() => setMode("vps")}>
-            Um servidor seu, com WireGuard.
+          <Option icon="server" title={tr("VPS própria")} selected={mode === "vps"} onClick={() => setMode("vps")}>
+            {tr("Um servidor seu, com WireGuard.")}
           </Option>
         </div>
 
         {mode === "vps" && (
           <div className="mt-4 space-y-4">
             <label className="block text-sm font-medium">
-              Endereço da VPS
+              {tr("Endereço da VPS")}
               <input
                 required
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://paradgma.exemplo.com"
+                placeholder={tr("https://paradgma.exemplo.com")}
                 spellCheck={false}
                 className={FIELD}
               />
             </label>
             <details>
-              <summary className="cursor-pointer text-sm font-semibold text-accent">Endereços da VPN e firewall</summary>
+              <summary className="cursor-pointer text-sm font-semibold text-accent">{tr("Endereços da VPN e firewall")}</summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm font-medium">
-                  IP deste PC na VPN
+                  {tr("IP deste PC na VPN")}
                   <input required value={ip} onChange={(e) => setIp(e.target.value)} className={FIELD} />
                 </label>
                 <label className="block text-sm font-medium">
-                  IP da VPS na VPN
+                  {tr("IP da VPS na VPN")}
                   <input required value={gateway} onChange={(e) => setGateway(e.target.value)} className={FIELD} />
                 </label>
               </div>
               <p className="mt-3 text-sm text-muted">
-                Libere a VPS no firewall, no PowerShell como administrador. O comando usa os endereços já salvos:
+                {tr("Libere a VPS no firewall, no PowerShell como administrador. O comando usa os endereços já salvos:")}
               </p>
               <pre className="mt-2 mb-2 rounded-xl bg-surface-2 p-3 font-mono text-xs break-all whitespace-pre-wrap">
                 {info.firewallCommand}
               </pre>
-              <CopyButton text={info.firewallCommand} ctx={ctx} label="Copiar comando" />
+              <CopyButton text={info.firewallCommand} ctx={ctx} label={tr("Copiar comando")} />
             </details>
           </div>
         )}
 
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" icon="check" disabled={busy || !changed}>
-            {busy ? <Spinner /> : "Salvar conexão"}
+            {busy ? <Spinner /> : tr("Salvar conexão")}
           </Button>
           {mode === "vps" && (
             <Button variant="outline" icon="doc" onClick={() => void api.open_url(guide)}>
-              Abrir o guia da VPS
+              {tr("Abrir o guia da VPS")}
             </Button>
           )}
         </div>
@@ -194,19 +194,17 @@ function NtfyCard({ ctx, info, save }: CardProps) {
 
   return (
     <Card
-      title="Avisos no celular"
+      title={tr("Avisos no celular")}
       icon="phone"
       info={
         <>
           <p>
-            O Paradgma avisa quando um plano do modo Ant espera aprovação, termina ou para, e quando um aparelho novo é
-            pareado.
+            {tr("O Paradgma avisa quando um plano do modo Ant espera aprovação, termina ou para, e quando um aparelho novo é pareado.")}
           </p>
           <p>
-            Os avisos passam pelo ntfy: use o que vem com a VPS ou outro servidor. Funciona também com o Tailscale. Para
-            desligar, apague o endereço e salve.
+            {tr("Os avisos passam pelo ntfy: use o que vem com a VPS ou outro servidor. Funciona também com o Tailscale. Para desligar, apague o endereço e salve.")}
           </p>
-          <p>O token fica no seu usuário do Windows, nunca no config.toml, e não é mostrado de volta.</p>
+          <p>{tr("O token fica no seu usuário do Windows, nunca no config.toml, e não é mostrado de volta.")}</p>
         </>
       }
     >
@@ -214,36 +212,36 @@ function NtfyCard({ ctx, info, save }: CardProps) {
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          await save(() => api.save_ntfy(url, token), url.trim() ? "Avisos salvos." : "Avisos desligados.");
+          await save(() => api.save_ntfy(url, token), url.trim() ? tr("Avisos salvos.") : tr("Avisos desligados."));
           setBusy(false);
         }}
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm font-medium">
-            Servidor e tópico do ntfy
+            {tr("Servidor e tópico do ntfy")}
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://ntfy.exemplo.com/paradgma"
+              placeholder={tr("https://ntfy.exemplo.com/paradgma")}
               spellCheck={false}
               className={FIELD}
             />
           </label>
           <label className="block text-sm font-medium">
-            Token {info.ntfyToken && <span className="text-ok">· já guardado</span>}
+            Token {info.ntfyToken && <span className="text-ok">{tr("· já guardado")}</span>}
             <input
               type="password"
               autoComplete="off"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder={info.ntfyToken ? "Cole outro para trocar" : "tk_…"}
+              placeholder={info.ntfyToken ? tr("Cole outro para trocar") : "tk_…"}
               className={FIELD}
             />
           </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" icon="check" disabled={busy || (url === info.ntfyUrl && !token)}>
-            {busy ? <Spinner /> : "Salvar avisos"}
+            {busy ? <Spinner /> : tr("Salvar avisos")}
           </Button>
           {info.ntfyUrl && (
             <Button
@@ -252,11 +250,11 @@ function NtfyCard({ ctx, info, save }: CardProps) {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                await run(() => api.ntfy_test(), "Aviso enviado. Veja o celular.");
+                await run(() => api.ntfy_test(), tr("Aviso enviado. Veja o celular."));
                 setBusy(false);
               }}
             >
-              Enviar aviso de teste
+              {tr("Enviar aviso de teste")}
             </Button>
           )}
         </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 import { Button, cn } from "./primitives";
+import { tr } from "@/lib/i18n";
 
 /**
  * Pop-up baseado em <dialog> nativo: foco preso dentro dele, Esc fecha, fundo escurecido.
@@ -74,7 +75,7 @@ export function Sheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr("Fechar")}
             className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-text"
           >
             <Icon name="x" className="size-5" />
@@ -93,8 +94,8 @@ export function ConfirmSheet({
   open,
   title,
   message,
-  confirmLabel = "Sim",
-  cancelLabel = "Não",
+  confirmLabel = tr("Sim"),
+  cancelLabel = tr("Não"),
   danger = false,
   busy = false,
   onConfirm,
@@ -118,7 +119,7 @@ export function ConfirmSheet({
           {cancelLabel}
         </Button>
         <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={busy}>
-          {busy ? "Aguarde…" : confirmLabel}
+          {busy ? tr("Aguarde…") : confirmLabel}
         </Button>
       </div>
     </Sheet>

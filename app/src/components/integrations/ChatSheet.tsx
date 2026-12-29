@@ -8,12 +8,13 @@ import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { ChangesCard, type Changes } from "./ChangesCard";
 import { Message, Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 const LEVEL: Record<ChatLevel, string> = {
-  read: "Só leitura",
-  edit: "Editar arquivos",
-  commands: "Arquivos e comandos",
-  full: "Acesso completo ao PC",
+  get read() { return tr("Só leitura"); },
+  get edit() { return tr("Editar arquivos"); },
+  get commands() { return tr("Arquivos e comandos"); },
+  get full() { return tr("Acesso completo ao PC"); },
 };
 
 type Item =
@@ -56,7 +57,7 @@ function buildView(events: ChatEvent[]): View {
     } else if (e.type === "tool.result") {
       const tool = tools.get(e.id);
       if (tool) Object.assign(tool, { ok: e.ok, output: e.output });
-    } else if (e.type === "tool.denied") view.items.push({ kind: "note", text: `${e.name} foi negado: o nível atual não permite.` });
+    } else if (e.type === "tool.denied") view.items.push({ kind: "note", text: tr("{0} foi negado: o nível atual não permite.", e.name) });
     else if (e.type === "changes") {
       const item: Changes = { turn: e.turn, total: e.total, commands: e.commands, files: e.files, reverted: [], failed: {} };
       changes.set(e.turn, item);
@@ -68,7 +69,7 @@ function buildView(events: ChatEvent[]): View {
         item.failed = Object.fromEntries(e.failed.map((f) => [f.index, f.reason]));
       }
     } else if (e.type === "error") view.items.push({ kind: "error", text: e.text });
-    else if (e.type === "turn.end" && e.stopped) view.items.push({ kind: "note", text: "Resposta interrompida." });
+    else if (e.type === "turn.end" && e.stopped) view.items.push({ kind: "note", text: tr("Resposta interrompida.") });
   }
   return view;
 }
@@ -78,7 +79,7 @@ const message = (e: unknown, fallback: string) => (e instanceof Error && !(e ins
 /** Chat com um programa de IA do PC: os eventos chegam no mesmo formato para todos. */
 export function ChatSheet({ id, name, onClose }: { id: IntegrationId | null; name: string; onClose: () => void }) {
   return (
-    <Sheet open={id !== null} onClose={onClose} title={`Chat com ${name}`} icon="chat" className="sm:max-w-2xl" bodyClassName="px-4">
+    <Sheet open={id !== null} onClose={onClose} title={tr("Chat com {0}", name)} icon="chat" className="sm:max-w-2xl" bodyClassName="px-4">
       {id && <Gate key={id} id={id} name={name} />}
     </Sheet>
   );
@@ -94,7 +95,7 @@ function Gate({ id, name }: { id: IntegrationId; name: string }) {
   useEffect(() => {
     let alive = true;
     const load = granted ? getChatOptions(id).then((o) => alive && setOptions(o)) : getAccess().then((a) => alive && setAccess(a));
-    load.catch((e) => alive && setError(message(e, "Não foi possível falar com o PC.")));
+    load.catch((e) => alive && setError(message(e, tr("Não foi possível falar com o PC."))));
     return () => {
       alive = false;
     };
@@ -140,7 +141,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           if (abort.signal.aborted) return;
           if (!(e instanceof TypeError)) {
             setBusy(false);
-            return setError(message(e, "A conversa parou."));
+            return setError(message(e, tr("A conversa parou.")));
           }
           setConnected(false); // rede caiu: a resposta segue no PC, tenta de novo
           await new Promise((r) => setTimeout(r, 2000));
@@ -167,7 +168,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
       setTurn((n) => n + 1);
     } catch (err) {
       setBusy(false);
-      setError(message(err, "Não foi possível falar com o PC."));
+      setError(message(err, tr("Não foi possível falar com o PC.")));
     }
   }
 
@@ -178,7 +179,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
       await revertChat(id, chat, changes.turn, files);
       setTurn((n) => n + 1);
     } catch (err) {
-      setError(message(err, "Não foi possível falar com o PC."));
+      setError(message(err, tr("Não foi possível falar com o PC.")));
     }
   }
 
@@ -199,21 +200,21 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           <p className="flex min-w-0 items-center gap-2 font-medium" role="status">
             <span className={cn("size-2 shrink-0 rounded-full", !connected ? "bg-muted" : busy ? "bg-accent" : "bg-ok")} aria-hidden />
             <span className="truncate">
-              {!connected ? "Reconectando" : busy ? "Respondendo" : "Conectado"}
+              {!connected ? tr("Reconectando") : busy ? tr("Respondendo") : tr("Conectado")}
               {view.model && <span className="font-mono font-normal text-muted"> · {view.model}</span>}
             </span>
           </p>
           {chat && !busy && (
             <button type="button" onClick={restart} className="-my-1 min-h-9 shrink-0 px-1 text-sm font-semibold text-accent">
-              Nova conversa
+              {tr("Nova conversa")}
             </button>
           )}
         </div>
         <div className="grid grid-cols-3 gap-2">
           <label className="text-muted">
-            Modelo
+            {tr("Modelo")}
             <select value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} className={select}>
-              {id !== "ollama" && <option value="">Padrão</option>}
+              {id !== "ollama" && <option value="">{tr("Padrão")}</option>}
               {options.models.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -222,7 +223,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             </select>
           </label>
           <label className="text-muted">
-            Permissão
+            {tr("Permissão")}
             <select value={level} onChange={(e) => setLevel(e.target.value as ChatLevel)} disabled={busy} className={select}>
               {options.levels.map((l) => (
                 <option key={l} value={l}>
@@ -233,7 +234,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           </label>
           {id !== "ollama" && (
             <label className="text-muted">
-              Pasta
+              {tr("Pasta")}
               <select value={folder} onChange={(e) => setFolder(e.target.value)} disabled={chat !== null} className={select}>
                 {options.folders.map((f) => (
                   <option key={f} value={f}>
@@ -246,23 +247,21 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
         </div>
         {level === "full" && (
           <p role="status" className="leading-relaxed text-critical">
-            A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. O que ela fizer por
-            comandos fora da pasta não dá para reverter.
+            {tr("A IA pode ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. O que ela fizer por comandos fora da pasta não dá para reverter.")}
           </p>
         )}
-        {chat && session && <p className="truncate font-mono text-xs text-muted">Sessão {session}</p>}
+        {chat && session && <p className="truncate font-mono text-xs text-muted">{tr("Sessão {0}", session)}</p>}
       </header>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto" aria-live="polite">
         {view.items.length === 0 && (
           <p className="py-6 text-center text-sm leading-relaxed text-muted">
             {id === "ollama"
-              ? "O modelo roda no seu PC e pode consultar o uso, os processos e os programas dele."
-              : "Peça algo sobre os arquivos da pasta escolhida."}
+              ? tr("O modelo roda no seu PC e pode consultar o uso, os processos e os programas dele.")
+              : tr("Peça algo sobre os arquivos da pasta escolhida.")}
             {options.commandsLocked && (
               <span className="mt-2 block text-xs">
-                A IA só alcança a pasta escolhida. Para liberar o PC inteiro, ligue Acesso completo da IA no painel do PC, em
-                Configuração.
+                {tr("A IA só alcança a pasta escolhida. Para liberar o PC inteiro, ligue Acesso completo da IA no painel do PC, em Configuração.")}
               </span>
             )}
           </p>
@@ -292,7 +291,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
             </p>
           ) : (
             <div key={i} className={cn(item.kind === "user" && "ml-8 rounded-2xl rounded-br-md bg-accent/12 px-3 py-2")}>
-              <p className="text-xs font-semibold text-muted">{item.kind === "user" ? "Você" : name}</p>
+              <p className="text-xs font-semibold text-muted">{item.kind === "user" ? tr("Você") : name}</p>
               <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{item.text}</p>
             </div>
           ),
@@ -309,15 +308,15 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           onChange={(e) => setText(e.target.value)}
           rows={2}
           maxLength={8000}
-          aria-label="Mensagem"
-          placeholder={`Mensagem para ${name}`}
+          aria-label={tr("Mensagem")}
+          placeholder={tr("Mensagem para {0}", name)}
           className="min-h-12 min-w-0 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2 text-base outline-none focus:border-accent"
         />
         {busy && chat ? (
           <button
             type="button"
-            onClick={() => void stopChat(id, chat).catch(() => setError("Não foi possível parar."))}
-            aria-label="Parar"
+            onClick={() => void stopChat(id, chat).catch(() => setError(tr("Não foi possível parar.")))}
+            aria-label={tr("Parar")}
             className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-critical text-critical"
           >
             <Icon name="stop" className="size-5" />
@@ -326,7 +325,7 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
           <button
             type="submit"
             disabled={busy || !text.trim()}
-            aria-label="Enviar"
+            aria-label={tr("Enviar")}
             className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
           >
             <Icon name="send" className="size-5" />
@@ -340,13 +339,13 @@ function Conversation({ id, name, options }: { id: IntegrationId; name: string; 
 function Usage({ usage }: { usage: NonNullable<View["usage"]> }) {
   const parts: string[] = [];
   if (usage.used) {
-    const used = `${usage.used.toLocaleString("pt-BR")} tokens de contexto`;
+    const used = tr("{0} tokens de contexto", usage.used.toLocaleString(locale()));
     parts.push(usage.limit ? `${used} (${Math.round((usage.used / usage.limit) * 100)}%)` : used);
   }
-  if (usage.costKind === "local") parts.push("sem custo");
+  if (usage.costKind === "local") parts.push(tr("sem custo"));
   else if (usage.cost !== null)
     parts.push(
-      `${usage.cost.toLocaleString("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 4 })}${usage.costKind === "estimated" ? " (preço de API)" : ""}`,
+      `${usage.cost.toLocaleString(locale(), { style: "currency", currency: "USD", maximumFractionDigits: 4 })}${usage.costKind === "estimated" ? tr(" (preço de API)") : ""}`,
     );
   return <p className="text-xs text-muted">{parts.join(" · ")}</p>;
 }

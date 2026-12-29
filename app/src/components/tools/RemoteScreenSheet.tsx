@@ -6,6 +6,7 @@ import type { ScreenMessage, ScreenViewer } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Spinner, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 const FRAME_PAUSE_MS = 400;   // pausa entre um quadro e o próximo
 const SESSION_POLL_MS = 1500; // quem está vendo + mensagens novas
@@ -17,7 +18,7 @@ const SESSION_POLL_MS = 1500; // quem está vendo + mensagens novas
  */
 export function RemoteScreenSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Tela do PC" icon="monitor" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
+    <Sheet open={open} onClose={onClose} title={tr("Tela do PC")} icon="monitor" className="sm:max-w-3xl" bodyClassName="px-3 sm:px-5">
       {open && <RemoteScreen />}
     </Sheet>
   );
@@ -97,7 +98,7 @@ function RemoteScreen() {
       setMessages((prev) => (prev.some((p) => p.id === msg.id) ? prev : [...prev, msg]));
       setText("");
     } catch (err) {
-      setChatError(err instanceof Error ? err.message : "Não foi possível enviar.");
+      setChatError(err instanceof Error ? err.message : tr("Não foi possível enviar."));
     } finally {
       setSending(false);
     }
@@ -114,8 +115,7 @@ function RemoteScreen() {
       <p className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-2 text-xs text-text">
         <Icon name="eye" className="size-4 shrink-0 text-accent" />
         <span>
-          <span className="font-semibold">Somente visualização.</span> Você não controla o PC; enquanto vê, o PC
-          mostra um aviso na tela.
+          <span className="font-semibold">{tr("Somente visualização.")}</span>{tr(" Você não controla o PC; enquanto vê, o PC mostra um aviso na tela.")}
         </span>
       </p>
 
@@ -128,7 +128,7 @@ function RemoteScreen() {
             {/* eslint-disable-next-line @next/next/no-img-element -- quadro ao vivo servido pela API */}
             <img
               src={src}
-              alt="Tela do PC ao vivo"
+              alt={tr("Tela do PC ao vivo")}
               className={cn("block h-auto w-full object-contain", !loaded && "aspect-video")}
               onLoad={() => {
                 setLoaded(true);
@@ -148,18 +148,18 @@ function RemoteScreen() {
           </>
         ) : (
           <div className="grid aspect-video place-items-center bg-surface-2 text-sm text-muted">
-            Tela simulada (modo demonstração)
+            {tr("Tela simulada (modo demonstração)")}
           </div>
         )}
         <span className="absolute top-2 left-2 flex items-center gap-1.5 rounded-lg bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
           <span className={cn("size-1.5 rounded-full", frameError ? "bg-warning" : "bg-accent")} />
-          {frameError ? "Reconectando" : "Ao vivo"}
+          {frameError ? tr("Reconectando") : tr("Ao vivo")}
         </span>
         {src && (
           <button
             type="button"
             onClick={fullscreen}
-            aria-label="Tela cheia"
+            aria-label={tr("Tela cheia")}
             className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-xl bg-black/75 text-white"
           >
             <Icon name="expand" className="size-4" />
@@ -167,22 +167,22 @@ function RemoteScreen() {
         )}
       </div>
 
-      <section aria-label="Chat" className="rounded-2xl border border-border bg-surface-2">
+      <section aria-label={tr("Chat")} className="rounded-2xl border border-border bg-surface-2">
         <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-            <Icon name="chat" className="size-4 text-accent" /> Chat
+            <Icon name="chat" className="size-4 text-accent" />{tr(" Chat")}
           </h3>
           <span className="truncate text-xs text-muted">
             {others.length === 0
-              ? "Só você está vendo"
-              : `Vendo também: ${others.map((v) => v.name).join(", ")}`}
+              ? tr("Só você está vendo")
+              : tr("Vendo também: {0}", others.map((v) => v.name).join(", "))}
           </span>
         </header>
 
         <ol className="max-h-48 space-y-2 overflow-y-auto px-3 py-2" aria-live="polite">
           {messages.length === 0 && (
             <li className="py-3 text-center text-xs text-muted">
-              Mensagens aparecem numa janela de chat no PC (quem estiver nele pode responder) e nos aparelhos que estão vendo a tela.
+              {tr("Mensagens aparecem numa janela de chat no PC (quem estiver nele pode responder) e nos aparelhos que estão vendo a tela.")}
             </li>
           )}
           {messages.map((m) => (
@@ -197,7 +197,7 @@ function RemoteScreen() {
                 {m.text}
               </p>
               <time className="px-1 text-xs text-muted" dateTime={m.sentAt}>
-                {new Date(m.sentAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(m.sentAt).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}
               </time>
             </li>
           ))}
@@ -209,14 +209,14 @@ function RemoteScreen() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={500}
-            placeholder="Mensagem…"
-            aria-label="Mensagem"
+            placeholder={tr("Mensagem…")}
+            aria-label={tr("Mensagem")}
             className="min-w-0 flex-1 min-h-11 rounded-xl border border-border bg-surface px-3 text-base outline-none focus:border-accent"
           />
           <button
             type="submit"
             disabled={!text.trim() || sending}
-            aria-label="Enviar"
+            aria-label={tr("Enviar")}
             className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white disabled:opacity-50"
           >
             {sending ? <Spinner className="size-4" /> : <Icon name="send" className="size-4" />}

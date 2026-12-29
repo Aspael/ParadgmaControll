@@ -1,5 +1,6 @@
 // Modo Ant: chamadas à API e a simulação do modo demonstração.
 
+import { locale, tr } from "./i18n";
 import { request } from "./api";
 import { demoMcpChoices } from "./mcps";
 import { isDemoMode } from "./mode";
@@ -10,13 +11,13 @@ import type {
 } from "./types";
 
 export const usd = (value: number) =>
-  value.toLocaleString("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: value < 1 ? 4 : 2 });
+  value.toLocaleString(locale(), { style: "currency", currency: "USD", maximumFractionDigits: value < 1 ? 4 : 2 });
 
 /** "às 18:00" ou "às 06:30 de amanhã", no relógio deste aparelho. */
 export function endLabel(endsAt: string): string {
   const end = new Date(endsAt);
   const tomorrow = end.toDateString() !== new Date().toDateString();
-  return `às ${end.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}${tomorrow ? " de amanhã" : ""}`;
+  return tr("às {0}{1}", end.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }), tomorrow ? tr(" de amanhã") : "");
 }
 
 const wait = (ms = 400) => new Promise<void>((r) => setTimeout(r, ms));
@@ -29,9 +30,9 @@ export async function getAntOptions(): Promise<AntOptions> {
       executors: [
         { id: "ollama", name: "Ollama", kind: "agent", ready: true, reason: null, models: ["qwen3:4b"] },
         { id: "claude_code", name: "Claude Code", kind: "cli", ready: true, reason: null, models: ["modelo-a", "modelo-b"] },
-        { id: "codex", name: "Codex", kind: "cli", ready: false, reason: "Não está instalado no PC.", models: [] },
+        { id: "codex", name: "Codex", kind: "cli", ready: false, reason: tr("Não está instalado no PC."), models: [] },
       ],
-      folders: ["Documentos"], levels: ["read", "edit", "commands"], mcps: demoMcpChoices(), maxTasks: 20,
+      folders: [tr("Documentos")], levels: ["read", "edit", "commands"], mcps: demoMcpChoices(), maxTasks: 20,
     };
   }
   return request("/api/ant/options");
@@ -53,9 +54,9 @@ export async function suggestAntTasks(plan: AntPlanInput): Promise<AntTaskInput[
     await wait(900);
     const worker = plan.workers[0].name;
     return [
-      { title: "Montar a estrutura do projeto", worker, depends: [] },
-      { title: "Escrever a primeira versão", worker, depends: [1] },
-      { title: "Revisar o resultado", worker: plan.workers.at(-1)?.name ?? worker, depends: [2] },
+      { title: tr("Montar a estrutura do projeto"), worker, depends: [] },
+      { title: tr("Escrever a primeira versão"), worker, depends: [1] },
+      { title: tr("Revisar o resultado"), worker: plan.workers.at(-1)?.name ?? worker, depends: [2] },
     ];
   }
   return request("/api/ant/suggest", post(plan));
@@ -72,7 +73,7 @@ function demoEstimate(numbers: number[], worker: string, times: number, params: 
     })),
     usd: each * numbers.length * times, brl: each * 5.5 * numbers.length * times, unknown: 0, neurix: true, calls, outputTokens,
     simulated: params.model, usdBrl: 5.5, quotedAt: null,
-    models: [{ id: "modelo-a", name: "Modelo A", inputPrice: 1, outputPrice: 5 }, { id: "modelo-b", name: "Modelo B", inputPrice: 1, outputPrice: 5 }],
+    models: [{ id: "modelo-a", name: tr("Modelo A"), inputPrice: 1, outputPrice: 5 }, { id: "modelo-b", name: tr("Modelo B"), inputPrice: 1, outputPrice: 5 }],
   };
 }
 
@@ -104,7 +105,7 @@ export async function reviewAntPlan(id: string, text: string): Promise<AntTaskIn
   if (isDemoMode()) {
     await wait(900);
     const plan = findDemo(id);
-    return [{ title: text.trim() || "Conferir se o objetivo foi cumprido", worker: plan.workers[0].name, depends: [plan.tasks.length] }];
+    return [{ title: text.trim() || tr("Conferir se o objetivo foi cumprido"), worker: plan.workers[0].name, depends: [plan.tasks.length] }];
   }
   return request(`/api/ant/plans/${id}/suggest`, post({ request: text }));
 }
@@ -128,7 +129,7 @@ export async function createAntPlan(plan: AntPlanInput): Promise<AntPlan> {
     demo.unshift({
       ...saved, id, status: "draft", session: 0, round: 1, endsAt: nextTime(plan.endTime), runs: [], events: [], spentUsd: 0, totalUsd: 0, unpriced: false, levels: ["read", "edit", "commands"],
       entries: references.map((text, i) => ({
-        number: i + 1, kind: "referencia", author: "você", task: null, title: text, content: text, basedOn: [], createdAt: new Date().toISOString(),
+        number: i + 1, kind: "referencia", author: tr("você"), task: null, title: text, content: text, basedOn: [], createdAt: new Date().toISOString(),
       })),
       boardFolder: `Paradgma Ant/plano-${id}`, tasks: plan.tasks.map((t, i) => ({ ...t, number: i + 1, status: "pending", reason: "" })),
     });
@@ -189,7 +190,7 @@ export async function getSessionRuns(id: string): Promise<AntRun[]> {
 export async function decideApproval(id: string, task: number, approved: boolean): Promise<void> {
   if (isDemoMode()) {
     const found = findDemo(id).tasks.find((t) => t.number === task);
-    if (found) Object.assign(found, approved ? { status: "pending", approval: false } : { status: "blocked", reason: "precisa de aprovação: você recusou" });
+    if (found) Object.assign(found, approved ? { status: "pending", approval: false } : { status: "blocked", reason: tr("precisa de aprovação: você recusou") });
     return;
   }
   return request(`/api/sessions/${id}/tasks/${task}/approval`, { method: "POST", body: JSON.stringify({ approved }) });
@@ -256,7 +257,7 @@ function demoWaiting(plan: AntPlan, worker: string): string[] {
 
 function findDemo(id: string): AntPlan {
   const found = demo.find((p) => p.id === id);
-  if (!found) throw new Error("Plano não encontrado.");
+  if (!found) throw new Error(tr("Plano não encontrado."));
   return found;
 }
 
@@ -270,7 +271,7 @@ function demoPanel(plan: AntPlan): SessionPanel {
     const column: SessionColumn =
       t.status === "done" ? "feito" : t.status === "running" ? "executando" : t.status === "approval" ? "aprovacao"
       : t.status === "pending" && !missing.length && !waiting.length ? "livre" : "bloqueado";
-    const reason = t.reason || (column !== "bloqueado" ? "" : missing.length ? `precisa de ${missing.map((d) => `T${d}`).join(", ")}` : `espera ${waiting.join(" e ")} encerrar`);
+    const reason = t.reason || (column !== "bloqueado" ? "" : missing.length ? tr("precisa de {0}", missing.map((d) => `T${d}`).join(", ")) : tr("espera {0} encerrar", waiting.join(tr(" e "))));
     return { number: t.number, title: t.title, worker: t.worker, column, reason, attempts: runs.filter((r) => r.round === plan.round).length, costUsd: sum(runs) };
   });
   const count = (column: SessionColumn) => tasks.filter((t) => t.column === column).length;
@@ -287,7 +288,7 @@ function demoPanel(plan: AntPlan): SessionPanel {
       const runs = plan.runs.filter((r) => r.worker === w.name);
       return {
         worker: w.name, agent: w.executor, model: w.model, task: now?.number ?? null, state: now?.column ?? "parado",
-        doing: now ? `T${now.number} · ${now.title}` : "Na fila", runs: runs.length, costUsd: sum(runs),
+        doing: now ? `T${now.number} · ${now.title}` : tr("Na fila"), runs: runs.length, costUsd: sum(runs),
       };
     }),
     models: [...new Set(plan.runs.map((r) => `${r.executor}|${r.model}`))].map((key) => {
@@ -310,7 +311,7 @@ async function runDemo(plan: AntPlan) {
   plan.status = "running";
   plan.session += 1;
   plan.spentUsd = 0;
-  log(`Sessão ${plan.session} iniciada`, "session.update");
+  log(tr("Sessão {0} iniciada", plan.session), "session.update");
   plan.endsAt = nextTime(plan.endTime);
   const kinds = ["dado", "padrao", "conclusao"] as const;
   const approvals = plan.tasks.map((t) => t.approval);
@@ -321,17 +322,17 @@ async function runDemo(plan: AntPlan) {
       if (done.size < plan.tasks.length || plan.round >= plan.repeat) break;
       plan.round += 1;
       plan.tasks.forEach((t, i) => Object.assign(t, { status: "pending", approval: approvals[i] }));
-      log(`Rodada ${plan.round} de ${plan.repeat} iniciada`, "session.update");
+      log(tr("Rodada {0} de {1} iniciada", plan.round, plan.repeat), "session.update");
       continue;
     }
     if (plan.endsAt && new Date(plan.endsAt) <= new Date()) {
       plan.status = "time";
-      log(`Sessão parada: chegou o horário de terminar (${plan.endTime})`, "session.update");
+      log(tr("Sessão parada: chegou o horário de terminar ({0})", plan.endTime), "session.update");
       return;
     }
     if (task.approval) {
       task.status = "approval";
-      log(`T${task.number} espera a sua aprovação: ${task.title}`, "approval.request", task.number);
+      log(tr("T{0} espera a sua aprovação: {1}", task.number, task.title), "approval.request", task.number);
       while ((task.status as string) === "approval" && plan.status === "running") await wait(300);
       if ((task.status as string) === "blocked") continue;
     }
@@ -352,17 +353,17 @@ async function runDemo(plan: AntPlan) {
       return;
     }
     task.status = "done";
-    Object.assign(run, { status: "done", text: "Modo demonstração: nada foi enviado ao PC.", finishedAt: new Date().toISOString() });
+    Object.assign(run, { status: "done", text: tr("Modo demonstração: nada foi enviado ao PC."), finishedAt: new Date().toISOString() });
     const last = plan.entries.findLast((e) => e.task !== null);
     publish({
-      kind: kinds[Math.min(task.number, 3) - 1], author: task.worker, task: task.number, title: `Exemplo da T${task.number}`,
-      content: "Modo demonstração: uma descoberta publicada no quadro.", basedOn: last ? [last.number] : [],
+      kind: kinds[Math.min(task.number, 3) - 1], author: task.worker, task: task.number, title: tr("Exemplo da T{0}", task.number),
+      content: tr("Modo demonstração: uma descoberta publicada no quadro."), basedOn: last ? [last.number] : [],
     });
     plan.spentUsd += 0.02;
     plan.totalUsd += 0.02;
-    log(`T${task.number} pronta`, "task.update", task.number);
+    log(tr("T{0} pronta", task.number), "task.update", task.number);
   }
   const finished = plan.tasks.every((t) => t.status === "done");
   plan.status = finished ? "done" : "failed";
-  log(finished ? "Plano concluído" : "Sessão encerrada com tarefas por fazer", "session.update");
+  log(finished ? tr("Plano concluído") : tr("Sessão encerrada com tarefas por fazer"), "session.update");
 }

@@ -5,6 +5,7 @@ import { CATEGORY_LABELS } from "@/lib/suggestions";
 import type { InstalledApp } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { AppIcon } from "./AppIcon";
+import { tr } from "@/lib/i18n";
 
 /** Linha da lista de programas. Tocar abre o pop-up do programa. */
 export function AppCard({ app, onSelect }: { app: InstalledApp; onSelect: (app: InstalledApp) => void }) {
@@ -24,7 +25,7 @@ export function AppCard({ app, onSelect }: { app: InstalledApp; onSelect: (app: 
             {app.running && (
               <>
                 <span className="size-1.5 rounded-full bg-ok" aria-hidden />
-                <span className="text-ok">aberto</span>
+                <span className="text-ok">{tr("aberto")}</span>
               </>
             )}
           </span>

@@ -13,6 +13,7 @@ import { TerminalSheet } from "./TerminalSheet";
 import { VolumeSheet } from "./VolumeSheet";
 import { WakeInfoSheet } from "./WakeInfoSheet";
 import { WakeSheet } from "./WakeSheet";
+import { locale, tr } from "@/lib/i18n";
 
 // Ferramentas de controle do PC (docs/pt/mvp.md, "Controles básicos do PC").
 type ToolId = "volume" | "lock" | "screen" | "screenshot" | "terminal" | "suspend" | "shutdown" | "schedule" | "wake";
@@ -20,19 +21,19 @@ type ConfirmId = "suspend" | "shutdown" | "screenshot" | "screen";
 type PairedTool = "screen" | "screenshot" | "shutdown" | "schedule";
 
 const TOOLS: { id: ToolId | "apps"; label: string; icon: IconName }[] = [
-  { id: "volume", label: "Volume", icon: "volume" },
-  { id: "lock", label: "Bloquear", icon: "lock" },
-  { id: "screen", label: "Ver tela", icon: "monitor" },
-  { id: "screenshot", label: "Captura", icon: "camera" },
-  { id: "terminal", label: "Terminal", icon: "terminal" },
-  { id: "apps", label: "Programas", icon: "apps" },
+  { id: "volume", get label() { return tr("Volume"); }, icon: "volume" },
+  { id: "lock", get label() { return tr("Bloquear"); }, icon: "lock" },
+  { id: "screen", get label() { return tr("Ver tela"); }, icon: "monitor" },
+  { id: "screenshot", get label() { return tr("Captura"); }, icon: "camera" },
+  { id: "terminal", get label() { return tr("Terminal"); }, icon: "terminal" },
+  { id: "apps", get label() { return tr("Programas"); }, icon: "apps" },
 ];
 
 const POWER: { id: ToolId; label: string; icon: IconName }[] = [
-  { id: "suspend", label: "Suspender", icon: "moon" },
-  { id: "shutdown", label: "Desligar", icon: "power" },
-  { id: "schedule", label: "Agendar desligamento", icon: "clock" },
-  { id: "wake", label: "Ligar computador", icon: "plug" },
+  { id: "suspend", get label() { return tr("Suspender"); }, icon: "moon" },
+  { id: "shutdown", get label() { return tr("Desligar"); }, icon: "power" },
+  { id: "schedule", get label() { return tr("Agendar desligamento"); }, icon: "clock" },
+  { id: "wake", get label() { return tr("Ligar computador"); }, icon: "plug" },
 ];
 
 const SHUTDOWN_DELAY = 60;
@@ -86,7 +87,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
       await action();
       setNotice({ text: success, ok: true });
     } catch (e) {
-      setNotice({ text: apiMessage(e, "Não foi possível executar no PC."), ok: false });
+      setNotice({ text: apiMessage(e, tr("Não foi possível executar no PC.")), ok: false });
     } finally {
       setBusy(null);
     }
@@ -98,7 +99,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
     if (id === "terminal") return setTerminalOpen(true);
     if (id === "wake") return setWakeOpen(true);
     // Risco baixo: executa direto.
-    if (id === "lock") return void run("lock", lockPc, "PC bloqueado.");
+    if (id === "lock") return void run("lock", lockPc, tr("PC bloqueado."));
     // Risco médio/alto: pop-up de confirmação antes.
     if (id === "suspend") return setConfirm(id);
     void openPaired(id);
@@ -113,7 +114,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
       if (status.grantedUntil) proceed(id);
       else setAccess({ tool: id, status });
     } catch (e) {
-      setNotice({ text: apiMessage(e, "Não foi possível falar com o PC."), ok: false });
+      setNotice({ text: apiMessage(e, tr("Não foi possível falar com o PC.")), ok: false });
     } finally {
       setBusy(null);
     }
@@ -130,7 +131,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
     if (id === "screen") {
       setScreenOpen(true);
     } else if (id === "suspend") {
-      await run("suspend", suspendPc, "PC suspenso. O acesso remoto foi encerrado.");
+      await run("suspend", suspendPc, tr("PC suspenso. O acesso remoto foi encerrado."));
     } else if (id === "shutdown") {
       await run(
         "shutdown",
@@ -139,7 +140,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
           setNow(Date.now());
           setShutdownAt(Date.now() + SHUTDOWN_DELAY * 1000);
         },
-        `Desligamento agendado para daqui a ${SHUTDOWN_DELAY} segundos.`,
+        tr("Desligamento agendado para daqui a {0} segundos.", SHUTDOWN_DELAY),
       );
     } else if (id === "screenshot") {
       setBusy("screenshot");
@@ -147,7 +148,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
       try {
         setShot(await takeScreenshot());
       } catch (e) {
-        setNotice({ text: apiMessage(e, "Não foi possível capturar a tela."), ok: false });
+        setNotice({ text: apiMessage(e, tr("Não foi possível capturar a tela.")), ok: false });
       } finally {
         setBusy(null);
       }
@@ -155,7 +156,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
   }
 
   async function onCancelShutdown() {
-    await run("shutdown", cancelShutdown, "Desligamento cancelado.");
+    await run("shutdown", cancelShutdown, tr("Desligamento cancelado."));
     setShutdownAt(null);
   }
 
@@ -170,19 +171,19 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
                 <span className="flex items-center gap-2.5">
                   <Icon name="power" className="size-4 text-critical" />
                   <span>
-                    Desligando em <b className="tabular-nums">{secondsLeft}s</b>
+                    {tr("Desligando em ")}<b className="tabular-nums">{secondsLeft}s</b>
                   </span>
                 </span>
                 <Button variant="outline" onClick={onCancelShutdown}>
-                  Cancelar
+                  {tr("Cancelar")}
                 </Button>
               </div>
             )}
           </div>
         )}
 
-        <section className="space-y-2" aria-label="Ferramentas">
-          <Heading icon="tools">Ferramentas</Heading>
+        <section className="space-y-2" aria-label={tr("Ferramentas")}>
+          <Heading icon="tools">{tr("Ferramentas")}</Heading>
           <ul className="grid grid-cols-3 gap-2">
             {TOOLS.map((t) => (
               <li key={t.id}>
@@ -200,11 +201,11 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
           </ul>
         </section>
 
-        <section className="space-y-2" aria-label="Energia">
-          <Heading icon="power">Energia</Heading>
+        <section className="space-y-2" aria-label={tr("Energia")}>
+          <Heading icon="power">{tr("Energia")}</Heading>
           {schedule.at && (
             <Message tone="info">
-              Desligamento agendado: <b>{formatSchedule(schedule.at)}</b>
+              {tr("Desligamento agendado: ")}<b>{formatSchedule(schedule.at)}</b>
             </Message>
           )}
           <ul className="grid grid-cols-2 gap-2">
@@ -223,7 +224,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
                   <button
                     type="button"
                     onClick={() => setWakeInfoOpen(true)}
-                    aria-label="Como funciona o Ligar computador"
+                    aria-label={tr("Como funciona o Ligar computador")}
                     className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-muted hover:text-accent"
                   >
                     <Icon name="info" className="size-5" />
@@ -251,7 +252,7 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
         onGranted={(status) => {
           const tool = access?.tool;
           setAccess(null);
-          setNotice({ text: `Aparelho pareado com o PC por ${status.hours} horas.`, ok: true });
+          setNotice({ text: tr("Aparelho pareado com o PC por {0} horas.", status.hours), ok: true });
           if (tool) proceed(tool);
         }}
       />
@@ -260,80 +261,77 @@ export function ToolsPanel({ onApps }: { onApps: () => void }) {
 
       <ConfirmSheet
         open={confirm === "screen"}
-        title="Ver a tela do PC?"
-        confirmLabel="Sim, ver a tela"
+        title={tr("Ver a tela do PC?")}
+        confirmLabel={tr("Sim, ver a tela")}
         onCancel={() => setConfirm(null)}
         onConfirm={onConfirm}
         message={
           <>
-            Você vai <span className="font-medium">apenas visualizar</span> a tela remotamente: não dá para clicar nem
-            digitar no PC. Enquanto você estiver vendo, o PC mostra um aviso na tela. Pelo chat você conversa com quem está
-            no PC (abre uma janela de chat nele) e com outros aparelhos que estiverem vendo.
+            {tr("Você vai ")}<span className="font-medium">{tr("apenas visualizar")}</span>{tr(" a tela remotamente: não dá para clicar nem digitar no PC. Enquanto você estiver vendo, o PC mostra um aviso na tela. Pelo chat você conversa com quem está no PC (abre uma janela de chat nele) e com outros aparelhos que estiverem vendo.")}
           </>
         }
       />
       <ConfirmSheet
         open={confirm === "screenshot"}
-        title="Capturar a tela?"
-        confirmLabel="Sim, capturar"
+        title={tr("Capturar a tela?")}
+        confirmLabel={tr("Sim, capturar")}
         onCancel={() => setConfirm(null)}
         onConfirm={onConfirm}
-        message="A tela atual do PC será capturada e enviada para este aparelho. Ela não é enviada para a IA."
+        message={tr("A tela atual do PC será capturada e enviada para este aparelho. Ela não é enviada para a IA.")}
       />
       <ConfirmSheet
         open={confirm === "suspend"}
-        title="Deseja realmente suspender?"
+        title={tr("Deseja realmente suspender?")}
         danger
-        confirmLabel="Sim, suspender"
+        confirmLabel={tr("Sim, suspender")}
         onCancel={() => setConfirm(null)}
         onConfirm={onConfirm}
         message={
           <>
-            O PC será colocado em suspensão.{" "}
-            <span className="font-medium text-critical">O acesso remoto será encerrado</span> até alguém acordar o PC.
+            {tr("O PC será colocado em suspensão. ")}
+            <span className="font-medium text-critical">{tr("O acesso remoto será encerrado")}</span>{tr(" até alguém acordar o PC.")}
           </>
         }
       />
       <ConfirmSheet
         open={confirm === "shutdown"}
-        title="Deseja realmente desligar?"
+        title={tr("Deseja realmente desligar?")}
         danger
-        confirmLabel="Sim, desligar"
+        confirmLabel={tr("Sim, desligar")}
         onCancel={() => setConfirm(null)}
         onConfirm={onConfirm}
         message={
           <>
-            O PC será desligado em {SHUTDOWN_DELAY} segundos (dá para cancelar nesse tempo).{" "}
-            <span className="font-medium text-critical">O acesso remoto será encerrado</span> e o PC só volta quando
-            alguém ligá-lo.
+            {tr("O PC será desligado em {0} segundos (dá para cancelar nesse tempo). ", SHUTDOWN_DELAY)}
+            <span className="font-medium text-critical">{tr("O acesso remoto será encerrado")}</span>{tr(" e o PC só volta quando alguém ligá-lo.")}
           </>
         }
       />
 
-      <Sheet open={shot !== null} onClose={() => setShot(null)} title="Captura de tela" icon="camera">
+      <Sheet open={shot !== null} onClose={() => setShot(null)} title={tr("Captura de tela")} icon="camera">
         {shot && (
           <div className="space-y-2 pb-2">
             {shot.url ? (
               // eslint-disable-next-line @next/next/no-img-element -- imagem gerada pelo PC, servida pela API
-              <img src={shot.url} alt="Captura da tela do PC" className="w-full rounded-xl border border-border" />
+              <img src={shot.url} alt={tr("Captura da tela do PC")} className="w-full rounded-xl border border-border" />
             ) : (
               <div className="grid aspect-video place-items-center rounded-xl border border-dashed border-border bg-surface-2 text-sm text-muted">
-                Captura simulada (modo demonstração)
+                {tr("Captura simulada (modo demonstração)")}
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted">{new Date(shot.takenAt).toLocaleString("pt-BR")}</p>
+              <p className="text-xs text-muted">{new Date(shot.takenAt).toLocaleString(locale())}</p>
               {shot.url && (
                 <a
                   href={shot.url}
                   download={screenshotFileName(shot.takenAt)}
                   className="flex items-center gap-1.5 min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
                 >
-                  <Icon name="download" className="size-4" /> Baixar
+                  <Icon name="download" className="size-4" />{tr(" Baixar")}
                 </a>
               )}
             </div>
-            <p className="text-xs text-muted">A captura fica disponível por 10 minutos.</p>
+            <p className="text-xs text-muted">{tr("A captura fica disponível por 10 minutos.")}</p>
           </div>
         )}
       </Sheet>

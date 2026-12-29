@@ -6,6 +6,7 @@ import { cleanAiText } from "@/lib/sanitize";
 import type { AlertLevel, Dashboard, Insight, MetricAlert, MetricKey } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, LevelTag, Message, Meter, PageTitle, Skeleton, Spinner } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 interface Tile {
   key: MetricKey;
@@ -22,26 +23,26 @@ function levelFor(dashboard: Dashboard, key: MetricKey): AlertLevel {
 }
 
 function tiles(d: Dashboard): Tile[] {
-  const n = (v: number) => v.toLocaleString("pt-BR");
+  const n = (v: number) => v.toLocaleString(locale());
   return [
-    { key: "cpu", label: "CPU", icon: "cpu", value: `${n(d.cpuPercent)}%`, detail: "uso atual", percent: d.cpuPercent, level: levelFor(d, "cpu") },
-    { key: "ram", label: "RAM", icon: "ram", value: `${n(d.ramPercent)}%`, detail: `${n(d.ramUsedGb)} de ${n(d.ramTotalGb)} GB`, percent: d.ramPercent, level: levelFor(d, "ram") },
-    { key: "disk", label: "Disco", icon: "disk", value: `${n(d.diskPercent)}%`, detail: `${n(d.diskFreeGb)} GB livres`, percent: d.diskPercent, level: levelFor(d, "disk") },
+    { key: "cpu", label: tr("CPU"), icon: "cpu", value: `${n(d.cpuPercent)}%`, detail: tr("uso atual"), percent: d.cpuPercent, level: levelFor(d, "cpu") },
+    { key: "ram", label: tr("RAM"), icon: "ram", value: `${n(d.ramPercent)}%`, detail: tr("{0} de {1} GB", n(d.ramUsedGb), n(d.ramTotalGb)), percent: d.ramPercent, level: levelFor(d, "ram") },
+    { key: "disk", label: tr("Disco"), icon: "disk", value: `${n(d.diskPercent)}%`, detail: tr("{0} GB livres", n(d.diskFreeGb)), percent: d.diskPercent, level: levelFor(d, "disk") },
     {
       key: "temperature",
-      label: "Temperatura",
+      label: tr("Temperatura"),
       icon: "temperature",
       value: d.temperatureC === null ? "—" : `${n(d.temperatureC)} °C`,
-      detail: d.temperatureC === null ? "sensor indisponível" : "CPU",
+      detail: d.temperatureC === null ? tr("sensor indisponível") : tr("CPU"),
       percent: d.temperatureC,
       level: levelFor(d, "temperature"),
     },
     {
       key: "battery",
-      label: "Bateria",
+      label: tr("Bateria"),
       icon: "battery",
       value: d.batteryPercent === null ? "—" : `${d.batteryPercent}%`,
-      detail: d.batteryPercent === null ? "sem bateria" : d.batteryCharging ? "carregando" : "na bateria",
+      detail: d.batteryPercent === null ? tr("sem bateria") : d.batteryCharging ? tr("carregando") : tr("na bateria"),
       percent: d.batteryPercent,
       level: levelFor(d, "battery"),
     },
@@ -66,7 +67,7 @@ export function useDashboard() {
       // A explicação da IA é opcional: falhar aqui não esconde as métricas.
       getInsight(d).then(setInsight).catch(() => setInsight(null));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao carregar as métricas.");
+      setError(err instanceof Error ? err.message : tr("Falha ao carregar as métricas."));
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ export function AlertList({ alerts, onShowProcesses }: { alerts: MetricAlert[]; 
   );
 }
 
-const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 
 /** Topo da tela inicial: nome do PC e uso atual. */
 export function MetricsSummary({
@@ -117,12 +118,12 @@ export function MetricsSummary({
   const extras = list.filter((t) => (t.key === "temperature" || t.key === "battery") && t.percent !== null);
 
   return (
-    <section className="space-y-4" aria-label="Uso do PC">
+    <section className="space-y-4" aria-label={tr("Uso do PC")}>
       <PageTitle
-        title={dashboard?.hostname ?? "Seu PC"}
-        detail={dashboard ? `Atualizado às ${time.format(new Date(dashboard.updatedAt))}` : error ? "Sem resposta" : "Carregando"}
+        title={dashboard?.hostname ?? tr("Seu PC")}
+        detail={dashboard ? tr("Atualizado às {0}", formatTime(dashboard.updatedAt)) : error ? tr("Sem resposta") : tr("Carregando")}
         action={
-          <Button variant="outline" className="size-11 shrink-0 px-0" onClick={load} disabled={loading} aria-label="Atualizar" title="Atualizar">
+          <Button variant="outline" className="size-11 shrink-0 px-0" onClick={load} disabled={loading} aria-label={tr("Atualizar")} title={tr("Atualizar")}>
             {loading ? <Spinner /> : <Icon name="refresh" className="size-5" />}
           </Button>
         }
@@ -154,7 +155,7 @@ export function MetricsSummary({
               {extras.map((t) => (
                 <li key={t.key} className="flex items-center gap-2">
                   <Icon name={t.icon} className="size-4 text-accent" />
-                  <span className="text-muted">{t.key === "battery" ? `Bateria, ${t.detail}` : t.label}</span>
+                  <span className="text-muted">{t.key === "battery" ? tr("Bateria, {0}", t.detail) : t.label}</span>
                   <b className="tabular-nums">{t.value}</b>
                   <LevelTag level={t.level} />
                 </li>
@@ -163,8 +164,8 @@ export function MetricsSummary({
           )}
           <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
             {[
-              { label: "Processos", icon: "processes" as const, onClick: onProcesses },
-              { label: "Métricas", icon: "chart" as const, onClick: onDetails },
+              { label: tr("Processos"), icon: "processes" as const, onClick: onProcesses },
+              { label: tr("Métricas"), icon: "chart" as const, onClick: onDetails },
             ].map((a) => (
               <button
                 key={a.label}
@@ -196,9 +197,9 @@ export function MetricsView({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{dashboard ? dashboard.hostname : "Carregando…"}</p>
+        <p className="text-sm text-muted">{dashboard ? dashboard.hostname : tr("Carregando…")}</p>
         <Button variant="ghost" className="px-3" onClick={load} disabled={loading}>
-          {loading ? <Spinner /> : <Icon name="refresh" className="size-4" />} Atualizar
+          {loading ? <Spinner /> : <Icon name="refresh" className="size-4" />}{tr(" Atualizar")}
         </Button>
       </div>
 
@@ -237,14 +238,14 @@ export function MetricsView({
           <div className="rounded-xl border border-border bg-surface-2 p-3">
             <div className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
               <Icon name="sparkle" className="size-4 text-accent" />
-              Análise da IA
+              {tr("Análise da IA")}
             </div>
             {insight ? (
               // Texto da IA: sempre texto puro (o React escapa), nunca HTML.
               <p className="text-sm leading-relaxed whitespace-pre-line">{cleanAiText(insight.text, 600)}</p>
             ) : (
               <p className="flex items-center gap-2 text-sm text-muted">
-                <Spinner className="size-3" /> Analisando…
+                <Spinner className="size-3" />{tr(" Analisando…")}
               </p>
             )}
           </div>

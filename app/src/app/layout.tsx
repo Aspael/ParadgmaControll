@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { LanguageLoader } from "@/components/layout/LanguageLoader";
+import { LANGUAGE_INIT_SCRIPT } from "@/lib/i18n";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -30,14 +32,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       data-theme={DEFAULT_THEME}
-      // O script abaixo troca data-theme antes do React hidratar.
+      // Os scripts abaixo mexem nos atributos antes do React hidratar.
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_INIT_SCRIPT};${LANGUAGE_INIT_SCRIPT}` }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        {children}
+        <LanguageLoader />
+      </body>
     </html>
   );
 }

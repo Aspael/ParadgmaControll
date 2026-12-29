@@ -173,3 +173,8 @@ html:has(dialog[open]) {
 .scroll-x::-webkit-scrollbar {
   display: none;
 }
+
+/* Idioma salvo diferente do português: espera a tradução em vez de piscar o texto original. */
+html[data-language-loading] body {
+  visibility: hidden;
+}

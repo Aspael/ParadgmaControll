@@ -5,8 +5,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { pair } from "@/lib/api";
 import { Logo } from "@/components/ui/Logo";
 import { Button, Message, Spinner } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 
 export function PairForm() {
+  useLanguage();
   const router = useRouter();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,7 +32,7 @@ export function PairForm() {
       await pair(code);
       router.replace("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha no pareamento.");
+      setError(err instanceof Error ? err.message : tr("Falha no pareamento."));
     } finally {
       setLoading(false);
     }
@@ -40,16 +43,14 @@ export function PairForm() {
       <div className="mb-8">
         <Logo />
       </div>
-      <h1 className="text-2xl font-bold tracking-tight">Parear este aparelho</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{tr("Parear este aparelho")}</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        No Paradgma do computador, clique em <b className="text-text">Conectar celular</b> e aponte a câmera para o QR
-        Code, ou digite o código de 8 caracteres (no terminal: <code className="font-mono text-text">paradgma pair</code>).
-        O código vale por 5 minutos e só pode ser usado uma vez.
+        {tr("No Paradgma do computador, clique em ")}<b className="text-text">{tr("Conectar celular")}</b>{tr(" e aponte a câmera para o QR Code, ou digite o código de 8 caracteres (no terminal: ")}<code className="font-mono text-text">paradgma pair</code>{tr("). O código vale por 5 minutos e só pode ser usado uma vez.")}
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-3">
         <label htmlFor="pair-code" className="mb-1.5 block text-sm font-semibold">
-          Código de pareamento
+          {tr("Código de pareamento")}
         </label>
         <input
           id="pair-code"
@@ -63,7 +64,7 @@ export function PairForm() {
         />
         {error && <Message tone="error">{error}</Message>}
         <Button type="submit" className="w-full" disabled={loading || code.length < 8}>
-          {loading ? <Spinner /> : "Parear"}
+          {loading ? <Spinner /> : tr("Parear")}
         </Button>
       </form>
     </div>

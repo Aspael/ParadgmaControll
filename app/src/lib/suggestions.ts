@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { AppCategory } from "./types";
 
 // Sugestões FIXAS por categoria. A IA nunca escreve estes textos (ver README,
@@ -11,31 +12,31 @@ export interface Suggestion {
 }
 
 export const CATEGORY_LABELS: Record<AppCategory, string> = {
-  browser: "Navegador",
-  code_editor: "Editor de código",
-  music: "Música",
-  video: "Vídeo",
-  communication: "Comunicação",
-  game: "Jogos",
-  office: "Escritório",
-  other: "Outro",
+  get browser() { return tr("Navegador"); },
+  get code_editor() { return tr("Editor de código"); },
+  get music() { return tr("Música"); },
+  get video() { return tr("Vídeo"); },
+  get communication() { return tr("Comunicação"); },
+  get game() { return tr("Jogos"); },
+  get office() { return tr("Escritório"); },
+  get other() { return tr("Outro"); },
 };
 
 const SUGGESTIONS: Record<AppCategory, Suggestion[]> = {
   browser: [
-    { label: "Pesquisar algo?", prompt: "Abra o {app} e pesquise " },
-    { label: "Abrir um site?", prompt: "Abra o {app} no site " },
-    { label: "Abrir o YouTube?", prompt: "Abra o YouTube no {app}" },
+    { get label() { return tr("Pesquisar algo?"); }, get prompt() { return tr("Abra o {app} e pesquise "); } },
+    { get label() { return tr("Abrir um site?"); }, get prompt() { return tr("Abra o {app} no site "); } },
+    { get label() { return tr("Abrir o YouTube?"); }, get prompt() { return tr("Abra o YouTube no {app}"); } },
   ],
-  code_editor: [{ label: "Abrir um projeto?", prompt: "Abra no {app} o projeto " }],
-  music: [{ label: "Tocar música?", prompt: "Abra o {app}" }],
-  video: [{ label: "Assistir algo?", prompt: "Abra o {app}" }],
+  code_editor: [{ get label() { return tr("Abrir um projeto?"); }, get prompt() { return tr("Abra no {app} o projeto "); } }],
+  music: [{ get label() { return tr("Tocar música?"); }, get prompt() { return tr("Abra o {app}"); } }],
+  video: [{ get label() { return tr("Assistir algo?"); }, get prompt() { return tr("Abra o {app}"); } }],
   communication: [
-    { label: "Abrir?", prompt: "Abra o {app}" },
-    { label: "Fechar?", prompt: "Feche o {app}" },
+    { get label() { return tr("Abrir?"); }, get prompt() { return tr("Abra o {app}"); } },
+    { get label() { return tr("Fechar?"); }, get prompt() { return tr("Feche o {app}"); } },
   ],
-  game: [{ label: "Abrir a biblioteca?", prompt: "Abra o {app}" }],
-  office: [{ label: "Abrir?", prompt: "Abra o {app}" }],
+  game: [{ get label() { return tr("Abrir a biblioteca?"); }, get prompt() { return tr("Abra o {app}"); } }],
+  office: [{ get label() { return tr("Abrir?"); }, get prompt() { return tr("Abra o {app}"); } }],
   other: [],
 };
 

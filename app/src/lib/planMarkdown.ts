@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Lê um arquivo Markdown e preenche o formulário do modo Ant. Nada é enviado: roda no aparelho.
 // Entende o plan.md do próprio Paradgma e qualquer outro .md: o que não reconhece vai para o objetivo.
 
@@ -17,22 +18,7 @@ export interface ImportedPlan {
   warnings: string[];
 }
 
-export const MARKDOWN_EXAMPLE = `# Site da loja
-
-## Objetivo
-Criar uma página simples com os produtos.
-
-## Workers
-- dev: programa em Python
-- revisor: confere o resultado (depois de: dev)
-
-## Execução
-- Repetir: 2
-- Terminar até: 18:00
-
-## Tarefas
-- [ ] T1 @dev: Criar a página
-- [ ] T2 @revisor: Testar no navegador (depende: T1)`;
+export const markdownExample = () => tr("# Site da loja\n\n## Objetivo\nCriar uma página simples com os produtos.\n\n## Workers\n- dev: programa em Python\n- revisor: confere o resultado (depois de: dev)\n\n## Execução\n- Repetir: 2\n- Terminar até: 18:00\n\n## Tarefas\n- [ ] T1 @dev: Criar a página\n- [ ] T2 @revisor: Testar no navegador (depende: T1)");
 
 export const MAX_REPEAT = 100; // o mesmo limite do PC
 
@@ -53,24 +39,24 @@ export function awaited<K extends string | number>(workers: ({ after: K[] } & ({
 type Section = "objective" | "libraries" | "references" | "workers" | "execution" | "tasks";
 const SECTIONS: [Section, RegExp][] = [
   ["objective", /^(objetivos?|objectives?|goals?)$/],
-  ["libraries", /^(bibliotecas|libraries|dependencias|stack)$/],
+  ["libraries", /^(bibliotecas|librerias|libraries|dependencias|stack)$/],
   ["references", /^(referencias|references|links)$/],
-  ["workers", /^(workers|agentes|agents|equipe|team)$/],
-  ["execution", /^(execucao|execution|repeticao|repeat|agenda|schedule)$/],
-  ["tasks", /^(tarefas|tasks|to-?do|passos|steps|etapas)$/],
+  ["workers", /^(workers|agentes|agents|equipe|equipo|team)$/],
+  ["execution", /^(execucao|ejecucion|execution|repeticao|repeticion|repeat|agenda|schedule)$/],
+  ["tasks", /^(tarefas|tareas|tasks|to-?do|passos|steps|etapas)$/],
 ];
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*$/;
 const ITEM = /^(\s*)(?:[-*+]|\d{1,3}[.)])\s+(.*)$/;
 const CHECKBOX = /^\[[^\]]?\]\s+/;
-const DEPENDS = /\s*\((?:depende|depends|depois)(?: de| on)?:?\s*([T\d,\s]+)\)\s*$/i;
+const DEPENDS = /\s*\((?:depende|depends|depois|despu[eé]s)(?: de| on)?:?\s*([T\d,\s]+)\)\s*$/i;
 
-const AFTER = /\s*\((?:depois|ap[oó]s|after)(?:\s+(?:de|do|da|of))?:?\s+([^()]+)\)\s*$/i;
+const AFTER = /\s*\((?:depois|despu[eé]s|ap[oó]s|after)(?:\s+(?:de|do|da|of))?:?\s+([^()]+)\)\s*$/i;
 
 const plain = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[:*_]/g, "").trim();
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 const cut = (text: string, max: number, what: string, warnings: string[]) => {
   if (text.length <= max) return text;
-  warnings.push(`${what} passou de ${max} caracteres e foi cortado.`);
+  warnings.push(tr("{0} passou de {1} caracteres e foi cortado.", what, max));
   return text.slice(0, max);
 };
 
@@ -108,7 +94,7 @@ export function parsePlanMarkdown(source: string, fileName: string, maxTasks: nu
 
   const items = (section: Section) => found[section].flatMap((line) => oneLine((ITEM.exec(line)?.[2] ?? line).replace(CHECKBOX, "")) || []);
   const workers = items("workers").flatMap((line) => {
-    const after = (AFTER.exec(line)?.[1] ?? "").split(/,|\s+e\s+|\s+and\s+/).map((n) => n.replace(/[@*`\s]/g, "")).filter(Boolean);
+    const after = (AFTER.exec(line)?.[1] ?? "").split(/,|\s+e\s+|\s+y\s+|\s+and\s+/).map((n) => n.replace(/[@*`\s]/g, "")).filter(Boolean);
     const item = line.replace(AFTER, "");
     const [, who, role] = /^[@*_`]*([A-Za-z0-9_-]{1,30})[*_`]*(?:\s*[:–—-]\s*(.*))?$/.exec(item) ?? [];
     return who ? [{ name: who, role: (role ?? "").replace(/^[*_`\s]+/, "").slice(0, 300), after }] : [];
@@ -118,8 +104,8 @@ export function parsePlanMarkdown(source: string, fileName: string, maxTasks: nu
   workers.forEach((w) => (w.after = []));
   for (const [i, w] of workers.entries()) {
     for (const other of new Set(wanted[i])) {
-      if (!workers.some((x) => x.name === other)) warnings.push(`${w.name} espera "${other}", que não está na lista de workers. Essa espera ficou de fora.`);
-      else if (other === w.name || awaited(workers, other).has(w.name)) warnings.push(`${w.name} e ${other} esperariam um pelo outro. Essa espera ficou de fora.`);
+      if (!workers.some((x) => x.name === other)) warnings.push(tr("{0} espera \"{1}\", que não está na lista de workers. Essa espera ficou de fora.", w.name, other));
+      else if (other === w.name || awaited(workers, other).has(w.name)) warnings.push(tr("{0} e {1} esperariam um pelo outro. Essa espera ficou de fora.", w.name, other));
       else w.after.push(other);
     }
   }
@@ -128,13 +114,13 @@ export function parsePlanMarkdown(source: string, fileName: string, maxTasks: nu
   let endTime: string | null = null;
   for (const line of items("execution")) {
     const text = plain(line.replace(/:/g, "h"));
-    const times = /^(?:repetir|repeticoes|repeat|rodadas)\D*(\d{1,6})/.exec(text);
-    const end = /^(?:terminar|termina|parar|ate|end|until|stop)\D*(\d{1,2})(?:h(\d{2}))?/.exec(text);
+    const times = /^(?:repetir|repeticoes|repeticiones|repeat|rodadas|rondas|rounds)\D*(\d{1,6})/.exec(text);
+    const end = /^(?:terminar|termina|parar|ate|hasta|detener|end|until|stop|finish)\D*(\d{1,2})(?:h(\d{2}))?/.exec(text);
     if (times) {
       repeat = Math.min(Math.max(Number(times[1]), 1), MAX_REPEAT);
-      if (repeat !== Number(times[1])) warnings.push(`As repetições vão de 1 a ${MAX_REPEAT}: ficou ${repeat}.`);
+      if (repeat !== Number(times[1])) warnings.push(tr("As repetições vão de 1 a {0}: ficou {1}.", MAX_REPEAT, repeat));
     } else if (end && Number(end[1]) < 24 && Number(end[2] ?? 0) < 60) endTime = `${end[1].padStart(2, "0")}:${end[2] ?? "00"}`;
-    else warnings.push(`Não entendi "${line.slice(0, 60)}" na seção Execução.`);
+    else warnings.push(tr("Não entendi \"{0}\" na seção Execução.", line.slice(0, 60)));
   }
 
   const raw: string[] = [];
@@ -145,7 +131,7 @@ export function parsePlanMarkdown(source: string, fileName: string, maxTasks: nu
     if (item && item[1].length <= firstIndent) raw.push(item[2]);
     else if (raw.length && line.trim()) raw[raw.length - 1] += `; ${oneLine(item?.[2].replace(CHECKBOX, "") ?? line)}`; // detalhe da tarefa de cima
   }
-  if (raw.length > maxTasks) warnings.push(`O arquivo tem ${raw.length} tarefas; entraram as ${maxTasks} primeiras.`);
+  if (raw.length > maxTasks) warnings.push(tr("O arquivo tem {0} tarefas; entraram as {1} primeiras.", raw.length, maxTasks));
   const numbers = new Map<number, number>(); // T do arquivo → posição na lista
   const tasks = raw.slice(0, maxTasks).flatMap((text, i) => {
     let title = text.replace(CHECKBOX, "");
@@ -153,17 +139,17 @@ export function parsePlanMarkdown(source: string, fileName: string, maxTasks: nu
     title = title.replace(DEPENDS, "");
     const [, number, worker, rest] = /^(?:T(\d{1,3})[:.]?\s+)?(?:@([A-Za-z0-9_-]{1,30}):?\s+)?([\s\S]*)$/.exec(title) ?? [];
     numbers.set(number ? Number(number) : i + 1, i + 1);
-    return [{ title: cut(oneLine(rest ?? title), 500, `A T${i + 1}`, warnings), worker: worker ?? null, depends }];
+    return [{ title: cut(oneLine(rest ?? title), 500, tr("A T{0}", i + 1), warnings), worker: worker ?? null, depends }];
   }).map((task, i) => ({
     ...task,
     depends: [...new Set(task.depends.flatMap((d) => numbers.get(d) ?? []))].filter((d) => d <= i).sort((a, b) => a - b),
   }));
 
   const references = items("references");
-  if (references.length > 20) warnings.push("Entraram só as 20 primeiras referências.");
+  if (references.length > 20) warnings.push(tr("Entraram só as 20 primeiras referências."));
   return {
     name: (name || oneLine(fileName.replace(/\.[^.]+$/, ""))).slice(0, 80),
-    objective: cut(found.objective.join("\n").replace(/\n{3,}/g, "\n\n").trim(), 4000, "O objetivo", warnings),
+    objective: cut(found.objective.join("\n").replace(/\n{3,}/g, "\n\n").trim(), 4000, tr("O objetivo"), warnings),
     libraries: items("libraries").flatMap((l) => l.split(",")).map((l) => l.trim()).filter(Boolean).slice(0, 30),
     references: references.slice(0, 20).map((r) => r.slice(0, 500)),
     workers, tasks, repeat, endTime, warnings,

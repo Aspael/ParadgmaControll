@@ -2,6 +2,7 @@
 // Modo demonstração (Ajustes) usa dados simulados; desligado, chama o FastAPI na mesma origem.
 // O padrão vem de NEXT_PUBLIC_API_MODE (ver src/lib/mode.ts).
 
+import { tr } from "./i18n";
 import { isDemoMode } from "./mode";
 import {
   mockApps,
@@ -62,7 +63,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     // A API responde {"detail": "mensagem em português"}; mostra como texto puro.
-    let message = `Erro ${res.status}`;
+    let message = tr("Erro {0}", res.status);
     try {
       const body = (await res.json()) as { detail?: unknown };
       if (typeof body.detail === "string") message = body.detail;
@@ -103,7 +104,7 @@ export async function getProcesses(): Promise<ProcessInfo[]> {
 export async function stopProcess(pid: number): Promise<void> {
   if (isDemoMode()) {
     await delay(700);
-    if (mockProcesses.find((p) => p.pid === pid)?.protected) throw new Error("Processo protegido.");
+    if (mockProcesses.find((p) => p.pid === pid)?.protected) throw new Error(tr("Processo protegido."));
     return;
   }
   return request(`/api/processes/${pid}/stop`, { method: "POST" });
@@ -127,7 +128,7 @@ export async function revokeDevice(id: string): Promise<void> {
 export async function pair(code: string): Promise<void> {
   if (isDemoMode()) {
     await delay(600);
-    if (code.trim().length < 8) throw new Error("Código inválido ou expirado.");
+    if (code.trim().length < 8) throw new Error(tr("Código inválido ou expirado."));
     return;
   }
   return request("/api/pair", { method: "POST", body: JSON.stringify({ code }) });
@@ -285,7 +286,7 @@ export async function getChatOptions(id: IntegrationId): Promise<ChatOptions> {
     demoAiChat.events = [];
     return {
       ready: true, reason: null, models: id === "ollama" ? ["qwen3:4b"] : ["modelo-a", "modelo-b"],
-      levels: id === "ollama" ? ["read"] : ["read", "edit"], folders: ["vazia", "Documentos"],
+      levels: id === "ollama" ? ["read"] : ["read", "edit"], folders: ["vazia", tr("Documentos")],
       commandsLocked: id !== "ollama", current: null,
     };
   }
@@ -303,8 +304,8 @@ export async function sendChat(
       { type: "user.message", text: body.text },
       { type: "session.start", sessionId: "demonstracao", model: body.model ?? "modelo-a", tools: ["Read"] },
       { type: "tool.call", id: String(demoAiChat.events.length), name: "Read", input: "notas.txt" },
-      { type: "tool.result", id: String(demoAiChat.events.length), ok: true, output: "Exemplo de arquivo." },
-      ..."Modo demonstração: nada foi enviado ao PC.".split(/(?<= )/).map((text): ChatEvent => ({ type: "message.delta", text })),
+      { type: "tool.result", id: String(demoAiChat.events.length), ok: true, output: tr("Exemplo de arquivo.") },
+      ...tr("Modo demonstração: nada foi enviado ao PC.").split(/(?<= )/).map((text): ChatEvent => ({ type: "message.delta", text })),
       { type: "message.end" },
       { type: "usage", used: 12_000, limit: 200_000, cost: 0.01, costKind: "estimated" },
       ...(body.level === "read" ? [] : [demoChanges(demoAiChat.events.filter((e) => e.type === "changes").length)]),
@@ -376,7 +377,7 @@ export async function stopIntegration(id: IntegrationId): Promise<Integration> {
 async function demoIntegration(id: IntegrationId, change: Partial<Integration>): Promise<Integration> {
   await delay(700);
   const item = mockIntegrations.find((i) => i.id === id);
-  if (!item) throw new Error("Integração não encontrada.");
+  if (!item) throw new Error(tr("Integração não encontrada."));
   return { ...Object.assign(item, change) };
 }
 
@@ -520,7 +521,7 @@ export async function getScreenSession(after: number): Promise<ScreenSession> {
     await delay(150);
     return {
       viewers: [
-        { id: "me", name: "Este aparelho", current: true },
+        { id: "me", name: tr("Este aparelho"), current: true },
         { id: "nb", name: "Notebook (Firefox Windows)", current: false },
       ],
       messages: demoChat.filter((m) => m.id > after),
@@ -532,8 +533,8 @@ export async function getScreenSession(after: number): Promise<ScreenSession> {
 export async function sendScreenChat(text: string): Promise<ScreenMessage> {
   if (isDemoMode()) {
     await delay(200);
-    const mine = demoMessage("Este aparelho", text.trim(), true);
-    setTimeout(() => demoMessage("PC (MEU-PC)", "Recebido aqui no PC!", false), 1500);
+    const mine = demoMessage(tr("Este aparelho"), text.trim(), true);
+    setTimeout(() => demoMessage(tr("PC (MEU-PC)"), tr("Recebido aqui no PC!"), false), 1500);
     return mine;
   }
   return request("/api/screen/chat", { method: "POST", body: JSON.stringify({ text }) });
@@ -558,7 +559,7 @@ async function terminalRequest<T>(path: string, init: RequestInit = {}, token?: 
     headers: { "Content-Type": "application/json", ...(token ? { "X-Terminal-Token": token } : {}) },
   });
   if (!res.ok) {
-    let message = `Erro ${res.status}`;
+    let message = tr("Erro {0}", res.status);
     try {
       const body = (await res.json()) as { detail?: unknown };
       if (typeof body.detail === "string") message = body.detail;
@@ -603,13 +604,13 @@ export async function requestTerminal(): Promise<void> {
 export async function openTerminal(code: string, cols: number, rows: number): Promise<TerminalOpened> {
   if (isDemoMode()) {
     await delay(600);
-    if (code.replace(/[^a-z0-9]/gi, "").length !== 8) throw new TerminalApiError(403, "Senha inválida ou expirada. Gere outra no PC.");
+    if (code.replace(/[^a-z0-9]/gi, "").length !== 8) throw new TerminalApiError(403, tr("Senha inválida ou expirada. Gere outra no PC."));
     demoTerm.buf = "";
     demoTerm.line = "";
     demoTerm.closed = null;
     demoEmit(
-      "Microsoft Windows [versão 10.0]\r\n(c) Microsoft Corporation. Todos os direitos reservados.\r\n\r\n" +
-        "\x1b[33mModo demonstração: nada é executado no PC.\x1b[0m\r\n\r\n" +
+      tr("Microsoft Windows [versão 10.0]\r\n(c) Microsoft Corporation. Todos os direitos reservados.\r\n\r\n") +
+        tr("\u001b[33mModo demonstração: nada é executado no PC.\u001b[0m\r\n\r\n") +
         DEMO_PROMPT,
     );
     return { token: "demo", shell: "cmd", sessionMinutes: 30, idleMinutes: 10 };
@@ -640,7 +641,7 @@ export async function sendTerminalInput(token: string, data: string): Promise<vo
       if (ch === "\r") {
         const cmd = demoTerm.line.trim();
         demoTerm.line = "";
-        demoEmit("\r\n" + (cmd ? `'${cmd}' não foi executado (modo demonstração).\r\n` : "") + "\r\n" + DEMO_PROMPT);
+        demoEmit("\r\n" + (cmd ? tr("'{0}' não foi executado (modo demonstração).\r\n", cmd) : "") + "\r\n" + DEMO_PROMPT);
       } else if (ch === "\x7f") {
         if (demoTerm.line) {
           demoTerm.line = demoTerm.line.slice(0, -1);
@@ -669,7 +670,7 @@ export async function resizeTerminal(token: string, cols: number, rows: number):
 /** Encerra a sessão (ao fechar a tela do terminal). */
 export async function closeTerminal(token: string): Promise<void> {
   if (isDemoMode()) {
-    demoTerm.closed = "Sessão encerrada no celular.";
+    demoTerm.closed = tr("Sessão encerrada no celular.");
     demoEmit("");
     return;
   }

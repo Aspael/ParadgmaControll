@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Sheet } from "@/components/ui/Sheet";
+import { tr } from "@/lib/i18n";
 
 /** (i) do Ligar computador: como funciona, o que fazer e qual endpoint. Guia: docs/pt/ligar-computador.md */
 export function WakeInfoSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Como ligar o computador" icon="info">
+    <Sheet open={open} onClose={onClose} title={tr("Como ligar o computador")} icon="info">
       {open && <WakeInfo />}
     </Sheet>
   );
@@ -18,53 +19,49 @@ function WakeInfo() {
   return (
     <div className="space-y-6 pb-2 text-sm leading-relaxed text-muted">
       <Section
-        title="Como funciona"
+        title={tr("Como funciona")}
         image="/wake/como-funciona.webp"
-        alt="O celular abre um endereço pelo Tailscale, o seu equipamento recebe o pedido e liga o PC"
+        alt={tr("O celular abre um endereço pelo Tailscale, o seu equipamento recebe o pedido e liga o PC")}
       >
         <p>
-          Com o PC desligado, o Paradgma também está desligado. Quem liga o PC é um <Strong>equipamento seu</Strong>, sempre
-          ligado (Arduino com Wi-Fi, ESP32, Raspberry Pi). O botão <Strong>Ligar agora</Strong> só abre o endereço dele.
+          {tr("Com o PC desligado, o Paradgma também está desligado. Quem liga o PC é um ")}<Strong>{tr("equipamento seu")}</Strong>{tr(", sempre ligado (Arduino com Wi-Fi, ESP32, Raspberry Pi). O botão ")}<Strong>{tr("Ligar agora")}</Strong>{tr(" só abre o endereço dele.")}
         </p>
       </Section>
 
       <Section
-        title="O que fazer"
+        title={tr("O que fazer")}
         image="/wake/o-que-fazer.webp"
-        alt="O equipamento liga o PC pelo cabo de rede, com Wake-on-LAN, ou acionando o botão de ligar"
+        alt={tr("O equipamento liga o PC pelo cabo de rede, com Wake-on-LAN, ou acionando o botão de ligar")}
       >
         <ol className="list-decimal space-y-2 pl-5">
           <li>
-            Programe o equipamento para ligar o PC ao receber o pedido: por <Strong>Wake-on-LAN</Strong> (PC no cabo de rede) ou
-            acionando o <Strong>botão de ligar</Strong>. A montagem é por sua conta.
+            {tr("Programe o equipamento para ligar o PC ao receber o pedido: por ")}<Strong>Wake-on-LAN</Strong>{tr(" (PC no cabo de rede) ou acionando o ")}<Strong>{tr("botão de ligar")}</Strong>{tr(". A montagem é por sua conta.")}
           </li>
           <li>
-            Deixe-o acessível pelo Tailscale: instalado nele ou, em placas como Arduino e ESP32, por outro aparelho da casa que
-            divulgue a rede (<em>subnet router</em>).
+            {tr("Deixe-o acessível pelo Tailscale: instalado nele ou, em placas como Arduino e ESP32, por outro aparelho da casa que divulgue a rede (")}<em>subnet router</em>).
           </li>
           <li>
-            Com o PC ligado, salve o endereço em <Strong>Ligar computador</Strong> ou no <Code>config.toml</Code>, em{" "}
+            {tr("Com o PC ligado, salve o endereço em ")}<Strong>{tr("Ligar computador")}</Strong>{tr(" ou no ")}<Code>config.toml</Code>{tr(", em ")}
             <Code>[wake]</Code>.
           </li>
-          <li>Salve o endereço também na tela inicial do celular, para usar com o PC desligado.</li>
+          <li>{tr("Salve o endereço também na tela inicial do celular, para usar com o PC desligado.")}</li>
         </ol>
       </Section>
 
       <Section
-        title="Qual endpoint"
+        title={tr("Qual endpoint")}
         image="/wake/qual-endpoint.webp"
-        alt="Partes do endereço: equipamento, caminho e chave"
+        alt={tr("Partes do endereço: equipamento, caminho e chave")}
       >
         <p>
-          O equipamento precisa responder a um <Code>GET</Code> aberto pelo navegador. O caminho e a chave são você que define:
+          {tr("O equipamento precisa responder a um ")}<Code>GET</Code>{tr(" aberto pelo navegador. O caminho e a chave são você que define:")}
         </p>
-        <Endpoint label="Placa na rede de casa">http://192.168.0.50/ligar?chave=SUA_CHAVE</Endpoint>
-        <Endpoint label="Tailscale no equipamento">https://ligador.tailXXXX.ts.net/ligar?chave=SUA_CHAVE</Endpoint>
+        <Endpoint label={tr("Placa na rede de casa")}>{tr("http://192.168.0.50/ligar?chave=SUA_CHAVE")}</Endpoint>
+        <Endpoint label={tr("Tailscale no equipamento")}>{tr("https://ligador.tailXXXX.ts.net/ligar?chave=SUA_CHAVE")}</Endpoint>
         <p>
-          Confira a chave no equipamento: sem ela, qualquer aparelho que alcance o endereço liga o PC. Se ele aciona o botão,
-          confira antes se o PC já está ligado, porque o toque pode desligá-lo:
+          {tr("Confira a chave no equipamento: sem ela, qualquer aparelho que alcance o endereço liga o PC. Se ele aciona o botão, confira antes se o PC já está ligado, porque o toque pode desligá-lo:")}
         </p>
-        <Endpoint label="Responde enquanto o Paradgma está aberto">{`${pc}/api/health`}</Endpoint>
+        <Endpoint label={tr("Responde enquanto o Paradgma está aberto")}>{`${pc}/api/health`}</Endpoint>
       </Section>
     </div>
   );

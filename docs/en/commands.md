@@ -52,7 +52,7 @@ Without installing: `uv run paradgma ...` inside the `api/` folder.
 
 ```text
 > paradgma start
-Paradgma 0.5.0
+Paradgma 0.5.1
   Config:     C:\...\Paradgma\api\config.toml
   Mode:       tailscale
   Local:      http://127.0.0.1:8000

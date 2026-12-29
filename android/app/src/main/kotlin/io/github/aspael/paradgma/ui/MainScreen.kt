@@ -2,6 +2,7 @@ package io.github.aspael.paradgma.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -30,11 +34,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -46,11 +52,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aspael.paradgma.R
 import io.github.aspael.paradgma.data.Address
+import io.github.aspael.paradgma.data.Language
 import io.github.aspael.paradgma.data.Link
 import io.github.aspael.paradgma.data.Release
 
 @Composable
-fun MainScreen(model: MainViewModel, onScan: () -> Unit) {
+fun MainScreen(model: MainViewModel, onScan: () -> Unit, onLanguage: (Language) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -80,11 +87,13 @@ fun MainScreen(model: MainViewModel, onScan: () -> Unit) {
         if (state.showForm) {
             AddressForm(
                 address = model.address,
+                vps = state.vps,
                 enabled = !state.testing,
                 focus = state.adding,
                 onType = model::type,
                 onConnect = model::connectTyped,
                 onScan = onScan,
+                onVps = model::useVps,
                 onCancel = { model.add(false) }.takeIf { state.computers.isNotEmpty() },
             )
         } else {
@@ -92,6 +101,7 @@ fun MainScreen(model: MainViewModel, onScan: () -> Unit) {
         }
         if (state.testing) Testing()
         state.message?.let { ErrorCard(it) }
+        LanguagePicker(onLanguage)
     }
 
     removing?.let { origin ->
@@ -145,14 +155,16 @@ private fun ComputerCard(origin: String, enabled: Boolean, onOpen: () -> Unit, o
 @Composable
 private fun AddressForm(
     address: String,
+    vps: Boolean,
     enabled: Boolean,
     focus: Boolean,
     onType: (String) -> Unit,
     onConnect: () -> Unit,
     onScan: () -> Unit,
+    onVps: (Boolean) -> Unit,
     onCancel: (() -> Unit)?,
 ) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val label = stringResource(R.string.address)
+    val label = stringResource(if (vps) R.string.vps_address else R.string.address)
     val requester = remember { FocusRequester() }
     val colors = MaterialTheme.colorScheme
     // Quem tocou em Adicionar vai digitar; quem veio de um QR Code ou link já tem o endereço.
@@ -167,7 +179,7 @@ private fun AddressForm(
             .focusRequester(requester)
             .semantics { contentDescription = label },
         enabled = enabled,
-        placeholder = { Text(stringResource(R.string.address_hint)) },
+        placeholder = { Text(stringResource(if (vps) R.string.vps_hint else R.string.address_hint)) },
         singleLine = true,
         shape = Rounded,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
@@ -178,10 +190,51 @@ private fun AddressForm(
             disabledContainerColor = colors.surface,
         ),
     )
-    Detail(stringResource(R.string.address_help), Modifier.padding(bottom = 8.dp))
+    Detail(stringResource(if (vps) R.string.vps_help else R.string.address_help), Modifier.padding(bottom = 8.dp))
     PrimaryButton(stringResource(R.string.connect), onConnect, Modifier.fillMaxWidth(), enabled)
     OutlineButton(stringResource(R.string.scan), onScan, Modifier.fillMaxWidth(), enabled)
+    OutlineButton(stringResource(if (vps) R.string.vps_leave else R.string.vps_enter), { onVps(!vps) }, Modifier.fillMaxWidth(), enabled)
     if (onCancel != null) OutlineButton(stringResource(R.string.cancel), onCancel, Modifier.fillMaxWidth(), enabled)
+}
+
+/** As bandeiras no fim da tela. Trocar aqui vale também para o Paradgma que abre depois. */
+@Composable
+private fun LanguagePicker(onChoose: (Language) -> Unit) = Column(
+    modifier = Modifier.padding(top = 16.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    val current = stringResource(R.string.language_code)
+    val colors = MaterialTheme.colorScheme
+    Detail(stringResource(R.string.language))
+    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Language.entries.forEach { language ->
+            val selected = language.code == current
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(Rounded)
+                    .background(colors.surface)
+                    .border(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outline, Rounded)
+                    .selectable(selected, role = Role.RadioButton) { if (!selected) onChoose(language) }
+                    .padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Image(
+                    painterResource(language.flag),
+                    contentDescription = null,
+                    modifier = Modifier.size(30.dp, 21.dp).clip(RoundedCornerShape(3.dp)),
+                )
+                Text(
+                    language.label,
+                    color = if (selected) colors.primary else colors.onSurface,
+                    fontSize = 14.sp,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }
 
 @Composable

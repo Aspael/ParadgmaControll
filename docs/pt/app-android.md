@@ -10,7 +10,7 @@ No celular, baixe o arquivo `.apk` na [página de releases](https://github.com/A
 
 ## Usar
 
-O endereço pode ser o do Tailscale ou o domínio da sua VPS, sempre com `https`. O IP da VPS não serve, porque o certificado é do domínio. Dá para salvar os dois, mas o Android só mantém uma VPN ligada por vez.
+O endereço pode ser o do Tailscale ou o domínio da sua VPS, sempre com `https`. Para a VPS, toque em **Entrar com endereço da VPS**. O IP da VPS não serve, porque o certificado é do domínio. Dá para salvar os dois, mas o Android só mantém uma VPN ligada por vez.
 
 1. Ligue a VPN no celular: o [Tailscale](tailscale.md) ou o WireGuard da [sua VPS](vps.md).
 2. Abra o app e digite o endereço que aparece no painel do PC, em **Início › Endereço do celular**.
@@ -20,6 +20,12 @@ O endereço pode ser o do Tailscale ou o domínio da sua VPS, sempre com `https`
 Os computadores salvos ficam na tela inicial do app, com **Conectar** e **Remover**. **+ Adicionar computador** inclui outro. Remover tira só da lista: para cortar o acesso do celular, remova-o também em **Aparelhos**, no painel do PC.
 
 O pareamento fica no Chrome. Se o Chrome do celular já estava pareado, o app entra direto. Limpar os dados do Chrome desfaz o pareamento.
+
+### Idioma
+
+As bandeiras no fim da tela inicial trocam o app entre português, inglês e espanhol. Sem escolher, ele segue o idioma do celular.
+
+A escolha vale também para o Paradgma que abre depois de conectar, se o do PC for o 0.5.1 ou mais novo. Se você mudar o idioma lá, em **Ajustes › Idioma**, ele fica como você deixou até trocar de bandeira de novo.
 
 ## Ler o QR Code
 

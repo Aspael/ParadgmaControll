@@ -43,7 +43,7 @@ class MainViewModel(
         data class Install(val file: File) : Event
     }
 
-    private val _state = MutableStateFlow(MainState(computers.all(), adding = saved[ADDING] ?: false))
+    private val _state = MutableStateFlow(MainState(computers.all(), adding = saved[ADDING] ?: false, vps = saved[VPS] ?: false))
     val state: StateFlow<MainState> = _state.asStateFlow()
 
     private val _events = Channel<Event>(Channel.BUFFERED)
@@ -88,7 +88,7 @@ class MainViewModel(
     }
 
     fun connectTyped() {
-        val link = Link.parse(address) ?: return show(Message.INVALID_ADDRESS)
+        val link = Link.parse(address) ?: return show(if (_state.value.vps) Message.INVALID_VPS else Message.INVALID_ADDRESS)
         // O campo mostra só o endereço: o código do QR Code continua valendo se ele não mudou.
         connect(scanned?.takeIf { it.origin == link.origin } ?: link)
     }
@@ -107,6 +107,7 @@ class MainViewModel(
         computers.add(link.origin)
         scanned = null
         type("")
+        useVps(false)
         add(false)
         _events.trySend(Event.Open(link, shared))
         share(null)
@@ -130,6 +131,12 @@ class MainViewModel(
     fun add(adding: Boolean) {
         saved[ADDING] = adding
         _state.update { it.copy(computers = computers.all(), adding = adding, message = null) }
+    }
+
+    /** Troca o campo entre o endereço do Tailscale e o domínio da VPS. A conexão é a mesma. */
+    fun useVps(vps: Boolean) {
+        saved[VPS] = vps
+        _state.update { it.copy(vps = vps, message = null) }
     }
 
     fun remove(origin: String) {
@@ -175,6 +182,7 @@ class MainViewModel(
     companion object {
         private const val ADDING = "adding"
         private const val ADDRESS = "address"
+        private const val VPS = "vps"
         private const val SHARING = "sharing"
 
         val Factory = viewModelFactory {

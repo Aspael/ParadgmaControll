@@ -2,7 +2,12 @@ package io.github.aspael.paradgma.data
 
 /** Endereço do computador e, se veio do QR Code do painel, a página de pareamento com o código. */
 data class Link(val origin: String, val path: String = "/") {
-    val url: String get() = origin + path
+    /** O idioma vai antes do # porque o que vem depois é o código de pareamento. */
+    fun url(language: Language?): String {
+        if (language == null) return origin + path
+        val page = path.substringBefore('#')
+        return "$origin$page?language=${language.code}${path.removePrefix(page)}"
+    }
 
     companion object {
         private val PAIR = Regex("""[^#?]*/pair/?#([A-Za-z0-9]{8})""")

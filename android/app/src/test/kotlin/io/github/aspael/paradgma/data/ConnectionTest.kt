@@ -40,6 +40,13 @@ class ConnectionTest {
     }
 
     @Test
+    fun `idioma escolhido vai no endereco sem perder o codigo`() {
+        assertEquals("$pc/", Link(pc).url(null))
+        assertEquals("$pc/?language=es", Link(pc).url(Language.SPANISH))
+        assertEquals("$pc/pair/?language=en#ABCD2345", Link(pc, "/pair/#ABCD2345").url(Language.ENGLISH))
+    }
+
+    @Test
     fun `so o Paradgma e aceito`() {
         assertEquals(Health.OK, Health.fromResponse(200, """{"status":"ok","version":"0.4.1"}"""))
         assertEquals(Health.NOT_PARADGMA, Health.fromResponse(200, "<html>login</html>"))

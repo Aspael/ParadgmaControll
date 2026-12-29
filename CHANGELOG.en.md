@@ -2,6 +2,17 @@
 
 What changed in each version. This list also shows up on the phone, in **Settings › What's new**, and in the PC panel, in **Configuration › What's new**. [Em português](CHANGELOG.md).
 
+## 0.5.0 (2026-12-29)
+
+- **Android app (APK):** opens Paradgma in full screen, keeps several computers and tests the connection before saving. If it fails, it says why: VPN off, invalid certificate, PC not responding.
+- **QR code in the app:** point at the PC panel, and the address and pairing code are filled in.
+- **Approve and Deny in the notification:** Ant mode notices on the phone even with the app closed. Turn them on in **Settings › Notifications**. The VPN must be on to answer.
+- **Notices with the app open:** they show at the top of the screen right away.
+- **Share › Paradgma:** a message, PDF or photo from another app becomes a task in a plan. Nothing starts until you tap **Save and start**.
+- **Wall board:** the plan in 5 rows, to leave on a tablet or monitor, in full screen with the screen always on.
+- **Updates:** the Android app downloads the new version and opens the installer, and **Settings** tells you when there is a new version for the PC.
+- **Look:** the status bar follows the theme, and screens respect the camera cutout and the edges of the phone.
+
 ## 0.4.1 (2026-12-29)
 
 - **Three languages:** the app and the PC panel are now available in Portuguese, English and Spanish. Portuguese is still the default.

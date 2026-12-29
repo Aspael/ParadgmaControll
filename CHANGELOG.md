@@ -2,6 +2,17 @@
 
 O que mudou em cada versão. Também aparece no celular, em **Ajustes › Novidades**, e no painel do PC, em **Configuração › Novidades**. [In English](CHANGELOG.en.md).
 
+## 0.5.0 (2026-12-29)
+
+- **App Android (APK):** abre o Paradgma em tela cheia, guarda vários computadores e testa a conexão antes de salvar. Se falhar, diz o motivo: VPN desligada, certificado inválido, PC sem resposta.
+- **QR Code no app:** aponte para o painel do PC, e o endereço e o código de pareamento já vêm preenchidos.
+- **Aprovar e Negar na notificação:** avisos do modo Ant no celular mesmo com o app fechado. Ligue em **Ajustes › Notificações**. Para responder, a VPN precisa estar ligada.
+- **Avisos com o app aberto:** aparecem no topo da tela, na hora.
+- **Compartilhar › Paradgma:** uma mensagem, um PDF ou uma foto de outro app vira tarefa em um plano. Nada começa sem você tocar em **Salvar e iniciar**.
+- **Quadro de parede:** o plano em 5 linhas, para deixar num tablet ou monitor, com tela cheia e a tela sempre acesa.
+- **Atualizações:** o app Android baixa e abre o instalador da versão nova, e **Ajustes** avisa quando há versão nova para o PC.
+- **Visual:** a barra de status acompanha o tema, e as telas respeitam o recorte da câmera e as bordas do celular.
+
 ## 0.4.1 (2026-12-29)
 
 - **Três idiomas:** o aplicativo e o painel do PC agora estão em português, inglês e espanhol. O português continua sendo o padrão.

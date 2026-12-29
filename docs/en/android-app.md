@@ -4,6 +4,10 @@
 
 The app opens your PC's Paradgma in full screen, without typing the address every time. It is a **TWA** (*Trusted Web Activity*): the phone's Chrome shows the screens, and everything still comes from your PC. It needs Android 8 or newer, with Chrome.
 
+## Install
+
+On the phone, download the `.apk` file from the [releases page](https://github.com/Aspael/ParadgmaControll/releases/latest) and open it. Android asks you to allow the browser as an install source. Paradgma on the PC must be 0.5.0 or newer to have notifications, sharing and the board.
+
 ## Use it
 
 1. Turn on the VPN on the phone: [Tailscale](tailscale.md) or the WireGuard of [your VPS](vps.md).

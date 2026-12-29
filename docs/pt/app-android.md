@@ -4,6 +4,10 @@
 
 O app abre o Paradgma do seu PC em tela cheia, sem digitar o endereço toda vez. Ele é um **TWA** (*Trusted Web Activity*): quem mostra as telas é o Chrome do celular, e tudo continua vindo do seu PC. Precisa do Android 8 ou mais novo, com o Chrome.
 
+## Instalar
+
+No celular, baixe o arquivo `.apk` na [página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest) e abra. O Android pede para liberar o navegador como fonte de instalação. O Paradgma do PC precisa ser o 0.5.0 ou mais novo para ter avisos, compartilhar e o quadro.
+
 ## Usar
 
 1. Ligue a VPN no celular: o [Tailscale](tailscale.md) ou o WireGuard da [sua VPS](vps.md).

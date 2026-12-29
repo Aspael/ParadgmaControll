@@ -161,7 +161,7 @@ Você precisa de um **PC com Windows 10 ou 11**, um **smartphone** e uma conta g
 Baixe o **instalador** (ou a versão portátil) na **[página de releases](https://github.com/Aspael/ParadgmaControll/releases/latest)**, abra o Paradgma e siga **Conectar celular** no painel.
 
 > [!NOTE]
-> **Novo na 0.4.1:** aplicativo e painel do PC em português, inglês e espanhol. Veja [tudo o que mudou](CHANGELOG.md).
+> **Novo na 0.5.0:** [app Android](docs/pt/app-android.md), aprovar tarefas pela notificação, compartilhar com o Paradgma e quadro de parede. Veja [tudo o que mudou](CHANGELOG.md).
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Baixar para Windows</b></a> ·

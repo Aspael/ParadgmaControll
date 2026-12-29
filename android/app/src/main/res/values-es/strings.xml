@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="address">Dirección del computador</string>
+    <string name="address_hint">mi-pc.tailXXXX.ts.net</string>
+    <string name="address_help">Está en el panel del PC, en Inicio › Dirección del celular.</string>
+    <string name="connect">Conectar</string>
+    <string name="add">+ Agregar computador</string>
+    <string name="cancel">Cancelar</string>
+    <string name="remove">Quitar</string>
+    <string name="testing">Probando la conexión…</string>
+    <string name="remove_title">¿Quitar computador?</string>
+    <string name="remove_text">%1$s sale de esta lista. Para quitarle el acceso a este celular, quítalo también en el panel del PC, en Dispositivos.</string>
+    <string name="invalid_title">Dirección inválida</string>
+    <string name="invalid_text">Usa la dirección completa, con https. Ejemplo: https://mi-pc.tailXXXX.ts.net</string>
+    <string name="vpn_title">VPN desactivada</string>
+    <string name="vpn_text">Activa Tailscale (o el WireGuard de tu VPS) en este celular e inténtalo de nuevo.</string>
+    <string name="unreachable_title">El computador no respondió</string>
+    <string name="unreachable_text">La VPN está activada. Revisa que el PC esté encendido, con internet y en la misma red de la VPN, y que la dirección sea correcta.</string>
+    <string name="certificate_title">Certificado inválido</string>
+    <string name="certificate_text">La conexión no es segura, así que no se envió nada. Revisa la dirección, la fecha del celular y si HTTPS está activado en Tailscale o en la VPS.</string>
+    <string name="stopped_title">Paradgma detenido en el PC</string>
+    <string name="stopped_text">La dirección respondió, pero el servidor no. Abre Paradgma en el PC e inicia el servidor.</string>
+    <string name="other_title">No es Paradgma</string>
+    <string name="other_text">Esta dirección respondió, pero no como Paradgma. Copia de nuevo la dirección que aparece en el panel del PC.</string>
+    <string name="scan">Leer el código QR del panel</string>
+    <string name="scan_title">No se pudo leer el código QR</string>
+    <string name="scan_text">Revisa que Google Play Services esté actualizado, o escribe la dirección.</string>
+    <string name="scan_wait">Google Play Services está descargando el lector. Inténtalo de nuevo en un minuto o escribe la dirección.</string>
+    <string name="scan_other_title">Este código QR no es de Paradgma</string>
+    <string name="scan_other_text">En el panel del PC, haz clic en Conectar celular y apunta al código QR que aparece.</string>
+    <string name="share_first">Conecta un computador para recibir lo que compartiste.</string>
+    <string name="share_choose">Elige el computador que lo recibirá.</string>
+    <string name="update_title">Versión %1$s disponible</string>
+    <string name="update_text">Tus computadores siguen guardados.</string>
+    <string name="update_button">Descargar e instalar</string>
+    <string name="update_progress">Descargando: %1$d%%</string>
+    <string name="update_failed_title">No se pudo actualizar</string>
+    <string name="update_failed_text">Revisa internet e inténtalo de nuevo.</string>
+</resources>

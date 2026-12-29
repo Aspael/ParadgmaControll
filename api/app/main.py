@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -15,11 +15,14 @@ from app import __version__
 from app.core.config import LOOPBACK_HOSTS, Settings, bundle_dir, get_settings, is_frozen
 from app.ant import service as ant_service
 from app.core.security import OriginGuard
-from app.routers import access, ant, auth, chat, health, mcps, neurix, pc, screen, sessions, system, tasks, terminal, wake
+from app.routers import access, ant, auth, chat, health, mcps, neurix, notices, pc, screen, sessions, system, tasks, terminal, wake
 from app.services import agents_service, chat_service, metrics_service, schedule_service, screen_service, tailscale_service, terminal_service, vps_service
 
 # O Python 3.12 não conhece .webp: sem isto as imagens sairiam como text/plain.
 mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+# O registro do Windows pode dizer que .js é text/plain, e aí o navegador recusa o service worker.
+mimetypes.add_type("text/javascript", ".js")
 
 
 def web_dir() -> Path:
@@ -38,6 +41,21 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
 }
+
+# O Chrome do celular busca este arquivo no endereço do próprio PC para abrir o app Android
+# (android/) em tela cheia. A impressão digital é a do certificado que assina o APK: é pública.
+ANDROID_ASSET_LINKS = [
+    {
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "io.github.aspael.paradgma",
+            "sha256_cert_fingerprints": [
+                "C4:31:9D:AA:3B:F3:E4:26:F2:56:69:8E:DF:D0:8C:80:89:55:EB:7A:32:DE:39:D9:BA:13:18:A7:A7:81:13:A6"
+            ],
+        },
+    }
+]
 
 
 def allowed_hosts(settings: Settings) -> list[str]:
@@ -127,13 +145,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Todas as rotas ficam sob /api. Sem CORS: o front-end é servido na mesma origem.
     # Só /health e /pair funcionam sem sessão; o resto exige aparelho pareado.
-    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router, access.router, chat.router, wake.router, ant.router, sessions.router, mcps.router):
+    for router in (health.router, auth.router, system.router, pc.router, screen.router, tasks.router, terminal.router, neurix.router, access.router, chat.router, wake.router, ant.router, sessions.router, mcps.router, notices.router):
         app.include_router(router, prefix="/api")
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(path: str) -> None:
         # Rota /api inexistente responde JSON, não a página 404 do front-end.
         raise HTTPException(status_code=404, detail="Rota não encontrada.")
+
+    @app.get("/.well-known/assetlinks.json", include_in_schema=False)
+    async def asset_links() -> JSONResponse:
+        return JSONResponse(ANDROID_ASSET_LINKS)
+
+    @app.post("/share/", include_in_schema=False)
+    async def share_without_worker() -> RedirectResponse:
+        # Quem recebe o compartilhamento é o service worker (app/public/sw.js). Chegou aqui: ele ainda não estava instalado.
+        return RedirectResponse("/share/?retry=1", status_code=303)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next) -> Response:  # type: ignore[no-untyped-def]

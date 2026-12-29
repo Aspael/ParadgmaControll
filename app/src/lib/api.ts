@@ -115,6 +115,11 @@ export async function getHistory(): Promise<TaskSummary[]> {
   return request("/api/tasks");
 }
 
+/** A versão do PC e, se houver, a mais nova publicada. */
+export async function getUpdate(): Promise<{ current: string; latest: string | null } | null> {
+  return isDemoMode() ? null : request("/api/update");
+}
+
 export async function getDevices(): Promise<Device[]> {
   if (isDemoMode()) return delay().then(() => mockDevices);
   return request("/api/devices");

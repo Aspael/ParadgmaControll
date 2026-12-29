@@ -10,7 +10,7 @@ import { STATUS } from "./AntTab";
 import { ErrorText } from "./antUi";
 import { locale, tr } from "@/lib/i18n";
 
-const COLUMNS: { id: SessionColumn; label: string; dot: string }[] = [
+export const COLUMNS: { id: SessionColumn; label: string; dot: string }[] = [
   { id: "livre", get label() { return tr("Livre"); }, dot: "bg-muted" },
   { id: "executando", get label() { return tr("Em execução"); }, dot: "bg-accent" },
   { id: "aprovacao", get label() { return tr("Aguardando aprovação"); }, dot: "bg-warning" },
@@ -47,13 +47,13 @@ export function SessionSheet({ id, onClose }: { id: string | null; onClose: () =
   );
 }
 
-function Panel({ id }: { id: string }) {
+/** O resumo, as execuções e os eventos de um plano, ao vivo. */
+export function useSession(id: string) {
   const [panel, setPanel] = useState<SessionPanel | null>(null);
   const [runs, setRuns] = useState<AntRun[] | null>(null);
   const [events, setEvents] = useState<AntEvent[]>([]);
   const [live, setLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("kanban");
 
   // O evento só avisa que mudou: os números vêm sempre somados do banco.
   useEffect(() => {
@@ -100,6 +100,13 @@ function Panel({ id }: { id: string }) {
       stop();
     };
   }, [id]);
+
+  return { panel, runs, events, live, error };
+}
+
+function Panel({ id }: { id: string }) {
+  const { panel, runs, events, live, error } = useSession(id);
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("kanban");
 
   if (!panel) return error ? <ErrorText>{error}</ErrorText> : <Skeleton className="h-64" />;
 
@@ -157,7 +164,8 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Approval({ id, task }: { id: string; task: SessionTask }) {
+/** Recusar ou Aprovar uma tarefa que espera a pessoa. */
+export function Decide({ plan, task, onDone }: { plan: string; task: number; onDone?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -165,7 +173,8 @@ function Approval({ id, task }: { id: string; task: SessionTask }) {
     setBusy(true);
     setError(null);
     try {
-      await decideApproval(id, task.number, approved); // o cartão some quando o painel atualizar
+      await decideApproval(plan, task, approved); // o cartão some quando o painel atualizar
+      onDone?.();
     } catch (e) {
       setError(message(e));
       setBusy(false);
@@ -173,13 +182,7 @@ function Approval({ id, task }: { id: string; task: SessionTask }) {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-warning/50 bg-warning/10 p-3" aria-label={tr("Aprovação da T{0}", task.number)}>
-      <p className="flex items-start gap-2 text-sm break-words">
-        <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-warning" />
-        <span>
-        <b>{tr("T{0} espera a sua aprovação.", task.number)}</b> {task.title}
-        </span>
-      </p>
+    <div className="space-y-2">
       {error && <ErrorText>{error}</ErrorText>}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" disabled={busy} onClick={() => decide(false)}>
@@ -189,6 +192,20 @@ function Approval({ id, task }: { id: string; task: SessionTask }) {
           {busy ? <Spinner /> : tr("Aprovar")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function Approval({ id, task }: { id: string; task: SessionTask }) {
+  return (
+    <section className="space-y-3 rounded-xl border border-warning/50 bg-warning/10 p-3" aria-label={tr("Aprovação da T{0}", task.number)}>
+      <p className="flex items-start gap-2 text-sm break-words">
+        <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-warning" />
+        <span>
+        <b>{tr("T{0} espera a sua aprovação.", task.number)}</b> {task.title}
+        </span>
+      </p>
+      <Decide plan={id} task={task.number} />
     </section>
   );
 }

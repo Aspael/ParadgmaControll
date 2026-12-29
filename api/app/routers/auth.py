@@ -9,7 +9,7 @@ from app.core.security import (
     pair_failures,
     set_session_cookie,
 )
-from app.services import auth_service, ntfy_service
+from app.services import auth_service, notice_service, ntfy_service
 
 router = APIRouter(tags=["auth"])
 
@@ -34,6 +34,7 @@ def pair(body: PairRequest, request: Request, response: Response) -> None:
         raise HTTPException(400, "Código inválido ou expirado. Gere outro no PC.")
     new, token = result
     ntfy_service.notify("Aparelho novo no Paradgma", f"{new.name} foi pareado. Se não foi você, remova em Aparelhos, no painel do PC.")
+    notice_service.publish("paired", skip=new.id, device=new.name)
     set_session_cookie(response, request, token)
 
 

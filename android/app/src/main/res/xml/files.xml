@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- A imagem de abertura vai para o Chrome; o APK baixado, para o instalador do Android. -->
+    <files-path name="splash" path="twa_splash/" />
+    <cache-path name="updates" path="updates/" />
+</paths>

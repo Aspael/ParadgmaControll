@@ -18,10 +18,15 @@ const EVENT = "paradgma:theme";
 
 const isTheme = (value: string | null): value is ThemeId => THEMES.some((t) => t.id === value);
 
+// A barra de status do celular fica da cor do topo do app: a primeira cor de cada tema.
+const SURFACE = Object.fromEntries(THEMES.map((t) => [t.id, t.swatch[0]]));
+
 /** Script executado no <head> antes da pintura. Só aceita ids da lista: um tema antigo (laranja) cai no padrão. */
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+)});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}var m=document.createElement("meta");m.name="theme-color";m.content=${JSON.stringify(
+  SURFACE,
+)}[document.documentElement.getAttribute("data-theme")];document.head.appendChild(m)})()`;
 
 export function getTheme(): ThemeId {
   if (typeof window === "undefined") return DEFAULT_THEME;
@@ -35,6 +40,7 @@ export function getServerTheme(): ThemeId {
 
 export function setTheme(id: ThemeId) {
   document.documentElement.setAttribute("data-theme", id);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SURFACE[id]);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, id);
   } catch {

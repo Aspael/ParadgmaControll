@@ -17,11 +17,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Paradgma",
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/icons/icon-192.png" },
   description: "Controle seu computador pelo smartphone com ajuda da IA.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#c4122f",
+  // theme-color fica com o tema escolhido (ver src/lib/theme.ts).
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

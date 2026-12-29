@@ -9,7 +9,7 @@ from typing import Any
 
 from app.core.db import connect, iso, now
 from app.dbkit import Connection, IntegrityError, Row
-from app.services import ntfy_service
+from app.services import notice_service, ntfy_service
 
 MAX_EVENTS = 300  # por plano
 
@@ -197,11 +197,13 @@ def ask_approval(project_id: str, number: int, title: str) -> None:
     with connect() as db:
         asked = db.execute("UPDATE ant_tasks SET status = 'approval' WHERE project_id = ? AND number = ?"
                            " AND status = 'pending' AND approval = 'needed'", (project_id, number)).rowcount
+        plan = db.execute("SELECT name FROM ant_projects WHERE id = ?", (project_id,)).fetchone()
         if asked:
             _emit(db, project_id, "approval.request", f"T{number} espera a sua aprovação: {title}", number, "approval")
     _changed()
     if asked:
         ntfy_service.notify("Modo Ant: aprovar tarefa", f"T{number} espera a sua aprovação.")
+        notice_service.publish("approval", project_id, plan=plan["name"] if plan else "", task=number, title=title)
 
 
 def decide(project_id: str, number: int, approved: bool) -> bool:

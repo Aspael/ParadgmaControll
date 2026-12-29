@@ -10,6 +10,8 @@ No celular, baixe o arquivo `.apk` na [página de releases](https://github.com/A
 
 ## Usar
 
+O endereço pode ser o do Tailscale ou o domínio da sua VPS, sempre com `https`. O IP da VPS não serve, porque o certificado é do domínio. Dá para salvar os dois, mas o Android só mantém uma VPN ligada por vez.
+
 1. Ligue a VPN no celular: o [Tailscale](tailscale.md) ou o WireGuard da [sua VPS](vps.md).
 2. Abra o app e digite o endereço que aparece no painel do PC, em **Início › Endereço do celular**.
 3. Toque em **Conectar**. O app só salva o endereço se o teste der certo.
@@ -34,7 +36,10 @@ Chega um aviso quando uma tarefa do modo Ant pede aprovação, com **Aprovar** e
 - **App fechado:** chega por push, pelo Google Play Services. Precisa de internet no PC e no celular.
 - **Aprovar ou negar** fala direto com o PC, então a VPN precisa estar ligada. Se não estiver, o aviso volta dizendo que falhou, com os botões.
 
-Os avisos podem aparecer em nome do **Chrome**. Para saírem em nome do Paradgma, abra **Configurações do Android › Apps › Paradgma › Abrir por padrão** e adicione o endereço do PC. O Android não faz isso sozinho, porque o endereço está dentro da sua VPN.
+Os avisos podem aparecer em nome do **Chrome**, com os mesmos botões. Para saírem em nome do Paradgma:
+
+- **Tailscale:** abra **Configurações do Android › Apps › Paradgma › Abrir por padrão** e adicione o endereço do PC. O Android não faz isso sozinho, porque o endereço está dentro da sua VPN.
+- **VPS própria:** o APK publicado não conhece o seu domínio, então ele não aparece nessa tela. [Compile um APK com ele](#apk-com-o-domínio-da-sua-vps) e faça o mesmo caminho.
 
 ## Compartilhar com o Paradgma
 
@@ -92,5 +97,19 @@ gradle testReleaseUnitTest assembleRelease
 ```
 
 O APK sai em `android/app/build/outputs/apk/release/`. O `keystore.properties` tem `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem ele, o APK sai sem assinatura e não instala.
+
+### APK com o domínio da sua VPS
+
+Só é preciso para os avisos saírem em nome do Paradgma. Conectar, parear e compartilhar já funcionam com o APK publicado. Antes de compilar, informe só o domínio:
+
+```powershell
+$env:PARADGMA_APP_HOST = "paradgma.exemplo.com"
+```
+
+- **Não publique esse APK:** quem o abrir consegue ler o domínio.
+- **Chave:** só instala por cima do APK publicado se for assinado com a mesma chave. Com outra, desinstale antes. Os endereços salvos se perdem, e o Chrome volta a mostrar a barra de endereço se você não trocar também a impressão digital.
+- **Atualizações:** **Baixar e instalar** traz o APK publicado, sem o seu domínio. Para mantê-lo, compile de novo a cada versão.
+
+### A chave
 
 A chave **nunca** vai para o Git. Se você usar uma chave sua, troque também a impressão digital em `ANDROID_ASSET_LINKS`, em `api/app/main.py`. Quem perde a chave não consegue mais atualizar o app já instalado: guarde uma cópia.

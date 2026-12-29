@@ -10,6 +10,8 @@ On the phone, download the `.apk` file from the [releases page](https://github.c
 
 ## Use it
 
+The address can be the Tailscale one or your VPS domain, always with `https`. The VPS IP does not work, because the certificate belongs to the domain. You can save both, but Android only keeps one VPN on at a time.
+
 1. Turn on the VPN on the phone: [Tailscale](tailscale.md) or the WireGuard of [your VPS](vps.md).
 2. Open the app and type the address shown in the PC panel, under **Início › Endereço do celular** (Home › Phone address).
 3. Tap **Connect**. The app only saves the address if the test passes.
@@ -34,7 +36,10 @@ You are notified when an Ant mode task asks for approval, with **Approve** and *
 - **App closed:** it arrives by push, through Google Play Services. The PC and the phone both need internet.
 - **Approve or deny** talks straight to the PC, so the VPN must be on. If it is not, the notification comes back saying it failed, with the buttons.
 
-Notifications may show under the name **Chrome**. To have them under Paradgma, open **Android Settings › Apps › Paradgma › Open by default** and add the PC's address. Android does not do this by itself because the address is inside your VPN.
+Notifications may show under the name **Chrome**, with the same buttons. To have them under Paradgma:
+
+- **Tailscale:** open **Android Settings › Apps › Paradgma › Open by default** and add the PC's address. Android does not do this by itself because the address is inside your VPN.
+- **Your own VPS:** the published APK does not know your domain, so it is not listed on that screen. [Build an APK with it](#apk-with-your-vps-domain) and follow the same path.
 
 ## Share with Paradgma
 
@@ -92,5 +97,19 @@ gradle testReleaseUnitTest assembleRelease
 ```
 
 The APK is written to `android/app/build/outputs/apk/release/`. `keystore.properties` holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it, the APK is unsigned and does not install.
+
+### APK with your VPS domain
+
+Only needed to have notifications under the Paradgma name. Connecting, pairing and sharing already work with the published APK. Before building, set just the domain:
+
+```powershell
+$env:PARADGMA_APP_HOST = "paradgma.example.com"
+```
+
+- **Do not publish this APK:** anyone who opens it can read the domain.
+- **Key:** it only installs over the published APK if signed with the same key. With another one, uninstall first. Saved addresses are lost, and Chrome shows the address bar again unless you also change the fingerprint.
+- **Updates:** **Download and install** brings the published APK, without your domain. To keep it, build again for each version.
+
+### The key
 
 The key **never** goes into Git. If you use your own key, also change the fingerprint in `ANDROID_ASSET_LINKS`, in `api/app/main.py`. If you lose the key, you can no longer update the installed app: keep a copy.

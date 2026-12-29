@@ -161,7 +161,7 @@ You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](ht
 Download the **installer** (or the portable version) from the **[releases page](https://github.com/Aspael/ParadgmaControll/releases/latest)**, open Paradgma and follow **Conectar celular** (Connect phone) in the panel.
 
 > [!NOTE]
-> **New in 0.5.0:** [Android app](docs/en/android-app.md), approving tasks from the notification, sharing with Paradgma and a wall board. See [everything that changed](CHANGELOG.en.md).
+> **New in 0.5:** [Android app](docs/en/android-app.md) in three languages, approving tasks from the notification, sharing with Paradgma and a wall board. See [everything that changed](CHANGELOG.en.md).
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Download for Windows</b></a> ·

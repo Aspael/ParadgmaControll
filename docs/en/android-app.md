@@ -10,7 +10,7 @@ On the phone, download the `.apk` file from the [releases page](https://github.c
 
 ## Use it
 
-The address can be the Tailscale one or your VPS domain, always with `https`. The VPS IP does not work, because the certificate belongs to the domain. You can save both, but Android only keeps one VPN on at a time.
+The address can be the Tailscale one or your VPS domain, always with `https`. For the VPS, tap **Use my VPS address**. The VPS IP does not work, because the certificate belongs to the domain. You can save both, but Android only keeps one VPN on at a time.
 
 1. Turn on the VPN on the phone: [Tailscale](tailscale.md) or the WireGuard of [your VPS](vps.md).
 2. Open the app and type the address shown in the PC panel, under **Início › Endereço do celular** (Home › Phone address).
@@ -20,6 +20,12 @@ The address can be the Tailscale one or your VPS domain, always with `https`. Th
 Saved computers stay on the app's first screen, with **Connect** and **Remove**. **+ Add computer** adds another one. Removing only takes it off the list: to cut the phone's access, also remove it under **Aparelhos** (Devices) in the PC panel.
 
 Pairing is kept in Chrome. If the phone's Chrome was already paired, the app goes straight in. Clearing Chrome's data undoes the pairing.
+
+### Language
+
+The flags at the bottom of the first screen switch the app between Portuguese, English and Spanish. If you do not choose, it follows the phone's language.
+
+The choice also applies to the Paradgma that opens after connecting, if the PC has 0.5.1 or newer. If you change the language there, in **Settings › Language**, it stays that way until you pick another flag.
 
 ## Scan the QR code
 

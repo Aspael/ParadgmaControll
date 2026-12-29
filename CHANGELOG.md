@@ -2,6 +2,12 @@
 
 O que mudou em cada versão. Também aparece no celular, em **Ajustes › Novidades**, e no painel do PC, em **Configuração › Novidades**. [In English](CHANGELOG.en.md).
 
+## 0.5.1 (2026-12-29)
+
+- **Entrar com endereço da VPS:** a tela inicial do app Android tem uma opção para quem usa a VPS própria, com o exemplo e a ajuda certos.
+- **Idioma no app Android:** português, inglês e espanhol, com bandeiras, no fim da tela inicial. A escolha vale também para o Paradgma que abre depois de conectar.
+- **APK com o seu domínio:** quem compila o próprio app pode incluir o domínio da VPS, para os avisos saírem em nome do Paradgma.
+
 ## 0.5.0 (2026-12-29)
 
 - **App Android (APK):** abre o Paradgma em tela cheia, guarda vários computadores e testa a conexão antes de salvar. Se falhar, diz o motivo: VPN desligada, certificado inválido, PC sem resposta.

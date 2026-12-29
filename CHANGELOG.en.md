@@ -2,6 +2,12 @@
 
 What changed in each version. This list also shows up on the phone, in **Settings › What's new**, and in the PC panel, in **Configuration › What's new**. [Em português](CHANGELOG.md).
 
+## 0.5.1 (2026-12-29)
+
+- **Use my VPS address:** the Android app's first screen has an option for people with their own VPS, with the right example and help.
+- **Language in the Android app:** Portuguese, English and Spanish, with flags, at the bottom of the first screen. The choice also applies to the Paradgma that opens after connecting.
+- **APK with your domain:** if you build the app yourself, you can include your VPS domain, so notifications show under the Paradgma name.
+
 ## 0.5.0 (2026-12-29)
 
 - **Android app (APK):** opens Paradgma in full screen, keeps several computers and tests the connection before saving. If it fails, it says why: VPN off, invalid certificate, PC not responding.

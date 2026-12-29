@@ -16,6 +16,12 @@ val keystore = providers.environmentVariable("PARADGMA_KEYSTORE_PROPERTIES").orN
     Properties().apply { file(path).inputStream().use(::load) }
 }
 
+// Domínio da VPS de quem compila, para os avisos saírem em nome do Paradgma. Fica legível dentro do APK.
+val ownHost = providers.environmentVariable("PARADGMA_APP_HOST").orNull?.trim().orEmpty()
+require(ownHost.isEmpty() || Regex("""([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]""").matches(ownHost)) {
+    "PARADGMA_APP_HOST deve ser só o domínio, em minúsculas e sem https://. Exemplo: paradgma.exemplo.com"
+}
+
 android {
     namespace = "io.github.aspael.paradgma"
     compileSdk = 35
@@ -26,6 +32,7 @@ android {
         targetSdk = 35
         versionName = "$major.$minor.$patch"
         versionCode = major * 10000 + minor * 100 + patch
+        manifestPlaceholders["ownHost"] = ownHost.ifEmpty { "*.ts.net" }
     }
     if (keystore != null) {
         signingConfigs.create("release") {

@@ -77,14 +77,14 @@ Direct buttons, no AI involved: **Volume** (0–100%, mute), **Bloquear** (lock)
 
 <p align="center"><img src="../assets/telas/18-painel-pc.webp" width="700" alt="PC panel"></p>
 
-Paradgma on the PC lives in the **tray icon**, with the server running (and restarting itself if it crashes). Clicking the icon opens the panel, with the same look and themes as the phone app (the interface is in Portuguese):
+Paradgma on the PC lives in the **tray icon**, with the server running (and restarting itself if it crashes). Clicking the icon opens the panel, with the same look and themes as the phone app (the interface is available in Portuguese, English and Spanish; the names below are the Portuguese ones):
 
 - **Início** (home): the state of the server, address, devices, AI and terminal, and the notices that need attention, such as **a new version available**, with a **Baixar** (download) button (the tray notifies once per version).
 - **Servidor** (server): the server (start, restart, stop), the phone address and what Tailscale is missing, with a **Publish on the tailnet** button. Under **Conexão** (connection) you choose Tailscale or [your own VPS](vps.md), and under **Avisos no celular** (phone alerts) you set up [ntfy](vps.md#notifications-with-ntfy).
 - **Conectar celular** (connect phone): generates the pairing code with a **QR code** and a countdown. The phone camera opens the pairing screen with the code already filled in.
 - **Aparelhos** (devices): paired phones and when they were last seen; **Remover** (remove) revokes access immediately. **Principal** makes one of them the main phone, which no longer needs a code to view the screen, take screenshots, shut down and use the chat.
 - **Terminal remoto** (remote terminal): turns the terminal on and off and shows access requests. **Gerar senha** (generate password) shows the password in large type; the tray notifies you when a phone asks for access.
-- **Configuração** (settings): AI provider and key (stored in Windows, never in `config.toml`), terminal (cmd or PowerShell), **start with Windows**, theme, shortcuts to `config.toml`, the data folder and the logs, and **Novidades** (what's new), with what changed in each version (on the phone, in **Ajustes**).
+- **Configuração** (settings): AI provider and key (stored in Windows, never in `config.toml`), terminal (cmd or PowerShell), **start with Windows**, language (Portuguese, English or Spanish), theme, shortcuts to `config.toml`, the data folder and the logs, and **Novidades** (what's new), with what changed in each version (on the phone, in **Ajustes**).
 
 Closing the window only hides the panel; **Sair** (quit) in the icon menu stops Paradgma and the server. From source, the same panel opens with `paradgma desktop`.
 

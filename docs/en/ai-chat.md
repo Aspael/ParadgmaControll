@@ -2,7 +2,7 @@
 
 <sub>[Index](README.md) · [<img src="../assets/flags/br.svg" height="12" alt=""> Português](../pt/chat-ia.md) · <img src="../assets/flags/us.svg" height="12" alt=""> English</sub>
 
-From the phone you talk to Claude Code, Codex, OpenCode or Ollama installed on the PC. The first three can also change files, if you allow it. Ollama only queries PC data. The app is in Portuguese, so button names are shown as they appear.
+From the phone you talk to Claude Code, Codex, OpenCode or Ollama installed on the PC. The first three can also change files, if you allow it. Ollama only queries PC data. The app opens in Portuguese and can be switched to English or Spanish; button names here are the Portuguese ones.
 
 ## Open the chat
 

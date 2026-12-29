@@ -383,7 +383,7 @@ MVP screens:
    - Tapping a program opens a pop-up with "Abrir no PC" (Open on PC) and the category's suggestions.
    - Navigation bar with icon and name: Início, **Integrações** (Integrations), Conversa (Chat, center), Histórico (History), Ajustes (Settings).
    - **Integrações** opens a pop-up with Claude Code, Codex and Ollama.
-   - **Ajustes** opens a side drawer (right): theme, demo mode, paired devices.
+   - **Ajustes** opens a side drawer (right): theme, language (Portuguese, English or Spanish), demo mode, paired devices.
    - **Themes:** Claro (Light, default), Grafite (Graphite, dark gray), Carmesim (Crimson, wine background) and AMOLED (pure black), applied through `data-theme` before the first paint. Anyone on the old Laranja (Orange) theme moves to Claro.
    - **Look:** neutral base with red on actions, icons and indicators, with no gradients, glow or shadows. Errors, warnings and danger always carry an icon or text, because actions and errors are both red. Colors live in `app/src/app/globals.css` (text contrast of at least 4.5:1) and shared pieces in `app/src/components/ui/`.
 3. **Processos** — detailed list, opened from an alert.

@@ -383,7 +383,7 @@ Telas do MVP:
    - Tocar em um programa abre um pop-up com "Abrir no PC" e as sugestões da categoria.
    - Barra de navegação com ícone e nome: Início, **Integrações**, Conversa (centro), Histórico, Ajustes.
    - **Integrações** abre um pop-up com Claude Code, Codex e Ollama.
-   - **Ajustes** abre uma gaveta lateral (direita): tema, modo demonstração, dispositivos pareados.
+   - **Ajustes** abre uma gaveta lateral (direita): tema, idioma (português, inglês ou espanhol), modo demonstração, dispositivos pareados.
    - **Temas:** Claro (padrão), Grafite (cinza-escuro), Carmesim (fundo vinho) e AMOLED (preto puro), aplicados por `data-theme` antes da primeira pintura. Quem usava o antigo Laranja passa para o Claro.
    - **Visual:** base neutra e vermelho em ações, ícones e indicadores, sem degradê, brilho ou sombra. Erro, alerta e perigo sempre levam ícone ou texto, porque ação e erro são vermelhos. As cores ficam em `app/src/app/globals.css` (contraste mínimo de 4,5:1 nas letras) e as peças comuns em `app/src/components/ui/`.
 3. **Processos** — lista detalhada, aberta a partir de um alerta.

@@ -24,4 +24,4 @@ Start with the [project README](../../README.en.md). Then pick what you need:
 Also:
 
 - [API (FastAPI): routes, tests and layout](../../api/README.md) (Portuguese)
-- Screenshots: [`../assets/telas/`](../assets/telas/) (demo mode, simulated data; the app UI is in Portuguese)
+- Screenshots: [`../assets/telas/`](../assets/telas/) (demo mode, simulated data; the app UI is shown in Portuguese)

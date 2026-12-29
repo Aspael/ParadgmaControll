@@ -2,6 +2,14 @@
 
 O que mudou em cada versão. Também aparece no celular, em **Ajustes › Novidades**, e no painel do PC, em **Configuração › Novidades**. [In English](CHANGELOG.en.md).
 
+## 0.4.1 (2026-12-29)
+
+- **Três idiomas:** o aplicativo e o painel do PC agora estão em português, inglês e espanhol. O português continua sendo o padrão.
+- **Escolha do idioma:** no celular, em **Ajustes › Idioma**; no PC, em **Configuração › Este PC**. Vale na hora, e cada aparelho guarda o seu.
+- **Datas e números:** seguem o idioma escolhido.
+- **Plano em Markdown:** o modelo do modo Ant acompanha o idioma, e a importação entende os três.
+- **Ainda em português:** as mensagens que vêm do servidor (erros, alertas, confirmações e avisos do ntfy), o menu da bandeja e a janela de chat no PC. Em espanhol, esta lista aparece em inglês.
+
 ## 0.4.0 (2026-12-27)
 
 ### Conexão

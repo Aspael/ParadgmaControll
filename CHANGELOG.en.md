@@ -1,6 +1,14 @@
 # What's new in Paradgma
 
-What changed in each version. The Portuguese list also shows up on the phone, in **Ajustes › Novidades**, and in the PC panel, in **Configuração › Novidades**. [Em português](CHANGELOG.md).
+What changed in each version. This list also shows up on the phone, in **Settings › What's new**, and in the PC panel, in **Configuration › What's new**. [Em português](CHANGELOG.md).
+
+## 0.4.1 (2026-12-29)
+
+- **Three languages:** the app and the PC panel are now available in Portuguese, English and Spanish. Portuguese is still the default.
+- **Choose the language:** on the phone, in **Ajustes › Idioma** (Settings › Language); on the PC, in **Configuração › Este PC** (Configuration › This PC). It applies right away, and each device keeps its own.
+- **Dates and numbers:** they follow the chosen language.
+- **Markdown plan:** the Ant mode template follows the language, and importing understands all three.
+- **Still in Portuguese:** messages that come from the server (errors, alerts, confirmations and ntfy notifications), the tray menu and the chat window on the PC. In Spanish, this list is shown in English.
 
 ## 0.4.0 (2026-12-27)
 

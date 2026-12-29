@@ -161,7 +161,7 @@ You need a **Windows 10 or 11 PC**, a **smartphone** and a free **[Tailscale](ht
 Download the **installer** (or the portable version) from the **[releases page](https://github.com/Aspael/ParadgmaControll/releases/latest)**, open Paradgma and follow **Conectar celular** (Connect phone) in the panel.
 
 > [!NOTE]
-> **New in 0.4.0:** your own VPS instead of Tailscale, phone alerts, Ant mode, MCPs and a new look. See [everything that changed](CHANGELOG.en.md).
+> **New in 0.4.1:** the app and the PC panel in Portuguese, English and Spanish. See [everything that changed](CHANGELOG.en.md).
 
 <p>
   <a href="https://github.com/Aspael/ParadgmaControll/releases/latest"><b>Download for Windows</b></a> ·

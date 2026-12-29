@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { pair } from "@/lib/api";
+import { hasShared } from "@/lib/shared";
 import { Logo } from "@/components/ui/Logo";
 import { Button, Message, Spinner } from "@/components/ui/primitives";
 import { tr } from "@/lib/i18n";
@@ -30,7 +31,7 @@ export function PairForm() {
     setError(null);
     try {
       await pair(code);
-      router.replace("/");
+      router.replace((await hasShared().catch(() => false)) ? "/share" : "/"); // havia um compartilhamento esperando
     } catch (err) {
       setError(err instanceof Error ? err.message : tr("Falha no pareamento."));
     } finally {

@@ -8,6 +8,7 @@ plano pode repetir: cada passada por todas as tarefas é uma rodada.
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -20,9 +21,10 @@ from app.core.config import AI_KEY_VARS, ConfigError, ai_key_configured, data_di
 from app.core.db import iso
 from app.dbkit import DatabaseError
 from app.mcps import service as mcps
-from app.services import agents_service, chat_service, history_service, neurix_service, ntfy_service
+from app.services import agents_service, chat_service, history_service, neurix_service, notice_service, ntfy_service
 
 ROUNDS = 5             # chamadas ao modelo que uma tarefa costuma fazer (estimativa)
+RECEIVED = "recebidos"  # arquivos compartilhados pelo celular
 OUTPUT_TOKENS = 800    # tokens de resposta por chamada (estimativa)
 
 
@@ -438,6 +440,7 @@ def _work(session: Session, history: str) -> None:
         store.set_status(project_id, status, text)
         if status != "stopped":  # quem interrompeu foi a pessoa
             ntfy_service.notify(f"Modo Ant: {plan['name']}", text.partition(":")[0] + ".")
+            notice_service.publish(status, project_id, plan=plan["name"])
         board.write(project_id)
         history_service.finish(history, {"done": "completed", "stopped": "cancelled", "time": "cancelled"}.get(status, "failed"), text)
     finally:
@@ -495,6 +498,39 @@ def add_tasks(project_id: str, tasks: list[dict[str, Any]]) -> dict[str, Any]:
         store.add_tasks(project_id, tasks)
         board.write(project_id)
     return view(project_id)
+
+
+RESERVED = re.compile(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.IGNORECASE)
+
+
+def receive(project_id: str, name: str, data: bytes) -> str:
+    """Guarda um arquivo que a pessoa compartilhou em recebidos/, na pasta de trabalho do plano. Devolve o caminho para a tarefa citar."""
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(". ") or "arquivo"
+    stem, dot, suffix = name.rpartition(".")
+    stem, suffix = (stem[:80], f".{suffix[:15]}") if dot and stem else (name[:80], "")
+    if RESERVED.match(stem):
+        stem = f"_{stem}"
+    with _lock:
+        _idle(project_id)
+        plan = view(project_id)
+        base = _workdir(plan, board.folder(plan))
+        assert base is not None
+        try:
+            folder = base / RECEIVED
+            folder.mkdir(parents=True, exist_ok=True)
+            if not folder.resolve().is_relative_to(base.resolve()):
+                raise AntError(409, "A pasta recebidos do plano é um atalho para outro lugar.")
+            for n in range(1, 1000):
+                path = folder / f"{stem}{f' ({n})' if n > 1 else ''}{suffix}"
+                try:
+                    with path.open("xb") as f:  # nunca passa por cima de um arquivo que já existe
+                        f.write(data)
+                    return f"{RECEIVED}/{path.name}"
+                except FileExistsError:
+                    continue
+        except OSError:
+            raise AntError(500, "Não foi possível guardar o arquivo no PC.") from None
+    raise AntError(409, "Já existem arquivos demais com esse nome.")
 
 
 def delete(project_id: str) -> None:

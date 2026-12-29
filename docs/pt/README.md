@@ -14,6 +14,7 @@ Comece pelo [README do projeto](../../README.md). Depois, conforme o que você p
 | Ver todos os comandos `paradgma` | [Comandos](comandos.md) |
 | Mudar porta, IA, rede ou agentes | [Configuração (`api/config.toml`)](configuracao.md) |
 | Acessar pelo celular, de qualquer lugar | [Tailscale](tailscale.md) |
+| Instalar o app no Android | [App Android](app-android.md) |
 | Usar uma VPS minha em vez do Tailscale, com avisos no celular | [VPS própria](vps.md) |
 | Entender o que protege o PC | [Segurança](seguranca.md) |
 | Entender como o código é organizado | [Arquitetura](arquitetura.md) |

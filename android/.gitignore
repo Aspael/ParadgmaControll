@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+# A chave que assina o APK nunca vai para o Git.
+*.jks
+*.keystore
+keystore.properties

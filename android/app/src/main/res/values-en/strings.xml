@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="address">Computer address</string>
+    <string name="address_hint">my-pc.tailXXXX.ts.net</string>
+    <string name="address_help">It is in the PC panel, under Home › Phone address.</string>
+    <string name="connect">Connect</string>
+    <string name="add">+ Add computer</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove">Remove</string>
+    <string name="testing">Testing the connection…</string>
+    <string name="remove_title">Remove computer?</string>
+    <string name="remove_text">%1$s leaves this list. To take away this phone\'s access, also remove it in the PC panel, under Devices.</string>
+    <string name="invalid_title">Invalid address</string>
+    <string name="invalid_text">Use the full address, with https. Example: https://my-pc.tailXXXX.ts.net</string>
+    <string name="vpn_title">VPN is off</string>
+    <string name="vpn_text">Turn on Tailscale (or your VPS\'s WireGuard) on this phone and try again.</string>
+    <string name="unreachable_title">The computer did not respond</string>
+    <string name="unreachable_text">The VPN is on. Check that the PC is on, online and in the same VPN network, and that the address is right.</string>
+    <string name="certificate_title">Invalid certificate</string>
+    <string name="certificate_text">The connection is not secure, so nothing was sent. Check the address, the phone\'s date and whether HTTPS is enabled in Tailscale or on the VPS.</string>
+    <string name="stopped_title">Paradgma is stopped on the PC</string>
+    <string name="stopped_text">The address responded, but the server did not. Open Paradgma on the PC and start the server.</string>
+    <string name="other_title">Not Paradgma</string>
+    <string name="other_text">This address responded, but not as Paradgma. Copy the address shown in the PC panel again.</string>
+    <string name="scan">Scan the panel\'s QR code</string>
+    <string name="scan_title">Could not scan the QR code</string>
+    <string name="scan_text">Check that Google Play Services is up to date, or type the address.</string>
+    <string name="scan_wait">Google Play Services is downloading the scanner. Try again in a minute or type the address.</string>
+    <string name="scan_other_title">This QR code is not from Paradgma</string>
+    <string name="scan_other_text">In the PC panel, click Connect phone and point at the QR code shown.</string>
+    <string name="share_first">Connect a computer to receive what you shared.</string>
+    <string name="share_choose">Choose the computer that will receive it.</string>
+    <string name="update_title">Version %1$s available</string>
+    <string name="update_text">Your saved computers are kept.</string>
+    <string name="update_button">Download and install</string>
+    <string name="update_progress">Downloading: %1$d%%</string>
+    <string name="update_failed_title">Could not update</string>
+    <string name="update_failed_text">Check the internet and try again.</string>
+</resources>

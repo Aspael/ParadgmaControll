@@ -5,13 +5,20 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
+from app import __version__
 from app.core.security import CurrentDevice, StreamingDevice
-from app.services import apps_service, history_service, metrics_service, process_service
+from app.services import apps_service, history_service, metrics_service, process_service, update_service
 from app.services.process_service import ProcessError
 
 router = APIRouter()
 
 AI_UNAVAILABLE = "A IA ainda não está disponível nesta versão."
+
+
+@router.get("/update", tags=["system"])
+def update(_: CurrentDevice) -> dict:
+    """A versão do PC e a mais nova publicada, se houver."""
+    return {"current": __version__, "latest": update_service.available()}
 
 
 @router.get("/dashboard", tags=["dashboard"])

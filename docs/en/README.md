@@ -14,6 +14,7 @@ Start with the [project README](../../README.en.md). Then pick what you need:
 | See every `paradgma` command | [Commands](commands.md) |
 | Change port, AI, network or agents | [Configuration (`api/config.toml`)](configuration.md) |
 | Use it from my phone, anywhere | [Tailscale](tailscale.md) |
+| Install the Android app | [Android app](android-app.md) |
 | Use my own VPS instead of Tailscale, with phone notifications | [Your own VPS](vps.md) |
 | Understand what protects the PC | [Security](security.md) |
 | Understand how the code is organized | [Architecture](architecture.md) |

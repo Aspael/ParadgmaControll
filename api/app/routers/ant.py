@@ -3,13 +3,16 @@
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.ant import board, service
 from app.routers.access import GrantedDevice
 
 router = APIRouter(prefix="/ant", tags=["ant"])
+
+MAX_FILE = 25 * 1024 * 1024
 
 Executor = Literal["ollama", "anthropic", "openai", "claude_code", "codex", "opencode"]
 
@@ -131,6 +134,17 @@ def review(plan_id: str, body: ReviewIn, device: GrantedDevice) -> list[dict]:
 @router.post("/plans/{plan_id}/tasks")
 def add_tasks(plan_id: str, body: TasksIn, _: GrantedDevice) -> dict:
     return _run(service.add_tasks, plan_id, [t.model_dump() for t in body.tasks])
+
+
+@router.put("/plans/{plan_id}/files/{name}")
+async def receive(plan_id: str, name: Annotated[str, Path(max_length=255)], request: Request, _: GrantedDevice) -> dict[str, str]:
+    """Um arquivo compartilhado pelo celular, no corpo do pedido."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_FILE:
+            raise HTTPException(413, "O arquivo passa de 25 MB.")
+    return {"path": await run_in_threadpool(_run, service.receive, plan_id, name, bytes(data))}
 
 
 @router.post("/plans/{plan_id}/start")

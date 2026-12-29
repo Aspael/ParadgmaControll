@@ -50,3 +50,13 @@ def test_without_build_only_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 def test_webp_content_type(web: Path) -> None:
     (web / "foto.webp").write_bytes(b"RIFF")
     assert client().get("/foto.webp").headers["content-type"] == "image/webp"
+
+
+def test_android_asset_links(client: TestClient) -> None:
+    """Sem sessão e sem redirecionar: é o Chrome do celular que lê, para tirar a barra de endereço do app."""
+    response = client.get("/.well-known/assetlinks.json", follow_redirects=False)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/json"
+    target = response.json()[0]["target"]
+    assert target["package_name"] == "io.github.aspael.paradgma"
+    assert len(target["sha256_cert_fingerprints"][0].split(":")) == 32

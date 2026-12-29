@@ -21,6 +21,15 @@ CREATE TABLE IF NOT EXISTS devices (
     created_at   TEXT NOT NULL,
     last_seen_at TEXT NOT NULL
 );
+-- Web Push: para onde mandar os avisos de cada aparelho (ver push_service).
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    endpoint   TEXT PRIMARY KEY,
+    device_id  TEXT NOT NULL,
+    p256dh     TEXT NOT NULL,
+    auth       TEXT NOT NULL,
+    language   TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS pairing_codes (
     code_hash  TEXT PRIMARY KEY,
     expires_at TEXT NOT NULL,

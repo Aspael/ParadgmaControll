@@ -322,6 +322,15 @@ Use só em aparelhos seus, com bloqueio de tela. Se perder o celular, remova-o c
 - O `lessons.md` é lido por todos os planos: uma lição maliciosa escrita num plano chega aos próximos. Confira o arquivo de vez em quando.
 - O prompt vai para o provedor do modelo escolhido. O rastreio do LangSmith fica desligado, mesmo que esteja ligado no Windows.
 
+## Avisos e compartilhamento
+
+- **Push:** o conteúdo vai cifrado do PC ao celular (RFC 8291). O serviço de push do navegador (no Android, o Google) entrega sem conseguir ler, mas sabe que houve um aviso e quando. Cada PC tem a própria chave, em `push.pem` na pasta de dados.
+- **Destinos:** o PC só envia para os serviços de push do Google, Mozilla, Microsoft e Apple, para uma inscrição não virar um jeito de fazer o PC acessar outros endereços.
+- **Quem recebe:** avisos de planos, só aparelhos liberados. Remover o aparelho apaga a inscrição dele.
+- **Tela bloqueada:** o título da tarefa pode aparecer. Para esconder, use a opção de conteúdo sensível nas notificações do Android.
+- **Arquivos compartilhados:** até 25 MB, só na pasta `recebidos/` de um plano parado. Trate-os como conteúdo não confiável: um PDF pode trazer instruções para a IA, e **Só salvar** permite revisar antes.
+- **Consulta de versão:** o PC e o app leem o último release no GitHub, sem enviar dados do aparelho.
+
 ## Painel do PC (Paradgma.exe)
 
 - **Nada de administração pela rede.** As ações do painel (gerar código de pareamento, remover aparelho, gerar a senha do terminal, mudar o `config.toml`, gravar a chave da IA) são funções Python chamadas pela janela do painel por uma ponte local do WebView2 (`window.pywebview.api`). **Não existe rota HTTP para elas**: nem pela tailnet nem por `127.0.0.1`. Quem está no celular continua só com o que a API do app oferece.

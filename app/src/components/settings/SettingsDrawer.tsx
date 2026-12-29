@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getDevices, revokeDevice } from "@/lib/api";
+import { getDevices, getUpdate, revokeDevice } from "@/lib/api";
 import { getServerDemoMode, isDemoMode, setDemoMode, subscribeDemoMode } from "@/lib/mode";
 import { cleanText } from "@/lib/sanitize";
 import { THEMES, getServerTheme, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
 import type { Device } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ChangelogSheet } from "@/components/settings/ChangelogSheet";
+import { NotificationSettings } from "@/components/settings/NotificationSettings";
 import { LanguagePicker } from "@/components/settings/LanguagePicker";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
@@ -33,6 +34,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState<string | null>(null);
   const [toRevoke, setToRevoke] = useState<Device | null>(null);
   const [revoking, setRevoking] = useState(false);
+  const [update, setUpdate] = useState<{ current: string; latest: string | null } | null>(null);
   const [newsOpen, setNewsOpen] = useState(false);
 
   useEffect(() => {
@@ -49,6 +51,9 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         setDevices([]);
         setError(tr("Falha ao carregar os dispositivos."));
       });
+    getUpdate()
+      .then((found) => !cancelled && setUpdate(found))
+      .catch(() => undefined); // sem essa resposta, só não aparece o aviso
     return () => {
       cancelled = true;
     };
@@ -107,7 +112,17 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         <LanguagePicker />
       </Group>
 
+      <Group title={tr("Notificações")} icon="bell">
+        {open && <NotificationSettings key={String(demo)} demo={demo} />}
+      </Group>
+
       <Group title={tr("Geral")} icon="settings">
+        {update?.latest && (
+          <Message tone="info">
+            <p className="font-medium">{tr("Versão {0} disponível", update.latest)}</p>
+            <p className="mt-0.5 text-xs text-muted">{tr("O PC está na {0}. Instale a nova pelo painel do Paradgma no computador.", update.current)}</p>
+          </Message>
+        )}
         <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 p-3">
           <div>
             <p className="text-sm font-medium">{tr("Modo demonstração")}</p>

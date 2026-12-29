@@ -322,6 +322,15 @@ Use it only on your own devices, with a screen lock. If you lose the phone, remo
 - `lessons.md` is read by every plan: a malicious lesson written in one plan reaches the next ones. Check the file from time to time.
 - The prompt goes to the provider of the chosen model. LangSmith tracing stays off, even if it is on in Windows.
 
+## Notifications and sharing
+
+- **Push:** the content is encrypted from the PC to the phone (RFC 8291). The browser's push service (Google, on Android) delivers it without being able to read it, but knows that there was a notice and when. Each PC has its own key, in `push.pem` in the data folder.
+- **Destinations:** the PC only sends to the push services of Google, Mozilla, Microsoft and Apple, so a subscription cannot be used to make the PC reach other addresses.
+- **Who receives:** plan notices, only allowed devices. Removing a device deletes its subscription.
+- **Lock screen:** the task title may show. To hide it, use the sensitive content option in Android's notification settings.
+- **Shared files:** up to 25 MB, only in the `recebidos/` folder of a stopped plan. Treat them as untrusted: a PDF can carry instructions for the AI, and **Just save** lets you review first.
+- **Version check:** the PC and the app read the latest release on GitHub, without sending device data.
+
 ## PC panel (Paradgma.exe)
 
 - **No administration over the network.** The panel actions (generate the pairing code, remove a device, generate the terminal password, change `config.toml`, save the AI key) are Python functions called by the panel window through a local WebView2 bridge (`window.pywebview.api`). **There is no HTTP route for them**: not over the tailnet, not on `127.0.0.1`. The phone still only gets what the app API offers.

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getSessionBanner } from "@/lib/api";
 import type { IntegrationId, SessionBanner as Banner, SessionCapability, SessionState } from "@/lib/types";
 import { Skeleton, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 const BACKEND: Record<IntegrationId, string> = {
   claude_code: "claude-code",
@@ -13,60 +14,60 @@ const BACKEND: Record<IntegrationId, string> = {
 };
 
 const STATE: Record<SessionState, { label: string; dot: string }> = {
-  idle: { label: "Parado, pronto para usar", dot: "bg-ok" },
-  ready: { label: "Modelo carregado", dot: "bg-ok" },
-  streaming: { label: "Respondendo", dot: "bg-accent" },
-  awaiting_approval: { label: "Esperando aprovação no PC", dot: "bg-critical" },
-  awaiting_input: { label: "Esperando você no PC", dot: "bg-critical" },
-  reconnecting: { label: "Reconectando", dot: "bg-muted" },
-  no_session: { label: "Sem sessão", dot: "bg-muted" },
-  locked: { label: "Protegido por senha", dot: "bg-muted" },
-  offline: { label: "Sem conexão", dot: "bg-muted" },
-  error: { label: "Sessão com erro", dot: "bg-critical" },
+  idle: { get label() { return tr("Parado, pronto para usar"); }, dot: "bg-ok" },
+  ready: { get label() { return tr("Modelo carregado"); }, dot: "bg-ok" },
+  streaming: { get label() { return tr("Respondendo"); }, dot: "bg-accent" },
+  awaiting_approval: { get label() { return tr("Esperando aprovação no PC"); }, dot: "bg-critical" },
+  awaiting_input: { get label() { return tr("Esperando você no PC"); }, dot: "bg-critical" },
+  reconnecting: { get label() { return tr("Reconectando"); }, dot: "bg-muted" },
+  no_session: { get label() { return tr("Sem sessão"); }, dot: "bg-muted" },
+  locked: { get label() { return tr("Protegido por senha"); }, dot: "bg-muted" },
+  offline: { get label() { return tr("Sem conexão"); }, dot: "bg-muted" },
+  error: { get label() { return tr("Sessão com erro"); }, dot: "bg-critical" },
 };
 
 const PERMISSION: Record<string, string> = {
-  ask: "Pergunta antes",
-  accept_edits: "Aceita edições",
-  plan: "Só planeja",
-  auto: "Automático",
-  never: "Nunca pergunta",
-  deny: "Nega o que perguntaria",
-  bypass: "Faz tudo sem perguntar",
+  get ask() { return tr("Pergunta antes"); },
+  get accept_edits() { return tr("Aceita edições"); },
+  get plan() { return tr("Só planeja"); },
+  get auto() { return tr("Automático"); },
+  get never() { return tr("Nunca pergunta"); },
+  get deny() { return tr("Nega o que perguntaria"); },
+  get bypass() { return tr("Faz tudo sem perguntar"); },
 };
 
 const SANDBOX: Record<string, string> = {
-  read_only: "Só leitura",
-  workspace_write: "Escreve na pasta do projeto",
-  full_access: "Sem restrição",
-  external: "Externo",
+  get read_only() { return tr("Só leitura"); },
+  get workspace_write() { return tr("Escreve na pasta do projeto"); },
+  get full_access() { return tr("Sem restrição"); },
+  get external() { return tr("Externo"); },
 };
 
 const CAPABILITY: Record<SessionCapability["id"], string> = {
-  session: "sessão",
-  model: "modelo",
-  permission: "permissão",
+  get session() { return tr("sessão"); },
+  get model() { return tr("modelo"); },
+  get permission() { return tr("permissão"); },
   sandbox: "sandbox",
-  context: "contexto",
-  cost: "custo",
+  get context() { return tr("contexto"); },
+  get cost() { return tr("custo"); },
   state: "estado",
-  approval: "aprovações",
+  get approval() { return tr("aprovações"); },
 };
 
 const tokens = (n: number) =>
   n >= 1_000_000
-    ? `${(n / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`
+    ? tr("{0} mi", (n / 1_000_000).toLocaleString(locale(), { maximumFractionDigits: 1 }))
     : n >= 1000
-      ? `${Math.round(n / 1000).toLocaleString("pt-BR")} mil`
+      ? tr("{0} mil", Math.round(n / 1000).toLocaleString(locale()))
       : String(n);
 
 const usd = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: n > 0 && n < 0.1 ? 4 : 2 });
+  n.toLocaleString(locale(), { style: "currency", currency: "USD", maximumFractionDigits: n > 0 && n < 0.1 ? 4 : 2 });
 
 function costText(b: Banner): string {
-  if (b.cost?.kind === "local") return "Sem custo (roda no PC)";
-  if (b.cost) return `${usd(b.cost.usd)}${b.cost.kind === "estimated" ? " (estimado)" : ""}`;
-  return b.capabilities.find((c) => c.id === "cost")?.note ?? "Não informado";
+  if (b.cost?.kind === "local") return tr("Sem custo (roda no PC)");
+  if (b.cost) return `${usd(b.cost.usd)}${b.cost.kind === "estimated" ? tr(" (estimado)") : ""}`;
+  return b.capabilities.find((c) => c.id === "cost")?.note ?? tr("Não informado");
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -97,7 +98,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
         } catch {
           // O celular perdeu o PC: mantém o último banner e tenta de novo.
           if (!alive) return;
-          setBanner((b) => (b ? { ...b, state: "reconnecting", note: "Sem resposta do PC." } : b));
+          setBanner((b) => (b ? { ...b, state: "reconnecting", note: tr("Sem resposta do PC.") } : b));
           wait = 3;
         }
       }
@@ -119,7 +120,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
   const percent = context?.used != null ? Math.min(100, Math.round((context.used / context.limit) * 100)) : null;
 
   return (
-    <section aria-label="Sessão" className="overflow-hidden rounded-xl border border-border text-xs">
+    <section aria-label={tr("Sessão")} className="overflow-hidden rounded-xl border border-border text-xs">
       <header className="space-y-1 bg-surface-2 p-3">
         <p className="font-mono text-sm font-semibold break-all">
           {BACKEND[id]}
@@ -136,7 +137,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
         <div className="space-y-3 p-3">
           <dl className="space-y-2">
             {banner.permission && (
-              <Row label="Permissão">
+              <Row label={tr("Permissão")}>
                 {PERMISSION[banner.permission.id] ?? banner.permission.id}
                 <span className="block font-mono text-xs font-normal text-muted">{banner.permission.native}</span>
               </Row>
@@ -145,20 +146,20 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
               <Row label="Sandbox">
                 {SANDBOX[banner.sandbox.id] ?? banner.sandbox.native}
                 <span className="block text-xs font-normal text-muted">
-                  <span className="font-mono">{banner.sandbox.native}</span> · rede {banner.sandbox.network ? "liberada" : "bloqueada"}
+                  <span className="font-mono">{banner.sandbox.native}</span>{tr(" · rede {0}", banner.sandbox.network ? tr("liberada") : tr("bloqueada"))}
                 </span>
               </Row>
             )}
             {context && (
               <div className="space-y-1.5">
-                <Row label="Contexto">
-                  {context.used != null ? `${tokens(context.used)} de ${tokens(context.limit)} (${percent}%)` : `até ${tokens(context.limit)}`}
+                <Row label={tr("Contexto")}>
+                  {context.used != null ? tr("{0} de {1} ({2}%)", tokens(context.used), tokens(context.limit), percent) : tr("até {0} tokens", tokens(context.limit))}
                 </Row>
                 {percent !== null && (
                   <div
                     className="h-1.5 overflow-hidden rounded-full bg-surface-2"
                     role="progressbar"
-                    aria-label="Contexto usado"
+                    aria-label={tr("Contexto usado")}
                     aria-valuenow={percent}
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -168,10 +169,10 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
                 )}
               </div>
             )}
-            {(banner.sessionId || banner.cost) && <Row label="Custo">{costText(banner)}</Row>}
+            {(banner.sessionId || banner.cost) && <Row label={tr("Custo")}>{costText(banner)}</Row>}
             {banner.tokens && (
               <Row label="Tokens">
-                {tokens(banner.tokens.input)} entrada · {tokens(banner.tokens.cached)} cache · {tokens(banner.tokens.output)} saída
+                {tr("{0} entrada · {1} cache · {2} saída", tokens(banner.tokens.input), tokens(banner.tokens.cached), tokens(banner.tokens.output))}
               </Row>
             )}
             {banner.extras.map((e) => (
@@ -180,7 +181,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
               </Row>
             ))}
             {banner.sessionId && banner.sessions.length < 2 && (
-              <Row label="ID da sessão">
+              <Row label={tr("ID da sessão")}>
                 <span className="font-mono text-xs break-all">{banner.sessionId}</span>
               </Row>
             )}
@@ -188,7 +189,7 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
 
           {banner.sessions.length > 1 && (
             <label className="block space-y-1 text-muted">
-              Sessão ({banner.sessions.length} encontradas)
+              {tr("Sessão ({0} encontradas)", banner.sessions.length)}
               <select
                 value={banner.sessionId ?? ""}
                 onChange={(e) => setPicked(e.target.value)}
@@ -205,22 +206,22 @@ export function SessionBanner({ id }: { id: IntegrationId }) {
 
           {banner.cost?.kind === "estimated" && (
             <p className="text-xs leading-relaxed text-muted">
-              Custo calculado pelo preço de API, sem contar subagentes. Em planos por assinatura, não é uma cobrança.
+              {tr("Custo calculado pelo preço de API, sem contar subagentes. Em planos por assinatura, não é uma cobrança.")}
             </p>
           )}
 
           <details className="text-xs text-muted">
             <summary className="cursor-pointer font-medium">
-              Handshake: {known.length} de {banner.capabilities.length} recursos
+              {tr("Handshake: {0} de {1} recursos", known.length, banner.capabilities.length)}
             </summary>
             <p className="mt-2 font-mono">
               {banner.protocol}
               {banner.version && ` · v${banner.version}`}
             </p>
-            <p className="mt-1">Informa: {known.map((c) => CAPABILITY[c.id]).join(", ")}.</p>
+            <p className="mt-1">{tr("Informa: {0}.", known.map((c) => CAPABILITY[c.id]).join(", "))}</p>
             {missing.map((c) => (
               <p key={c.id} className="mt-1">
-                Sem {CAPABILITY[c.id]}: {c.note}
+                {tr("Sem {0}: {1}", CAPABILITY[c.id], c.note)}
               </p>
             ))}
           </details>

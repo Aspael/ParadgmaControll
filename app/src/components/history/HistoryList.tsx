@@ -7,17 +7,20 @@ import type { TaskSummary } from "@/lib/types";
 import { useChat } from "@/components/chat/ChatProvider";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, Empty, Message, PageTitle, Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 
 const STATUS: Record<TaskSummary["status"], { label: string; className: string; icon: IconName | null }> = {
-  running: { label: "Em andamento", className: "text-accent", icon: null },
-  completed: { label: "Concluída", className: "text-ok", icon: "check" },
-  failed: { label: "Falhou", className: "text-critical", icon: "alert" },
-  cancelled: { label: "Cancelada", className: "text-muted", icon: "x" },
+  running: { get label() { return tr("Em andamento"); }, className: "text-accent", icon: null },
+  completed: { get label() { return tr("Concluída"); }, className: "text-ok", icon: "check" },
+  failed: { get label() { return tr("Falhou"); }, className: "text-critical", icon: "alert" },
+  cancelled: { get label() { return tr("Cancelada"); }, className: "text-muted", icon: "x" },
 };
 
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const formatDate = (iso: string) => new Date(iso).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
 
 export function HistoryList() {
+  useLanguage();
   const chat = useChat();
   const [tasks, setTasks] = useState<TaskSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,12 +28,12 @@ export function HistoryList() {
   useEffect(() => {
     getHistory()
       .then(setTasks)
-      .catch(() => setError("Falha ao carregar o histórico."));
+      .catch(() => setError(tr("Falha ao carregar o histórico.")));
   }, []);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <PageTitle title="Histórico" detail="O que você pediu ao PC e o que aconteceu" />
+      <PageTitle title={tr("Histórico")} detail={tr("O que você pediu ao PC e o que aconteceu")} />
       {error && <Message tone="error">{error}</Message>}
       {!tasks && !error && <Skeleton className="h-64" />}
       {tasks?.length === 0 && (
@@ -38,11 +41,11 @@ export function HistoryList() {
           icon="history"
           action={
             <Button icon="chat" onClick={chat.open}>
-              Fazer um pedido
+              {tr("Fazer um pedido")}
             </Button>
           }
         >
-          Nenhuma tarefa ainda. Os pedidos feitos na conversa aparecem aqui.
+          {tr("Nenhuma tarefa ainda. Os pedidos feitos na conversa aparecem aqui.")}
         </Empty>
       )}
       {tasks && tasks.length > 0 && (
@@ -58,7 +61,7 @@ export function HistoryList() {
                     {s.icon ? <Icon name={s.icon} className="size-3.5" /> : <Spinner className="size-3" />}
                     {s.label}
                   </span>
-                  <span>em {dateFormat.format(new Date(t.createdAt))}</span>
+                  <span>{tr("em {0}", formatDate(t.createdAt))}</span>
                 </p>
               </li>
             );

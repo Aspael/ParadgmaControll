@@ -46,6 +46,7 @@ from app.services import (
 from app.services.tailscale_service import TailscaleError
 
 THEMES = ("claro", "grafite", "carmesim", "amoled")
+LANGUAGES = ("pt", "en", "es")
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_\-.]{20,300}$")
 NTFY_TOKEN_PATTERN = re.compile(r"^tk_[A-Za-z0-9]{10,100}$")
 
@@ -145,6 +146,7 @@ class PanelApi:
                 "enabled": winreg_utils.autostart_enabled(),
             },
             "theme": self._theme(),
+            "language": self._language(),
             "updateCheck": self._prefs().get("updateCheck", True) is True,
         }
 
@@ -384,6 +386,16 @@ class PanelApi:
         if theme not in THEMES:
             raise PanelError("Tema desconhecido.")
         self._save_pref("theme", theme)
+
+    def _language(self) -> str:
+        saved = self._prefs().get("language")
+        return saved if saved in LANGUAGES else LANGUAGES[0]
+
+    def set_language(self, language: str) -> None:
+        """Idioma das telas do painel. O celular guarda o dele no próprio navegador."""
+        if language not in LANGUAGES:
+            raise PanelError("Idioma desconhecido.")
+        self._save_pref("language", language)
 
     # --------------------------------------------------------------- servidor
     def server_start(self) -> str:

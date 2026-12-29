@@ -30,15 +30,16 @@ import { ErrorText, FIELD, Field, reason } from "./antUi";
 import { ImportButton } from "./ImportButton";
 import { ScheduleFields, readRepeat } from "./ScheduleFields";
 import { SessionSheet } from "./SessionSheet";
+import { locale, tr } from "@/lib/i18n";
 
 export const STATUS: Record<AntStatus, { label: string; className?: string }> = {
-  draft: { label: "novo" },
-  running: { label: "executando", className: "border-accent/40 text-accent" },
-  done: { label: "concluído", className: "border-ok/40 text-ok" },
-  failed: { label: "com falha", className: "border-critical/40 text-critical" },
-  stopped: { label: "parado" },
-  budget: { label: "orçamento acabou", className: "border-warning/40 text-warning" },
-  time: { label: "horário acabou", className: "border-warning/40 text-warning" },
+  draft: { get label() { return tr("novo"); } },
+  running: { get label() { return tr("executando"); }, className: "border-accent/40 text-accent" },
+  done: { get label() { return tr("concluído"); }, className: "border-ok/40 text-ok" },
+  failed: { get label() { return tr("com falha"); }, className: "border-critical/40 text-critical" },
+  stopped: { get label() { return tr("parado"); } },
+  budget: { get label() { return tr("orçamento acabou"); }, className: "border-warning/40 text-warning" },
+  time: { get label() { return tr("horário acabou"); }, className: "border-warning/40 text-warning" },
 };
 
 const MAX_TASKS = 20; // o mesmo limite do PC, que confere de novo
@@ -93,11 +94,11 @@ function NewPlan({ imported, onCancel, onCreated }: { imported: ImportedPlan | n
         <ErrorText>{error}</ErrorText>
       ) : (
         <p role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-          <Spinner /> Procurando os agentes do PC
+          <Spinner />{tr(" Procurando os agentes do PC")}
         </p>
       )}
       <Button variant="outline" className="w-full" onClick={onCancel}>
-        Voltar
+        {tr("Voltar")}
       </Button>
     </div>
   );
@@ -121,13 +122,13 @@ function PlanList({ onNew, onOpen }: { onNew: (imported: ImportedPlan | null) =>
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-1">
-        <p className="flex-1 text-sm leading-relaxed text-muted">Diga o que quer pronto e uma equipe de IAs faz no seu PC.</p>
-        <InfoButton label="O que é o modo Ant e como usar" onClick={() => setGuide(true)} />
+        <p className="flex-1 text-sm leading-relaxed text-muted">{tr("Diga o que quer pronto e uma equipe de IAs faz no seu PC.")}</p>
+        <InfoButton label={tr("O que é o modo Ant e como usar")} onClick={() => setGuide(true)} />
       </div>
       <AntGuide open={guide} onClose={() => setGuide(false)} />
       <div className="flex flex-wrap gap-2">
         <Button icon="plus" className="flex-1 whitespace-nowrap" onClick={() => onNew(null)}>
-          Novo plano
+          {tr("Novo plano")}
         </Button>
         <ImportButton maxTasks={MAX_TASKS} onImport={onNew} className="flex-1 px-3 whitespace-nowrap" />
       </div>
@@ -140,8 +141,7 @@ function PlanList({ onNew, onOpen }: { onNew: (imported: ImportedPlan | null) =>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{p.name}</span>
                 <span className="text-xs text-muted">
-                  {p.done} de {p.total} {p.total === 1 ? "tarefa pronta" : "tarefas prontas"}
-                  {p.repeat > 1 && ` · rodada ${p.round} de ${p.repeat}`}
+                  {tr("{0} de {1} {2}{3}", p.done, p.total, p.total === 1 ? tr("tarefa pronta") : tr("tarefas prontas"), p.repeat > 1 && tr(" · rodada {0} de {1}", p.round, p.repeat))}
                 </span>
               </span>
               <Badge className={cn("shrink-0", STATUS[p.status].className)}>{STATUS[p.status].label}</Badge>
@@ -211,7 +211,7 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} aria-label="Voltar aos planos" className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted hover:border-accent hover:text-accent">
+        <button type="button" onClick={onBack} aria-label={tr("Voltar aos planos")} className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted hover:border-accent hover:text-accent">
           <Icon name="chevron" className="size-4 rotate-180" />
         </button>
         <h3 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{plan.name}</h3>
@@ -223,7 +223,7 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
 
       <div className="space-y-2">
         <Button variant="outline" className="w-full" onClick={() => setPanel(true)}>
-          <Icon name="apps" className="size-4" /> Abrir painel ao vivo
+          <Icon name="apps" className="size-4" />{tr(" Abrir painel ao vivo")}
         </Button>
         {!running && plan.orchestrator && <AskOrchestrator plan={plan} onAdded={setPlan} />}
         {!running && unfinished && <AntEstimateBox disabled={busy} load={(params) => estimateAnt(id, params)} />}
@@ -231,8 +231,8 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
       <SessionSheet id={panel ? id : null} onClose={() => setPanel(false)} />
 
       <div className="space-y-2 rounded-xl border border-border p-3 text-xs text-muted">
-        <WithInfo about="permissão" info={<LevelInfo levels={plan.levels} />}>
-          <Field label="Permissão dos workers">
+        <WithInfo about={tr("permissão")} info={<LevelInfo levels={plan.levels} />}>
+          <Field label={tr("Permissão dos workers")}>
             <select
               value={plan.level}
               disabled={running || busy}
@@ -242,7 +242,7 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
               {[...new Set([...plan.levels, plan.level])].map((l) => (
                 <option key={l} value={l} disabled={!plan.levels.includes(l)}>
                   {LEVEL[l].label}
-                  {plan.levels.includes(l) ? "" : " (desligado no PC)"}
+                  {plan.levels.includes(l) ? "" : tr(" (desligado no PC)")}
                 </option>
               ))}
             </select>
@@ -250,22 +250,22 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
         </WithInfo>
         {needsMore && (
           <Message tone="warning">
-            Uma tarefa parou. Se faltou terminal ou programa, mude para {LEVEL.commands.label} e toque em Continuar.
+            {tr("Uma tarefa parou. Se faltou terminal ou programa, mude para {0} e toque em Continuar.", LEVEL.commands.label)}
           </Message>
         )}
         <Schedule key={`${plan.repeat} ${plan.endTime}`} plan={plan} disabled={running || busy} onSave={(change) => act(async () => setPlan(await changeAntPlan(id, change)))} />
         {(plan.repeat > 1 || (running && plan.endsAt)) && (
           <p>
-            {[plan.repeat > 1 && `Rodada ${plan.round} de ${plan.repeat}`, running && plan.endsAt && `para ${endLabel(plan.endsAt)}`].filter(Boolean).join(" · ")}
+            {[plan.repeat > 1 && tr("Rodada {0} de {1}", plan.round, plan.repeat), running && plan.endsAt && tr("para {0}", endLabel(plan.endsAt))].filter(Boolean).join(" · ")}
           </p>
         )}
         <p>
-          Gasto da sessão: <b className="text-text tabular-nums">{usd(plan.spentUsd)}</b>
-          {plan.budgetUsd !== null && ` de ${usd(plan.budgetUsd)}`}
-          {plan.totalUsd > plan.spentUsd && ` · total ${usd(plan.totalUsd)}`}
+          {tr("Gasto da sessão: ")}<b className="text-text tabular-nums">{usd(plan.spentUsd)}</b>
+          {plan.budgetUsd !== null && tr(" de {0}", usd(plan.budgetUsd))}
+          {plan.totalUsd > plan.spentUsd && tr(" · total {0}", usd(plan.totalUsd))}
         </p>
-        {plan.unpriced && <p className="text-warning">Parte da sessão usou um modelo sem preço conhecido, que não entra nessa conta.</p>}
-        <p className="break-all">Pasta no PC: {plan.boardFolder}</p>
+        {plan.unpriced && <p className="text-warning">{tr("Parte da sessão usou um modelo sem preço conhecido, que não entra nessa conta.")}</p>}
+        <p className="break-all">{tr("Pasta no PC: {0}", plan.boardFolder)}</p>
       </div>
 
       <ol className="space-y-2">
@@ -289,8 +289,8 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
                   <p className="text-sm font-medium break-words">{t.title}</p>
                   <p className="text-xs text-muted">
                     T{t.number} · {t.worker}
-                    {t.depends.length > 0 && ` · depois de ${t.depends.map((d) => `T${d}`).join(", ")}`}
-                    {after(t.worker).length > 0 && ` · quando ${after(t.worker).join(" e ")} encerrar`}
+                    {t.depends.length > 0 && tr(" · depois de {0}", t.depends.map((d) => `T${d}`).join(", "))}
+                    {after(t.worker).length > 0 && tr(" · quando {0} encerrar", after(t.worker).join(tr(" e ")))}
                   </p>
                   {t.reason && <p className="flex gap-1 text-xs break-words text-critical"><Icon name="alert" className="mt-0.5 size-3.5 shrink-0" /><span className="min-w-0">{t.reason}</span></p>}
                 </div>
@@ -298,7 +298,7 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
               {result && (
                 <details className="mt-2 text-xs text-muted">
                   <summary className="cursor-pointer font-medium text-accent">
-                    {result.status === "done" ? "Ver resultado" : "Ver o que houve"}
+                    {result.status === "done" ? tr("Ver resultado") : tr("Ver o que houve")}
                     {result.costUsd !== null && <span className="font-normal text-muted"> · {usd(result.costUsd)}</span>}
                   </summary>
                   <p className="mt-2 max-h-72 overflow-y-auto leading-relaxed break-words whitespace-pre-wrap text-text">{result.text}</p>
@@ -313,12 +313,12 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
       {plan.events.length > 0 && (
         <details className="rounded-xl border border-border p-3 text-xs">
           <summary className="cursor-pointer truncate font-semibold">
-            Atividade<span className="font-normal text-muted"> · {plan.events.at(-1)?.text}</span>
+            {tr("Atividade")}<span className="font-normal text-muted"> · {plan.events.at(-1)?.text}</span>
           </summary>
           <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto text-muted">
             {plan.events.toReversed().map((e) => (
               <li key={e.id} className="break-words">
-                <span className="tabular-nums">{new Date(e.createdAt).toLocaleTimeString("pt-BR")}</span> {e.text}
+                <span className="tabular-nums">{new Date(e.createdAt).toLocaleTimeString(locale())}</span> {e.text}
               </li>
             ))}
           </ul>
@@ -328,54 +328,52 @@ function PlanView({ id, onBack }: { id: string; onBack: () => void }) {
       {error && <ErrorText>{error}</ErrorText>}
       {running ? (
         <Button variant="danger" className="w-full" disabled={busy} onClick={() => act(() => stopAnt(id))}>
-          {busy ? <Spinner /> : "Parar"}
+          {busy ? <Spinner /> : tr("Parar")}
         </Button>
       ) : (
         <div className="space-y-3">
           {unfinished && (
             <Button className="w-full" disabled={busy} onClick={() => setAsking("start")}>
-              {plan.session ? "Continuar" : "Iniciar"}
+              {plan.session ? tr("Continuar") : tr("Iniciar")}
             </Button>
           )}
           <button type="button" onClick={() => setAsking("delete")} className="min-h-11 w-full text-sm font-semibold text-critical">
-            Apagar plano
+            {tr("Apagar plano")}
           </button>
         </div>
       )}
 
       <ConfirmSheet
         open={asking === "start"}
-        title="Executar o plano?"
+        title={tr("Executar o plano?")}
         busy={busy}
-        confirmLabel="Sim, executar"
+        confirmLabel={tr("Sim, executar")}
         onCancel={() => setAsking(null)}
         onConfirm={() => act(async () => setPlan(await startAnt(id)))}
         message={
           <>
-            {runs === 1 ? "Uma tarefa vai" : `${runs} ${rounds > 0 ? "execuções" : "tarefas"} vão`} rodar no PC sem perguntar nada,{" "}
-            {DOING[plan.level]}{" "}
-            em <b className="text-text">{plan.folder || "uma pasta só do plano"}</b>.
-            {plan.level === "commands" && " Um comando também pode mexer fora dessa pasta."}
-            {plan.level === "full" && " Os workers alcançam qualquer pasta do PC."}
-            {plan.level !== "read" && " As mudanças não têm botão de reverter."}
-            {rounds > 0 && ` São ${rounds + 1} rodadas do plano.`}
-            {plan.endsAt && ` O PC para ${endLabel(plan.endsAt)}, mesmo sem terminar.`}
-            {plan.budgetUsd === null && " Este plano não tem limite de gasto."}
+            {tr("{0} rodar no PC sem perguntar nada, {1} em ", runs === 1 ? tr("Uma tarefa vai") : tr("{0} {1} vão", runs, rounds > 0 ? tr("execuções") : tr("tarefas")), DOING[plan.level])}<b className="text-text">{plan.folder || tr("uma pasta só do plano")}</b>.
+            {plan.level === "commands" && tr(" Um comando também pode mexer fora dessa pasta.")}
+            {plan.level === "full" && tr(" Os workers alcançam qualquer pasta do PC.")}
+            {plan.level !== "read" && tr(" As mudanças não têm botão de reverter.")}
+            {rounds > 0 && tr(" São {0} rodadas do plano.", rounds + 1)}
+            {plan.endsAt && tr(" O PC para {0}, mesmo sem terminar.", endLabel(plan.endsAt))}
+            {plan.budgetUsd === null && tr(" Este plano não tem limite de gasto.")}
           </>
         }
       />
       <ConfirmSheet
         open={asking === "delete"}
-        title="Apagar o plano?"
+        title={tr("Apagar o plano?")}
         danger
         busy={busy}
-        confirmLabel="Sim, apagar"
+        confirmLabel={tr("Sim, apagar")}
         onCancel={() => setAsking(null)}
         onConfirm={() => act(async () => {
           await deleteAntPlan(id);
           onBack();
         })}
-        message="Ele sai do Paradgma. A pasta com os arquivos continua no PC."
+        message={tr("Ele sai do Paradgma. A pasta com os arquivos continua no PC.")}
       />
     </div>
   );
@@ -392,7 +390,7 @@ function Schedule({ plan, disabled, onSave }: { plan: AntPlan; disabled: boolean
       <ScheduleFields repeat={repeat} endTime={endTime} disabled={disabled} onRepeat={setRepeat} onEndTime={setEndTime} />
       {changed && (
         <Button className="w-full" disabled={disabled || times === null} onClick={() => times !== null && onSave({ repeat: times, endTime })}>
-          Salvar repetição e horário
+          {tr("Salvar repetição e horário")}
         </Button>
       )}
     </>
@@ -400,9 +398,9 @@ function Schedule({ plan, disabled, onSave }: { plan: AntPlan; disabled: boolean
 }
 
 const DOING: Record<AntLevel, string> = {
-  read: "só lendo arquivos", edit: "podendo alterar arquivos",
-  commands: "podendo alterar arquivos, usar o terminal e abrir programas",
-  full: "podendo alterar arquivos, usar o terminal e abrir programas",
+  get read() { return tr("só lendo arquivos"); }, get edit() { return tr("podendo alterar arquivos"); },
+  get commands() { return tr("podendo alterar arquivos, usar o terminal e abrir programas"); },
+  get full() { return tr("podendo alterar arquivos, usar o terminal e abrir programas"); },
 };
 
 /** Pede ao orquestrador tarefas a mais para um plano que já existe. Só entram se a pessoa aceitar. */
@@ -428,17 +426,17 @@ function AskOrchestrator({ plan, onAdded }: { plan: AntPlan; onAdded: (plan: Ant
   return (
     <div className="space-y-2">
       <WithInfo
-        about="pedir ao orquestrador"
+        about={tr("pedir ao orquestrador")}
         info={
           <>
-            <p>O orquestrador lê o plano, o quadro e as tarefas paradas, e sugere o que falta fazer.</p>
-            <p>Use quando o resultado não ficou completo ou quando você quer pedir algo a mais. Nada muda até você aceitar.</p>
-            <p>O pedido usa a IA escolhida para ele e gasta um pouco dela.</p>
+            <p>{tr("O orquestrador lê o plano, o quadro e as tarefas paradas, e sugere o que falta fazer.")}</p>
+            <p>{tr("Use quando o resultado não ficou completo ou quando você quer pedir algo a mais. Nada muda até você aceitar.")}</p>
+            <p>{tr("O pedido usa a IA escolhida para ele e gasta um pouco dela.")}</p>
           </>
         }
       >
         <Button variant="outline" className="w-full" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <Icon name="sparkle" className="size-4" /> Pedir ao orquestrador
+          <Icon name="sparkle" className="size-4" />{tr(" Pedir ao orquestrador")}
         </Button>
       </WithInfo>
       {open && (
@@ -451,14 +449,14 @@ function AskOrchestrator({ plan, onAdded }: { plan: AntPlan; onAdded: (plan: Ant
                     <b>T{plan.tasks.length + i + 1}</b> {t.title}
                     <span className="block text-xs text-muted">
                       {t.worker}
-                      {t.depends.length > 0 && ` · depois de ${t.depends.map((d) => `T${d}`).join(", ")}`}
+                      {t.depends.length > 0 && tr(" · depois de {0}", t.depends.map((d) => `T${d}`).join(", "))}
                     </span>
                   </li>
                 ))}
               </ol>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" disabled={busy} onClick={() => setFound(null)}>
-                  Descartar
+                  {tr("Descartar")}
                 </Button>
                 <Button disabled={busy} onClick={() => run(async () => {
                   onAdded(await addAntTasks(plan.id, found));
@@ -466,17 +464,17 @@ function AskOrchestrator({ plan, onAdded }: { plan: AntPlan; onAdded: (plan: Ant
                   setText("");
                   setOpen(false);
                 })}>
-                  {busy ? <Spinner /> : "Acrescentar"}
+                  {busy ? <Spinner /> : tr("Acrescentar")}
                 </Button>
               </div>
             </>
           ) : (
             <>
-              <Field label="O que você quer? (opcional)">
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder="Veja o que falta para terminar" className={cn(FIELD, "resize-y")} />
+              <Field label={tr("O que você quer? (opcional)")}>
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder={tr("Veja o que falta para terminar")} className={cn(FIELD, "resize-y")} />
               </Field>
               <Button className="w-full" disabled={busy} onClick={() => run(async () => setFound(await reviewAntPlan(plan.id, text)))}>
-                {busy ? <Spinner /> : null} {busy ? "O orquestrador está pensando" : "Pedir sugestões"}
+                {busy ? <Spinner /> : null} {busy ? tr("O orquestrador está pensando") : tr("Pedir sugestões")}
               </Button>
             </>
           )}
@@ -488,7 +486,7 @@ function AskOrchestrator({ plan, onAdded }: { plan: AntPlan; onAdded: (plan: Ant
 }
 
 const KIND: Record<AntEntryKind, string> = {
-  dado: "Dados", padrao: "Padrões", conclusao: "Conclusões", decisao: "Decisões", referencia: "Referências", resultado: "Resultados",
+  get dado() { return tr("Dados"); }, get padrao() { return tr("Padrões"); }, get conclusao() { return tr("Conclusões"); }, get decisao() { return tr("Decisões"); }, get referencia() { return tr("Referências"); }, get resultado() { return tr("Resultados"); },
 };
 
 /** O quadro compartilhado: o que cada agente publicou e em que se baseou. */
@@ -500,7 +498,7 @@ function Board({ entries }: { entries: AntEntry[] }) {
   return (
     <details className="rounded-xl border border-border p-3 text-xs">
       <summary className="cursor-pointer font-semibold">
-        Quadro<span className="font-normal text-muted"> · o que os agentes descobriram ({entries.length})</span>
+        {tr("Quadro")}<span className="font-normal text-muted">{tr(" · o que os agentes descobriram ({0})", entries.length)}</span>
       </summary>
       <div className="mt-3 mb-3 flex flex-wrap gap-2">
         {kinds.map((k) => (
@@ -524,7 +522,7 @@ function Board({ entries }: { entries: AntEntry[] }) {
                 <span className="mt-0.5 block text-muted">
                   {KIND[e.kind]} · {e.author}
                   {e.task !== null && ` · T${e.task}`}
-                  {e.basedOn.length > 0 && ` · baseado em ${e.basedOn.map((n) => `#${n}`).join(", ")}`}
+                  {e.basedOn.length > 0 && tr(" · baseado em {0}", e.basedOn.map((n) => `#${n}`).join(", "))}
                 </span>
               </summary>
               <p className="mt-2 leading-relaxed break-words whitespace-pre-wrap">{e.content}</p>
@@ -537,5 +535,5 @@ function Board({ entries }: { entries: AntEntry[] }) {
 }
 
 const TASK = {
-  pending: "na fila", running: "em andamento", approval: "aguardando aprovação", blocked: "bloqueada", done: "pronta", failed: "falhou",
+  get pending() { return tr("na fila"); }, get running() { return tr("em andamento"); }, get approval() { return tr("aguardando aprovação"); }, get blocked() { return tr("bloqueada"); }, get done() { return tr("pronta"); }, get failed() { return tr("falhou"); },
 } as const;

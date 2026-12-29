@@ -5,28 +5,29 @@ import { getNeurixCost, getNeurixHardware, getNeurixStatus, optimizeWithNeurix }
 import type { NeurixCost, NeurixHardware, NeurixOptimized, NeurixStatus } from "@/lib/types";
 import { ErrorText } from "./antUi";
 import { Badge, Button, Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
 const MAX_TEXT = 20_000;
 const VIEWS = [
-  { id: "cost", label: "Custo" },
-  { id: "optimize", label: "Otimizar" },
-  { id: "pc", label: "Meu PC" },
+  { id: "cost", get label() { return tr("Custo"); } },
+  { id: "optimize", get label() { return tr("Otimizar"); } },
+  { id: "pc", get label() { return tr("Meu PC"); } },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
 const ISSUES: Record<string, string> = {
-  prettyJson: "JSON com recuo",
-  trailingSpaces: "Espaços no fim da linha",
-  multiSpaces: "Espaços repetidos",
-  blankLines: "Linhas em branco a mais",
-  indentation: "Recuo no texto",
-  invisible: "Caracteres invisíveis",
-  duplicateLines: "Linhas repetidas",
+  get prettyJson() { return tr("JSON com recuo"); },
+  get trailingSpaces() { return tr("Espaços no fim da linha"); },
+  get multiSpaces() { return tr("Espaços repetidos"); },
+  get blankLines() { return tr("Linhas em branco a mais"); },
+  get indentation() { return tr("Recuo no texto"); },
+  get invisible() { return tr("Caracteres invisíveis"); },
+  get duplicateLines() { return tr("Linhas repetidas"); },
 };
 
-const number = (n: number) => n.toLocaleString("pt-BR");
+const number = (n: number) => n.toLocaleString(locale());
 const money = (value: number, currency: "BRL" | "USD") =>
-  value.toLocaleString("pt-BR", { style: "currency", currency, maximumFractionDigits: value < 1 ? 4 : 2 });
+  value.toLocaleString(locale(), { style: "currency", currency, maximumFractionDigits: value < 1 ? 4 : 2 });
 
 /** Guarda resultado, espera e erro de uma consulta ao Neurix. */
 function useQuery<T>() {
@@ -41,7 +42,7 @@ function useQuery<T>() {
       setData(await query());
     } catch (err) {
       setData(null);
-      setError(err instanceof Error ? err.message : "Não foi possível falar com o PC.");
+      setError(err instanceof Error ? err.message : tr("Não foi possível falar com o PC."));
     } finally {
       setBusy(false);
     }
@@ -60,7 +61,7 @@ export function NeurixTab() {
     let cancelled = false;
     getNeurixStatus()
       .then((s) => !cancelled && setStatus(s))
-      .catch(() => !cancelled && setError("Não foi possível falar com o PC."));
+      .catch(() => !cancelled && setError(tr("Não foi possível falar com o PC.")));
     return () => {
       cancelled = true;
     };
@@ -73,9 +74,9 @@ export function NeurixTab() {
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-muted">
-        Quantos tokens, quanto custa e o que roda no seu PC. O texto é calculado no próprio PC.
+        {tr("Quantos tokens, quanto custa e o que roda no seu PC. O texto é calculado no próprio PC.")}
       </p>
-      <div className="flex gap-2" role="group" aria-label="Ferramentas do Neurix">
+      <div className="flex gap-2" role="group" aria-label={tr("Ferramentas do Neurix")}>
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -117,11 +118,11 @@ function CostView({ text, onText }: TextProps) {
     <form onSubmit={submit} className="space-y-3">
       <TextField text={text} onText={onText} />
       <div className="grid grid-cols-2 gap-3">
-        <NumberField label="Tokens da resposta" value={output} onChange={setOutput} />
-        <NumberField label="Número de chamadas" value={calls} onChange={setCalls} />
+        <NumberField label={tr("Tokens da resposta")} value={output} onChange={setOutput} />
+        <NumberField label={tr("Número de chamadas")} value={calls} onChange={setCalls} />
       </div>
       <Button type="submit" icon="coin" className="w-full" disabled={busy || !valid}>
-        {busy ? <Spinner /> : "Calcular custo"}
+        {busy ? <Spinner /> : tr("Calcular custo")}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}
       {data && !busy && (
@@ -132,12 +133,11 @@ function CostView({ text, onText }: TextProps) {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {m.name}
-                    {i === cheapest && <Badge className="border-ok/40 text-ok">mais barato</Badge>}
-                    {!m.fits && <Badge className="border-critical/40 text-critical">não cabe</Badge>}
+                    {i === cheapest && <Badge className="border-ok/40 text-ok">{tr("mais barato")}</Badge>}
+                    {!m.fits && <Badge className="border-critical/40 text-critical">{tr("não cabe")}</Badge>}
                   </p>
                   <p className="text-xs text-muted">
-                    {m.exact ? "" : "≈ "}
-                    {number(m.inputTokens)} tokens de entrada
+                    {tr("{0}{1} tokens de entrada", m.exact ? "" : "≈ ", number(m.inputTokens))}
                   </p>
                 </div>
                 <div className="shrink-0 text-right tabular-nums">
@@ -147,7 +147,7 @@ function CostView({ text, onText }: TextProps) {
               </li>
             ))}
           </ul>
-          <p className="text-xs leading-snug text-muted">≈ é uma estimativa: esses provedores não publicam como contam os tokens.</p>
+          <p className="text-xs leading-snug text-muted">{tr("≈ é uma estimativa: esses provedores não publicam como contam os tokens.")}</p>
         </>
       )}
     </form>
@@ -166,7 +166,7 @@ function OptimizeView({ text, onText }: TextProps) {
     <form onSubmit={submit} className="space-y-3">
       <TextField text={text} onText={onText} />
       <Button type="submit" className="w-full" disabled={busy || !text.trim()}>
-        {busy ? <Spinner /> : "Encontrar tokens desperdiçados"}
+        {busy ? <Spinner /> : tr("Encontrar tokens desperdiçados")}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}
       {data && !busy && (
@@ -175,12 +175,12 @@ function OptimizeView({ text, onText }: TextProps) {
             {number(data.originalTokens)} → {number(data.optimizedTokens)} tokens
             <span className="ml-2 text-ok">−{number(data.savedPct)}%</span>
           </p>
-          {data.issues.length === 0 && <p className="text-xs text-muted">Nada a cortar: o texto já está enxuto.</p>}
+          {data.issues.length === 0 && <p className="text-xs text-muted">{tr("Nada a cortar: o texto já está enxuto.")}</p>}
           <ul className="space-y-1 text-xs text-muted">
             {data.issues.map((i) => (
               <li key={i.kind} className="flex justify-between gap-3">
-                <span>{ISSUES[i.kind] ?? "Outro desperdício"}</span>
-                <span className="tabular-nums">{i.applied ? `−${number(i.tokensSaved)} tokens` : "só aviso"}</span>
+                <span>{ISSUES[i.kind] ?? tr("Outro desperdício")}</span>
+                <span className="tabular-nums">{i.applied ? `−${number(i.tokensSaved)} tokens` : tr("só aviso")}</span>
               </li>
             ))}
           </ul>
@@ -188,7 +188,7 @@ function OptimizeView({ text, onText }: TextProps) {
             <>
               <pre className="max-h-40 overflow-auto rounded-lg bg-surface p-3 text-xs break-words whitespace-pre-wrap">{data.text}</pre>
               <Button variant="outline" className="w-full" onClick={() => onText(data.text)}>
-                Usar este texto
+                {tr("Usar este texto")}
               </Button>
             </>
           )}
@@ -203,25 +203,25 @@ function PcView() {
   return (
     <div className="space-y-3">
       <Button icon="cpu" className="w-full" disabled={busy} onClick={() => run(getNeurixHardware)}>
-        {busy ? <Spinner /> : "Analisar meu PC"}
+        {busy ? <Spinner /> : tr("Analisar meu PC")}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}
       {data && !busy && (
         <dl className="space-y-3 rounded-xl bg-surface-2 p-3 text-sm">
-          <Row label="Processador">{data.cpu ?? "Não identificado"}</Row>
-          <Row label="Memória RAM">{data.ramGb !== null ? `${number(data.ramGb)} GB` : "Não identificada"}</Row>
-          <Row label="Placa de vídeo">
+          <Row label={tr("Processador")}>{data.cpu ?? tr("Não identificado")}</Row>
+          <Row label={tr("Memória RAM")}>{data.ramGb !== null ? `${number(data.ramGb)} GB` : tr("Não identificada")}</Row>
+          <Row label={tr("Placa de vídeo")}>
             {data.gpus.length
               ? data.gpus
                   .map((g) => `${g.name ?? "GPU"}${g.vramGb !== null ? ` · ${number(g.vramGb)} GB` : ""}${g.integrated ? " (integrada)" : ""}`)
                   .join(", ")
-              : "Nenhuma encontrada"}
+              : tr("Nenhuma encontrada")}
           </Row>
-          <Row label="Maior modelo que roda bem">
-            {data.bestModel ?? "Nenhum na placa de vídeo. Modelos pequenos rodam no processador, mais devagar."}
+          <Row label={tr("Maior modelo que roda bem")}>
+            {data.bestModel ?? tr("Nenhum na placa de vídeo. Modelos pequenos rodam no processador, mais devagar.")}
           </Row>
-          <Row label="Modelos instalados (Ollama e LM Studio)">
-            {data.installedModels.length ? data.installedModels.join(", ") : "Nenhum"}
+          <Row label={tr("Modelos instalados (Ollama e LM Studio)")}>
+            {data.installedModels.length ? data.installedModels.join(", ") : tr("Nenhum")}
           </Row>
         </dl>
       )}
@@ -247,13 +247,13 @@ const FIELD = "w-full rounded-xl border border-border bg-surface px-4 py-3 text-
 function TextField({ text, onText }: TextProps) {
   return (
     <label className="block space-y-1.5 text-sm font-medium">
-      <span className="block">Texto ou prompt</span>
+      <span className="block">{tr("Texto ou prompt")}</span>
       <textarea
         value={text}
         onChange={(e) => onText(e.target.value)}
         rows={4}
         maxLength={MAX_TEXT}
-        placeholder="Cole aqui o texto que você enviaria à IA"
+        placeholder={tr("Cole aqui o texto que você enviaria à IA")}
         className={cn(FIELD, "resize-y")}
       />
     </label>

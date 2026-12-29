@@ -12,6 +12,7 @@ import { LEVEL, LevelInfo } from "./AntGuide";
 import { ErrorText, FIELD, Field, reason } from "./antUi";
 import { ImportButton } from "./ImportButton";
 import { ScheduleFields, readRepeat } from "./ScheduleFields";
+import { tr } from "@/lib/i18n";
 
 // after, worker e depends guardam a key: trocar o nome de um worker não quebra as ligações.
 type Worker = Omit<AntPlanInput["workers"][number], "after"> & { key: number; after: number[] };
@@ -161,59 +162,59 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
   return (
     <form onSubmit={submit} className="space-y-4">
       <ImportButton maxTasks={options.maxTasks} onImport={importPlan} className="w-full" />
-      <Step number={1} title="Plano">
-        <Field label="Nome do plano" hint="Em branco, usa o começo do objetivo.">
+      <Step number={1} title={tr("Plano")}>
+        <Field label={tr("Nome do plano")} hint={tr("Em branco, usa o começo do objetivo.")}>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={FIELD} />
         </Field>
-        <Field label="Objetivo: o que deve ficar pronto">
+        <Field label={tr("Objetivo: o que deve ficar pronto")}>
           <textarea value={objective} onChange={(e) => setObjective(e.target.value)} rows={4} maxLength={4000} className={cn(FIELD, "resize-y")} />
         </Field>
         {notes.map((note) => (
           <p key={note} role="status" className="text-xs text-warning">{note}</p>
         ))}
         <More>
-          <Field label="Bibliotecas, separadas por vírgula" hint="A IA usa estas bibliotecas. Se faltar alguma, ela só consegue instalar com a permissão Arquivos e comandos ou Acesso completo.">
+          <Field label={tr("Bibliotecas, separadas por vírgula")} hint={tr("A IA usa estas bibliotecas. Se faltar alguma, ela só consegue instalar com a permissão Arquivos e comandos ou Acesso completo.")}>
             <input value={libraries} onChange={(e) => setLibraries(e.target.value)} autoCapitalize="none" placeholder="fastapi, sqlmodel" className={FIELD} />
           </Field>
-          <Field label="Referências, uma por linha" hint="Links e notas que todos veem no quadro. Arquivos vão na pasta references do plano, no PC.">
+          <Field label={tr("Referências, uma por linha")} hint={tr("Links e notas que todos veem no quadro. Arquivos vão na pasta references do plano, no PC.")}>
             <textarea value={references} onChange={(e) => setReferences(e.target.value)} rows={2} autoCapitalize="none" aria-invalid={badReferences} className={cn(FIELD, "resize-y")} />
           </Field>
         </More>
-        {badReferences && <ErrorText>Use até 20 referências, com até 500 caracteres cada.</ErrorText>}
+        {badReferences && <ErrorText>{tr("Use até 20 referências, com até 500 caracteres cada.")}</ErrorText>}
       </Step>
 
-      <Step number={2} title="Equipe" hint="Cada worker é uma IA. Um só já basta para a maioria dos planos.">
+      <Step number={2} title={tr("Equipe")} hint={tr("Cada worker é uma IA. Um só já basta para a maioria dos planos.")}>
         {workers.map((w) => (
           <div key={w.key} className="space-y-3 rounded-xl bg-surface-2 p-3">
             <div className="flex items-end gap-2">
-              <Field label="Nome (letras, números e -)" className="flex-1">
+              <Field label={tr("Nome (letras, números e -)")} className="flex-1">
                 <input value={w.name} onChange={(e) => setWorker(w.key, { name: e.target.value })} maxLength={30} autoCapitalize="none" className={FIELD} />
               </Field>
-              {workers.length > 1 && <RemoveButton label={`Remover ${w.name}`} onClick={() => removeWorker(w.key)} />}
+              {workers.length > 1 && <RemoveButton label={tr("Remover {0}", w.name)} onClick={() => removeWorker(w.key)} />}
             </div>
             <AgentFields value={w} options={options} onChange={(agent) => setWorker(w.key, agent)} />
             {workers.length > 1 && (
               <Chips
-                label="Só começa depois que encerrar"
-                about={`${w.name} só começa depois que encerrar`}
+                label={tr("Só começa depois que encerrar")}
+                about={tr("{0} só começa depois que encerrar", w.name)}
                 options={workers.filter((o) => o.key !== w.key).map((o) => ({
-                  key: o.key, text: o.name || "sem nome", disabled: awaited(workers, o.key).has(w.key),
+                  key: o.key, text: o.name || tr("sem nome"), disabled: awaited(workers, o.key).has(w.key),
                 }))}
                 value={w.after}
                 onChange={(after) => setWorker(w.key, { after })}
               />
             )}
             <More>
-              <Field label="Papel">
-                <input value={w.role} onChange={(e) => setWorker(w.key, { role: e.target.value })} maxLength={300} placeholder="Back-end em Python" className={FIELD} />
+              <Field label={tr("Papel")}>
+                <input value={w.role} onChange={(e) => setWorker(w.key, { role: e.target.value })} maxLength={300} placeholder={tr("Back-end em Python")} className={FIELD} />
               </Field>
-              <Field label="Pasta onde ele mexe">
+              <Field label={tr("Pasta onde ele mexe")}>
                 <input value={w.area} onChange={(e) => setWorker(w.key, { area: e.target.value })} maxLength={120} autoCapitalize="none" placeholder="api" className={FIELD} />
               </Field>
               {options.mcps.length > 0 && (
                 <Chips
                   label="MCPs"
-                  about={`MCPs de ${w.name}`}
+                  about={tr("MCPs de {0}", w.name)}
                   options={options.mcps.map((m, i) => ({ key: i, text: m.name, disabled: m.commands && level !== "commands" && level !== "full" }))}
                   value={options.mcps.flatMap((m, i) => (w.mcps === null || w.mcps.includes(m.id) ? [i] : []))}
                   onChange={(on) => setWorker(w.key, { mcps: on.length === options.mcps.length ? null : on.map((i) => options.mcps[i].id) })}
@@ -228,39 +229,39 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
             while (workers.some((w) => w.name === `worker-${n}`)) n++;
             setWorkers([...workers, { key: nextKey(), name: `worker-${n}`, role: "", area: "", mcps: null, after: [], ...start }]);
           }}>
-            <Icon name="plus" className="size-4" /> Worker
+            <Icon name="plus" className="size-4" />{tr(" Worker")}
           </Button>
         )}
       </Step>
 
-      <Step number={3} title="Tarefas" hint="Rodam em ordem, uma de cada vez.">
+      <Step number={3} title={tr("Tarefas")} hint={tr("Rodam em ordem, uma de cada vez.")}>
         <WithInfo
-          about="orquestrador"
+          about={tr("orquestrador")}
           info={
             <>
-              <p>O orquestrador é uma IA que lê o objetivo e divide o trabalho em tarefas para os workers.</p>
-              <p>Ele só sugere: você revê a lista antes de criar o plano. O pedido já gasta um pouco da IA escolhida para ele.</p>
+              <p>{tr("O orquestrador é uma IA que lê o objetivo e divide o trabalho em tarefas para os workers.")}</p>
+              <p>{tr("Ele só sugere: você revê a lista antes de criar o plano. O pedido já gasta um pouco da IA escolhida para ele.")}</p>
             </>
           }
         >
           <Button variant="outline" className="w-full" disabled={!described || busy !== null} onClick={suggest}>
             {busy === "suggest" ? <Spinner /> : <Icon name="sparkle" className="size-4" />}
-            {busy === "suggest" ? "O orquestrador está pensando" : tasks.length ? "Trocar pelas do orquestrador" : "Pedir ao orquestrador"}
+            {busy === "suggest" ? tr("O orquestrador está pensando") : tasks.length ? tr("Trocar pelas do orquestrador") : tr("Pedir ao orquestrador")}
           </Button>
         </WithInfo>
-        <More label="IA do orquestrador">
+        <More label={tr("IA do orquestrador")}>
           <AgentFields value={orchestrator} options={options} onChange={setOrchestrator} />
         </More>
         {tasks.map((t, i) => (
           <div key={t.key} className="space-y-3 rounded-xl bg-surface-2 p-3">
             <div className="flex items-end gap-2">
-              <Field label={`T${i + 1}: o que fazer`} className="flex-1">
+              <Field label={tr("T{0}: o que fazer", i + 1)} className="flex-1">
                 <textarea value={t.title} onChange={(e) => setTask(t.key, { title: e.target.value })} rows={2} maxLength={500} className={cn(FIELD, "resize-y")} />
               </Field>
-              <RemoveButton label={`Remover T${i + 1}`} onClick={() => removeTask(t.key)} />
+              <RemoveButton label={tr("Remover T{0}", i + 1)} onClick={() => removeTask(t.key)} />
             </div>
             {workers.length > 1 && (
-              <Field label="Worker">
+              <Field label={tr("Worker")}>
                 <select value={t.worker} onChange={(e) => setTask(t.key, { worker: Number(e.target.value) })} className={FIELD}>
                   {workers.map((w) => (
                     <option key={w.key} value={w.key}>
@@ -272,12 +273,12 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
             )}
             <label className="flex min-h-8 items-center gap-2 text-xs font-medium">
               <input type="checkbox" checked={t.approval} onChange={(e) => setTask(t.key, { approval: e.target.checked })} className="size-4 accent-accent" />
-              Pedir minha aprovação antes de executar
+              {tr("Pedir minha aprovação antes de executar")}
             </label>
             {i > 0 && (
               <Chips
-                label="Depois de"
-                about={`T${i + 1} depende de`}
+                label={tr("Depois de")}
+                about={tr("T{0} depende de", i + 1)}
                 options={tasks.slice(0, i).map((other, j) => ({ key: other.key, text: `T${j + 1}` }))}
                 value={t.depends}
                 onChange={(depends) => setTask(t.key, { depends })}
@@ -287,14 +288,14 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
         ))}
         {tasks.length < options.maxTasks && (
           <Button variant="outline" className="w-full" onClick={() => setTasks([...tasks, { key: nextKey(), title: "", worker: workers[0].key, depends: [], approval: false }])}>
-            <Icon name="plus" className="size-4" /> Tarefa
+            <Icon name="plus" className="size-4" />{tr(" Tarefa")}
           </Button>
         )}
       </Step>
 
-      <Step number={4} title="Execução">
-        <WithInfo about="permissão" info={<LevelInfo levels={options.levels} />}>
-          <Field label="Permissão">
+      <Step number={4} title={tr("Execução")}>
+        <WithInfo about={tr("permissão")} info={<LevelInfo levels={options.levels} />}>
+          <Field label={tr("Permissão")}>
             <select value={level} onChange={(e) => setLevel(e.target.value as AntLevel)} className={FIELD}>
               {options.levels.map((l) => (
                 <option key={l} value={l}>
@@ -304,18 +305,18 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
             </select>
           </Field>
         </WithInfo>
-        <Field label="Pasta de trabalho">
+        <Field label={tr("Pasta de trabalho")}>
           <select value={folder} onChange={(e) => setFolder(e.target.value)} className={FIELD}>
-            <option value="">Nova, só do plano</option>
+            <option value="">{tr("Nova, só do plano")}</option>
             {options.folders.map((f) => (
               <option key={f}>{f}</option>
             ))}
           </select>
         </Field>
-        <Field label="Limite de gasto por sessão, em US$ (opcional)" hint="Os programas de IA só informam o gasto no fim da tarefa, então a última pode passar um pouco.">
+        <Field label={tr("Limite de gasto por sessão, em US$ (opcional)")} hint={tr("Os programas de IA só informam o gasto no fim da tarefa, então a última pode passar um pouco.")}>
           <input value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" placeholder="1,00" aria-invalid={badBudget} className={FIELD} />
         </Field>
-        {badBudget && <ErrorText>Use um valor entre 0 e 1000.</ErrorText>}
+        {badBudget && <ErrorText>{tr("Use um valor entre 0 e 1000.")}</ErrorText>}
         <ScheduleFields repeat={repeat} endTime={endTime} onRepeat={setRepeat} onEndTime={setEndTime} />
         <AntEstimateBox disabled={!complete || busy !== null} load={(params) => estimateAnt(plan(), params)} />
       </Step>
@@ -323,10 +324,10 @@ export function AntForm({ options, imported, onCancel, onCreated }: {
       {error && <ErrorText>{error}</ErrorText>}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" onClick={onCancel}>
-          Cancelar
+          {tr("Cancelar")}
         </Button>
         <Button type="submit" disabled={!complete || busy !== null}>
-          {busy === "create" ? <Spinner /> : "Criar plano"}
+          {busy === "create" ? <Spinner /> : tr("Criar plano")}
         </Button>
       </div>
     </form>
@@ -340,14 +341,14 @@ function AgentFields({ value, options, onChange }: { value: AntAgent; options: A
     options.executors.filter((e) => e.kind === kind).map((e) => (
       <option key={e.id} value={e.id} disabled={!e.ready}>
         {e.name}
-        {e.ready ? "" : " (indisponível)"}
+        {e.ready ? "" : tr(" (indisponível)")}
       </option>
     ));
 
   return (
     <div className="space-y-1.5">
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Agente">
+        <Field label={tr("Agente")}>
           <select
             value={value.executor}
             onChange={(e) => {
@@ -357,10 +358,10 @@ function AgentFields({ value, options, onChange }: { value: AntAgent; options: A
             className={FIELD}
           >
             <optgroup label="LangChain (create_agent)">{group("agent")}</optgroup>
-            <optgroup label="Programas do PC">{group("cli")}</optgroup>
+            <optgroup label={tr("Programas do PC")}>{group("cli")}</optgroup>
           </select>
         </Field>
-        <Field label="Modelo">
+        <Field label={tr("Modelo")}>
           <input
             value={value.model}
             onChange={(e) => onChange({ executor: value.executor, model: e.target.value })}
@@ -369,7 +370,7 @@ function AgentFields({ value, options, onChange }: { value: AntAgent; options: A
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            placeholder={current?.kind === "cli" ? "Padrão" : "Obrigatório"}
+            placeholder={current?.kind === "cli" ? tr("Padrão") : tr("Obrigatório")}
             className={FIELD}
           />
           <datalist id={list}>
@@ -430,7 +431,7 @@ function Step({ number, title, hint, children }: { number: number; title: string
 }
 
 /** O que é opcional fica recolhido. */
-function More({ label = "Mais opções", children }: { label?: string; children: ReactNode }) {
+function More({ label = tr("Mais opções"), children }: { label?: string; children: ReactNode }) {
   return (
     <details>
       <summary className="min-h-8 cursor-pointer py-1.5 text-sm font-semibold text-accent">{label}</summary>

@@ -7,29 +7,30 @@ import type { Confirmation, TaskEvent } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Button, Spinner, cn } from "@/components/ui/primitives";
 import { ConfirmationCard, type ConfirmationState } from "./ConfirmationCard";
+import { tr } from "@/lib/i18n";
 
 const MAX_REQUEST = 4000;
 
 const TOOL_LABELS: Record<string, string> = {
-  system_info: "Consultando informações do sistema",
-  resource_usage: "Medindo uso de CPU, RAM e disco",
-  disk_space: "Verificando espaço em disco",
-  battery_status: "Verificando a bateria",
-  network_status: "Verificando a rede",
-  list_processes: "Listando processos",
-  list_apps: "Listando aplicativos",
-  open_app: "Abrindo aplicativo",
-  close_app: "Fechando aplicativo",
-  open_url: "Abrindo no navegador",
-  web_search: "Pesquisando no navegador",
-  search_files: "Procurando arquivos",
-  largest_files: "Procurando os maiores arquivos",
-  screenshot: "Capturando a tela",
-  find_project: "Procurando projeto",
-  set_volume: "Ajustando o volume",
-  lock_pc: "Bloqueando o PC",
-  suspend_pc: "Suspendendo o PC",
-  shutdown_pc: "Desligando o PC",
+  get system_info() { return tr("Consultando informações do sistema"); },
+  get resource_usage() { return tr("Medindo uso de CPU, RAM e disco"); },
+  get disk_space() { return tr("Verificando espaço em disco"); },
+  get battery_status() { return tr("Verificando a bateria"); },
+  get network_status() { return tr("Verificando a rede"); },
+  get list_processes() { return tr("Listando processos"); },
+  get list_apps() { return tr("Listando aplicativos"); },
+  get open_app() { return tr("Abrindo aplicativo"); },
+  get close_app() { return tr("Fechando aplicativo"); },
+  get open_url() { return tr("Abrindo no navegador"); },
+  get web_search() { return tr("Pesquisando no navegador"); },
+  get search_files() { return tr("Procurando arquivos"); },
+  get largest_files() { return tr("Procurando os maiores arquivos"); },
+  get screenshot() { return tr("Capturando a tela"); },
+  get find_project() { return tr("Procurando projeto"); },
+  get set_volume() { return tr("Ajustando o volume"); },
+  get lock_pc() { return tr("Bloqueando o PC"); },
+  get suspend_pc() { return tr("Suspendendo o PC"); },
+  get shutdown_pc() { return tr("Desligando o PC"); },
 };
 
 type Item =
@@ -43,7 +44,7 @@ type Item =
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
 type NewItem = WithoutId<Item>;
 
-const EXAMPLES = ["Quanto de RAM estou usando?", "Por que o PC está lento?", "Abaixe o volume"];
+const examples = () => [tr("Quanto de RAM estou usando?"), tr("Por que o PC está lento?"), tr("Abaixe o volume")];
 
 export function MiniChat({
   draft,
@@ -122,11 +123,11 @@ export function MiniChat({
           push({ kind: "assistant", text: e.text });
           break;
         case "task.failed":
-          push({ kind: "notice", text: `Falhou: ${e.error}`, tone: "error" });
+          push({ kind: "notice", text: tr("Falhou: {0}", e.error), tone: "error" });
           setRunning(false);
           break;
         case "task.cancelled":
-          push({ kind: "notice", text: "Tarefa cancelada.", tone: "muted" });
+          push({ kind: "notice", text: tr("Tarefa cancelada."), tone: "muted" });
           setRunning(false);
           break;
         case "task.completed":
@@ -163,19 +164,19 @@ export function MiniChat({
       {running && (
         <div className="mb-2 flex items-center justify-between rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
           <span className="flex items-center gap-2">
-            <Spinner className="size-3" /> Executando no PC…
+            <Spinner className="size-3" />{tr(" Executando no PC…")}
           </span>
           <Button variant="ghost" className="min-h-7 px-2 text-xs" onClick={() => handleRef.current?.cancel()}>
-            <Icon name="stop" className="size-3.5" /> Cancelar
+            <Icon name="stop" className="size-3.5" />{tr(" Cancelar")}
           </Button>
         </div>
       )}
       <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto py-1" aria-live="polite">
         {items.length === 0 && (
           <div className="py-2">
-            <p className="mb-3 text-sm text-muted">Peça algo ao seu PC. Exemplos:</p>
+            <p className="mb-3 text-sm text-muted">{tr("Peça algo ao seu PC. Exemplos:")}</p>
             <div className="flex flex-wrap gap-1.5">
-              {EXAMPLES.map((ex) => (
+              {examples().map((ex) => (
                 <button
                   key={ex}
                   type="button"
@@ -235,7 +236,7 @@ export function MiniChat({
 
       <form onSubmit={submit} className="mt-3 flex items-end gap-2">
         <label htmlFor="chat-input" className="sr-only">
-          Pedido
+          {tr("Pedido")}
         </label>
         <textarea
           id="chat-input"
@@ -249,11 +250,11 @@ export function MiniChat({
             }
           }}
           rows={1}
-          placeholder={running ? "Aguardando a tarefa atual…" : "Digite um pedido…"}
+          placeholder={running ? tr("Aguardando a tarefa atual…") : tr("Digite um pedido…")}
           disabled={running}
           className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none placeholder:text-muted focus:border-accent disabled:opacity-60"
         />
-        <Button type="submit" className="size-11 shrink-0 px-0" disabled={running || !draft.trim()} aria-label="Enviar pedido">
+        <Button type="submit" className="size-11 shrink-0 px-0" disabled={running || !draft.trim()} aria-label={tr("Enviar pedido")}>
           <Icon name="send" className="size-4" />
         </Button>
       </form>

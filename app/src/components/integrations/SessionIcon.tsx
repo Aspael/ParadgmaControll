@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { getActiveSession } from "@/lib/ant";
 import type { SessionPanel } from "@/lib/types";
 import { SessionSheet } from "./SessionSheet";
+import { tr } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 
 const EVERY = 8000;
 const RING = 2 * Math.PI * 10;
 
 /** Ícone do topo: só aparece com uma sessão do modo Ant em execução. O anel mostra o progresso. */
 export function SessionIcon() {
+  useLanguage();
   const [active, setActive] = useState<SessionPanel | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -38,7 +41,7 @@ export function SessionIcon() {
         <button
           type="button"
           onClick={() => setOpen(active.id)}
-          aria-label={`Modo Ant: ${active.progress.percent}% pronto${waiting ? `, ${waiting} aguardando aprovação` : ""}. Abrir painel`}
+          aria-label={tr("Modo Ant: {0}% pronto{1}. Abrir painel", active.progress.percent, waiting ? tr(", {0} aguardando aprovação", waiting) : "")}
           className="relative -my-1 grid size-9 place-items-center rounded-full hover:bg-surface-2"
         >
           <svg viewBox="0 0 24 24" fill="none" strokeWidth={2.5} className="size-7 -rotate-90" aria-hidden>

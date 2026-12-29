@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { cn } from "./primitives";
+import { tr } from "@/lib/i18n";
 
 export function InfoButton({ label, open, controls, onClick }: { label: string; open?: boolean; controls?: string; onClick: () => void }) {
   return (
@@ -28,7 +29,7 @@ export function WithInfo({ about, info, children }: { about: string; info: React
     <div className="space-y-2">
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">{children}</div>
-        <InfoButton label={`O que é: ${about}`} open={open} controls={id} onClick={() => setOpen(!open)} />
+        <InfoButton label={tr("O que é: {0}", about)} open={open} controls={id} onClick={() => setOpen(!open)} />
       </div>
       {open && (
         <div id={id} className="space-y-1.5 rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-muted">

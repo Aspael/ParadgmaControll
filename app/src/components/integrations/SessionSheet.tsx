@@ -8,39 +8,40 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Badge, Button, Meter, Skeleton, Spinner, Tabs, cn } from "@/components/ui/primitives";
 import { STATUS } from "./AntTab";
 import { ErrorText } from "./antUi";
+import { locale, tr } from "@/lib/i18n";
 
 const COLUMNS: { id: SessionColumn; label: string; dot: string }[] = [
-  { id: "livre", label: "Livre", dot: "bg-muted" },
-  { id: "executando", label: "Em execução", dot: "bg-accent" },
-  { id: "aprovacao", label: "Aguardando aprovação", dot: "bg-warning" },
-  { id: "bloqueado", label: "Bloqueado", dot: "bg-critical" },
-  { id: "feito", label: "Feito", dot: "bg-ok" },
+  { id: "livre", get label() { return tr("Livre"); }, dot: "bg-muted" },
+  { id: "executando", get label() { return tr("Em execução"); }, dot: "bg-accent" },
+  { id: "aprovacao", get label() { return tr("Aguardando aprovação"); }, dot: "bg-warning" },
+  { id: "bloqueado", get label() { return tr("Bloqueado"); }, dot: "bg-critical" },
+  { id: "feito", get label() { return tr("Feito"); }, dot: "bg-ok" },
 ];
 const TABS = [
   { id: "kanban", label: "Kanban", icon: "board" },
-  { id: "agentes", label: "Agentes", icon: "users" },
-  { id: "eventos", label: "Eventos", icon: "history" },
-  { id: "runs", label: "Runs", icon: "play" },
+  { id: "agentes", get label() { return tr("Agentes"); }, icon: "users" },
+  { id: "eventos", get label() { return tr("Eventos"); }, icon: "history" },
+  { id: "runs", get label() { return tr("Runs"); }, icon: "play" },
 ] as const;
 const RUN: Record<AntRun["status"], { label: string; className: string }> = {
-  running: { label: "em execução", className: "text-accent" },
-  done: { label: "feito", className: "text-ok" },
-  failed: { label: "falhou", className: "text-critical" },
-  blocked: { label: "bloqueado", className: "text-critical" },
-  stopped: { label: "interrompido", className: "text-muted" },
-  abandoned: { label: "abandonado", className: "text-muted" },
+  running: { get label() { return tr("em execução"); }, className: "text-accent" },
+  done: { get label() { return tr("feito"); }, className: "text-ok" },
+  failed: { get label() { return tr("falhou"); }, className: "text-critical" },
+  blocked: { get label() { return tr("bloqueado"); }, className: "text-critical" },
+  stopped: { get label() { return tr("interrompido"); }, className: "text-muted" },
+  abandoned: { get label() { return tr("abandonado"); }, className: "text-muted" },
 };
 const REFRESH = 700; // junta uma rajada de eventos numa consulta só
 const MAX_EVENTS = 300;
 
-const money = (value: number | null) => (value === null ? "sem preço" : usd(value));
-const time = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR");
-const message = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "Não foi possível falar com o PC.");
+const money = (value: number | null) => (value === null ? tr("sem preço") : usd(value));
+const time = (iso: string) => new Date(iso).toLocaleTimeString(locale());
+const message = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : tr("Não foi possível falar com o PC."));
 
 /** Painel ao vivo de uma sessão do modo Ant. id null = fechado. */
 export function SessionSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   return (
-    <Sheet open={id !== null} onClose={onClose} title="Painel da sessão" icon="chart">
+    <Sheet open={id !== null} onClose={onClose} title={tr("Painel da sessão")} icon="chart">
       {id && <Panel key={id} id={id} />}
     </Sheet>
   );
@@ -106,7 +107,7 @@ function Panel({ id }: { id: string }) {
   const waiting = panel.tasks.filter((t) => t.column === "aprovacao");
   return (
     <div className="space-y-4">
-      <section className="space-y-2" aria-label="Resumo">
+      <section className="space-y-2" aria-label={tr("Resumo")}>
         <div className="flex items-center justify-between gap-3">
           <h3 className="min-w-0 truncate text-xl font-bold tracking-tight">{panel.name}</h3>
           <Badge className={cn("shrink-0", STATUS[panel.status].className)}>{STATUS[panel.status].label}</Badge>
@@ -114,19 +115,19 @@ function Panel({ id }: { id: string }) {
         {(panel.repeat > 1 || panel.endsAt) && (
           <p className="flex items-center gap-1.5 text-sm">
             <Icon name="clock" className="size-4 shrink-0 text-accent" />
-            {[panel.repeat > 1 && `Rodada ${panel.round} de ${panel.repeat}`, panel.endsAt && (panel.status === "running" ? `Para ${endLabel(panel.endsAt)}` : `Terminar até ${panel.endTime}`)].filter(Boolean).join(" · ")}
+            {[panel.repeat > 1 && tr("Rodada {0} de {1}", panel.round, panel.repeat), panel.endsAt && (panel.status === "running" ? tr("Para {0}", endLabel(panel.endsAt)) : tr("Terminar até {0}", panel.endTime))].filter(Boolean).join(" · ")}
           </p>
         )}
-        <Meter value={progress.percent} label={panel.repeat > 1 ? "Progresso da rodada" : "Progresso"} />
+        <Meter value={progress.percent} label={panel.repeat > 1 ? tr("Progresso da rodada") : tr("Progresso")} />
         <dl className="grid grid-cols-3 gap-2 text-xs">
-          <Fact label="Progresso" value={`${progress.done} de ${progress.total}`} />
-          <Fact label="Em execução" value={String(panel.columns.executando)} />
-          <Fact label={cost.budgetUsd === null ? "Custo da sessão" : `Custo, de ${usd(cost.budgetUsd)}`} value={usd(cost.sessionUsd)} />
+          <Fact label={tr("Progresso")} value={tr("{0} de {1}", progress.done, progress.total)} />
+          <Fact label={tr("Em execução")} value={String(panel.columns.executando)} />
+          <Fact label={cost.budgetUsd === null ? tr("Custo da sessão") : tr("Custo, de {0}", usd(cost.budgetUsd))} value={usd(cost.sessionUsd)} />
         </dl>
-        {cost.unpriced && <p className="text-xs text-warning">Parte da sessão usou um modelo sem preço conhecido, que não entra no custo.</p>}
+        {cost.unpriced && <p className="text-xs text-warning">{tr("Parte da sessão usou um modelo sem preço conhecido, que não entra no custo.")}</p>}
         <p className="flex items-center gap-1.5 text-xs text-muted" role="status">
           <span className={cn("size-1.5 rounded-full", live ? "bg-ok" : "bg-warning")} aria-hidden />
-          {live ? "Ao vivo" : "Reconectando"}
+          {live ? tr("Ao vivo") : tr("Reconectando")}
         </p>
       </section>
 
@@ -135,7 +136,7 @@ function Panel({ id }: { id: string }) {
       ))}
       {error && <ErrorText>{error}</ErrorText>}
 
-      <Tabs label="Partes do painel" tabs={TABS} value={tab} onChange={setTab} />
+      <Tabs label={tr("Partes do painel")} tabs={TABS} value={tab} onChange={setTab} />
 
       <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
         {tab === "kanban" && <Kanban tasks={panel.tasks} />}
@@ -172,20 +173,20 @@ function Approval({ id, task }: { id: string; task: SessionTask }) {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-warning/50 bg-warning/10 p-3" aria-label={`Aprovação da T${task.number}`}>
+    <section className="space-y-3 rounded-xl border border-warning/50 bg-warning/10 p-3" aria-label={tr("Aprovação da T{0}", task.number)}>
       <p className="flex items-start gap-2 text-sm break-words">
         <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-warning" />
         <span>
-        <b>T{task.number} espera a sua aprovação.</b> {task.title}
+        <b>{tr("T{0} espera a sua aprovação.", task.number)}</b> {task.title}
         </span>
       </p>
       {error && <ErrorText>{error}</ErrorText>}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" disabled={busy} onClick={() => decide(false)}>
-          Recusar
+          {tr("Recusar")}
         </Button>
         <Button disabled={busy} onClick={() => decide(true)}>
-          {busy ? <Spinner /> : "Aprovar"}
+          {busy ? <Spinner /> : tr("Aprovar")}
         </Button>
       </div>
     </section>
@@ -204,7 +205,7 @@ function Kanban({ tasks }: { tasks: SessionTask[] }) {
               <span className="truncate">{c.label}</span>
               <span className="font-normal text-muted tabular-nums">{mine.length}</span>
             </h4>
-            {mine.length === 0 && <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted">Nenhuma</p>}
+            {mine.length === 0 && <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted">{tr("Nenhuma")}</p>}
             {mine.map((t) => (
               <article key={t.number} className="space-y-1.5 rounded-xl border border-border bg-surface p-2.5 text-xs">
                 <p className="line-clamp-3 text-sm font-medium break-words">{t.title}</p>
@@ -215,7 +216,7 @@ function Kanban({ tasks }: { tasks: SessionTask[] }) {
                 {t.attempts > 0 && (
                   <p className="flex flex-wrap items-center gap-1.5">
                     <Badge className={t.attempts > 1 ? "border-warning/40 text-warning" : undefined}>
-                      {t.attempts} {t.attempts === 1 ? "tentativa" : "tentativas"}
+                      {t.attempts} {t.attempts === 1 ? tr("tentativa") : tr("tentativas")}
                     </Badge>
                     {t.costUsd !== null && <span className="text-muted tabular-nums">{usd(t.costUsd)}</span>}
                   </p>
@@ -232,7 +233,7 @@ function Kanban({ tasks }: { tasks: SessionTask[] }) {
 function Agents({ panel }: { panel: SessionPanel }) {
   return (
     <div className="space-y-4 text-xs">
-      <ul className="space-y-2" aria-label="Lanes dos agentes">
+      <ul className="space-y-2" aria-label={tr("Lanes dos agentes")}>
         {panel.agents.map((a) => (
           <li key={a.worker} className="flex gap-3 rounded-xl bg-surface-2 p-3">
             <span className="mt-0.5 grid size-4 shrink-0 place-items-center">
@@ -254,20 +255,20 @@ function Agents({ panel }: { panel: SessionPanel }) {
       </ul>
 
       <section className="space-y-2">
-        <h4 className="text-sm font-semibold">Custo por modelo</h4>
+        <h4 className="text-sm font-semibold">{tr("Custo por modelo")}</h4>
         <ul className="divide-y divide-border rounded-xl border border-border">
           {panel.models.map((m) => (
             <Line
               key={`${m.agent}/${m.model}`}
-              name={m.model ? `${m.agent} · ${m.model}` : `${m.agent} · modelo padrão`}
-              detail={`${m.runs} ${m.runs === 1 ? "run" : "runs"} · ${(m.inputTokens + m.outputTokens).toLocaleString("pt-BR")} tokens${m.running ? " · em execução" : ""}`}
-              value={m.costUsd === null && m.running ? "ainda não informado" : money(m.costUsd)}
+              name={m.model ? `${m.agent} · ${m.model}` : tr("{0} · modelo padrão", m.agent)}
+              detail={`${m.runs} ${m.runs === 1 ? "run" : "runs"} · ${(m.inputTokens + m.outputTokens).toLocaleString(locale())} tokens${m.running ? tr(" · em execução") : ""}`}
+              value={m.costUsd === null && m.running ? tr("ainda não informado") : money(m.costUsd)}
             />
           ))}
           <Line
             name="Neurix"
-            detail="Estimativa do que falta. O Neurix calcula no PC e não custa nada"
-            value={panel.neurix.estimateUsd === null ? "sem estimativa" : `≈ ${usd(panel.neurix.estimateUsd)}`}
+            detail={tr("Estimativa do que falta. O Neurix calcula no PC e não custa nada")}
+            value={panel.neurix.estimateUsd === null ? tr("sem estimativa") : `≈ ${usd(panel.neurix.estimateUsd)}`}
           />
         </ul>
       </section>
@@ -288,7 +289,7 @@ function Line({ name, detail, value }: { name: string; detail: string; value: st
 }
 
 function Events({ events }: { events: AntEvent[] }) {
-  if (!events.length) return <p className="py-6 text-center text-sm text-muted">Nenhum evento ainda.</p>;
+  if (!events.length) return <p className="py-6 text-center text-sm text-muted">{tr("Nenhum evento ainda.")}</p>;
   return (
     <ul className="space-y-1.5 text-xs">
       {events.map((e) => (
@@ -304,28 +305,28 @@ function Events({ events }: { events: AntEvent[] }) {
 }
 
 function Runs({ runs }: { runs: AntRun[] }) {
-  if (!runs.length) return <p className="py-6 text-center text-sm text-muted">Nenhuma execução ainda.</p>;
+  if (!runs.length) return <p className="py-6 text-center text-sm text-muted">{tr("Nenhuma execução ainda.")}</p>;
   return (
     <ul className="space-y-2 text-xs">
       {runs.map((r, _, all) => (
         <li key={r.id} className="rounded-xl bg-surface-2 p-3">
           <p className="flex items-center justify-between gap-3">
             <b>
-              T{r.number}{all[0].round > 1 && ` · rodada ${r.round}`} · tentativa {r.attempt}
+              {tr("T{0}{1} · tentativa {2}", r.number, all[0].round > 1 && tr(" · rodada {0}", r.round), r.attempt)}
             </b>
             <span className={RUN[r.status].className}>{RUN[r.status].label}</span>
           </p>
           <p className="mt-0.5 break-words text-muted">
             {r.worker}
             {r.model && ` · ${r.model}`} · {time(r.startedAt)}
-            {r.finishedAt && ` até ${time(r.finishedAt)}`}
+            {r.finishedAt && tr(" até {0}", time(r.finishedAt))}
           </p>
           <p className="text-muted tabular-nums">
-            {(r.inputTokens + r.outputTokens).toLocaleString("pt-BR")} tokens · {r.status === "running" && r.costUsd === null ? "custo ainda não informado" : money(r.costUsd)}
+            {(r.inputTokens + r.outputTokens).toLocaleString(locale())} tokens · {r.status === "running" && r.costUsd === null ? tr("custo ainda não informado") : money(r.costUsd)}
           </p>
           {r.text && (
             <details className="mt-1.5">
-              <summary className="cursor-pointer font-medium text-accent">Ver resposta</summary>
+              <summary className="cursor-pointer font-medium text-accent">{tr("Ver resposta")}</summary>
               <p className="mt-1.5 max-h-60 overflow-y-auto leading-relaxed break-words whitespace-pre-wrap">{r.text}</p>
             </details>
           )}

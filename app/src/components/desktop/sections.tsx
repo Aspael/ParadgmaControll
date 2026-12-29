@@ -15,9 +15,11 @@ import { setTheme, THEMES } from "@/lib/theme";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button, cn, Spinner } from "@/components/ui/primitives";
 import { ChangelogSheet } from "@/components/settings/ChangelogSheet";
+import { LanguagePicker } from "@/components/settings/LanguagePicker";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Banner, type PanelContext } from "./DesktopPanel";
+import { locale, tr } from "@/lib/i18n";
 
 /** Botão (i): a explicação abre num pop-up em vez de ocupar a tela. */
 function Info({ title, children }: { title: string; children: ReactNode }) {
@@ -27,7 +29,7 @@ function Info({ title, children }: { title: string; children: ReactNode }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Sobre: ${title}`}
+        aria-label={tr("Sobre: {0}", title)}
         className="-my-1 grid size-8 shrink-0 place-items-center rounded-xl text-muted hover:text-accent"
       >
         <Icon name="info" className="size-5" />
@@ -69,7 +71,7 @@ export function Card({ title, icon, info, children, className }: {
   );
 }
 
-export function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx: PanelContext; label?: string }) {
+export function CopyButton({ text, ctx, label = tr("Copiar") }: { text: string; ctx: PanelContext; label?: string }) {
   return (
     <Button
       variant="outline"
@@ -78,9 +80,9 @@ export function CopyButton({ text, ctx, label = "Copiar" }: { text: string; ctx:
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
-          ctx.notify("Copiado.");
+          ctx.notify(tr("Copiado."));
         } catch {
-          ctx.notify("Não foi possível copiar.", "error");
+          ctx.notify(tr("Não foi possível copiar."), "error");
         }
       }}
     >
@@ -102,76 +104,76 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
   return (
     <>
       {update && (
-        <Notice action="Baixar" onClick={() => void run(() => api.open_url(update.url))}>
-          <b>Versão {update.version} disponível.</b> Instale por cima: seus aparelhos e configurações continuam salvos.
+        <Notice action={tr("Baixar")} onClick={() => void run(() => api.open_url(update.url))}>
+          <b>{tr("Versão {0} disponível.", update.version)}</b>{tr(" Instale por cima: seus aparelhos e configurações continuam salvos.")}
         </Notice>
       )}
       {status.server.state === "stopped" && (
-        <Notice action="Abrir Servidor" onClick={() => ctx.go("server")}>
-          O servidor está parado: o celular não consegue se conectar.
+        <Notice action={tr("Abrir Servidor")} onClick={() => ctx.go("server")}>
+          {tr("O servidor está parado: o celular não consegue se conectar.")}
         </Notice>
       )}
       {access.requests.length > 0 && (
-        <Notice action="Ver pedido" onClick={() => ctx.go("devices")}>
-          <b>{access.requests[0].deviceName}</b> pediu para ser liberado.
+        <Notice action={tr("Ver pedido")} onClick={() => ctx.go("devices")}>
+          <b>{access.requests[0].deviceName}</b>{tr(" pediu para ser liberado.")}
         </Notice>
       )}
       {requests.length > 0 && (
-        <Notice action="Ver pedido" onClick={() => ctx.go("terminal")}>
-          <b>{requests[0].deviceName}</b> pediu acesso ao terminal remoto.
+        <Notice action={tr("Ver pedido")} onClick={() => ctx.go("terminal")}>
+          <b>{requests[0].deviceName}</b>{tr(" pediu acesso ao terminal remoto.")}
         </Notice>
       )}
       <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">{ready ? "Pronto para o celular" : "O celular ainda não alcança este PC"}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{ready ? tr("Pronto para o celular") : tr("O celular ainda não alcança este PC")}</h1>
         <p className="mt-1 text-sm text-muted">
-          {ready ? "Os aparelhos pareados já podem controlar este PC." : "Resolva os itens marcados abaixo."}
+          {ready ? tr("Os aparelhos pareados já podem controlar este PC.") : tr("Resolva os itens marcados abaixo.")}
         </p>
       </header>
       <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
         <StatusRow
           icon="server"
-          label="Servidor"
+          label={tr("Servidor")}
           value={SERVER_STATE[status.server.state]}
           ok={online}
-          action="Abrir"
+          action={tr("Abrir")}
           onClick={() => ctx.go("server")}
         />
         <StatusRow
           icon="globe"
-          label="Endereço do celular"
-          value={!tailscale ? "Verificando" : reachable ? tailscale.phoneUrl! : (tailscale.problems[0] ?? "Ainda não publicado")}
+          label={tr("Endereço do celular")}
+          value={!tailscale ? tr("Verificando") : reachable ? tailscale.phoneUrl! : (tailscale.problems[0] ?? tr("Ainda não publicado"))}
           ok={tailscale ? reachable : null}
-          action="Abrir"
+          action={tr("Abrir")}
           onClick={() => ctx.go("server")}
         />
         <StatusRow
           icon="phone"
-          label="Aparelhos pareados"
-          value={devices.length === 0 ? "Nenhum" : devices.map((d) => d.name).join(", ")}
+          label={tr("Aparelhos pareados")}
+          value={devices.length === 0 ? tr("Nenhum") : devices.map((d) => d.name).join(", ")}
           ok={devices.length > 0}
-          action={devices.length === 0 ? "Conectar" : "Gerenciar"}
+          action={devices.length === 0 ? tr("Conectar") : tr("Gerenciar")}
           onClick={() => ctx.go(devices.length === 0 ? "pair" : "devices")}
         />
         <StatusRow
           icon="sparkle"
-          label="Inteligência artificial"
-          value={status.ai.provider ? (status.ai.keyConfigured ? "Configurada" : "Falta a chave da API") : "Nenhum provedor escolhido (opcional)"}
+          label={tr("Inteligência artificial")}
+          value={status.ai.provider ? (status.ai.keyConfigured ? tr("Configurada") : tr("Falta a chave da API")) : tr("Nenhum provedor escolhido (opcional)")}
           ok={status.ai.provider ? status.ai.keyConfigured : null}
-          action="Configurar"
+          action={tr("Configurar")}
           onClick={() => ctx.go("settings")}
         />
         <StatusRow
           icon="terminal"
-          label="Terminal remoto"
-          value={status.terminal.enabled ? "Ligado, com senha gerada aqui" : "Desligado"}
+          label={tr("Terminal remoto")}
+          value={status.terminal.enabled ? tr("Ligado, com senha gerada aqui") : tr("Desligado")}
           ok={null}
-          action="Abrir"
+          action={tr("Abrir")}
           onClick={() => ctx.go("terminal")}
         />
       </ul>
       <div className="mt-5">
         <Button icon="phone" onClick={() => ctx.go("pair")}>
-          Conectar celular
+          {tr("Conectar celular")}
         </Button>
       </div>
     </>
@@ -179,10 +181,10 @@ export function HomeSection({ ctx }: { ctx: PanelContext }) {
 }
 
 const SERVER_STATE = {
-  running: "Rodando",
-  starting: "Iniciando",
-  external: "Rodando, iniciado fora do painel",
-  stopped: "Parado",
+  get running() { return tr("Rodando"); },
+  get starting() { return tr("Iniciando"); },
+  get external() { return tr("Rodando, iniciado fora do painel"); },
+  get stopped() { return tr("Parado"); },
 } as const;
 
 /** ok: true = certo, false = precisa de atenção, null = só informa. */
@@ -206,7 +208,7 @@ function StatusRow({ icon, label, value, ok, action, onClick }: {
       {ok !== null && (
         <Icon
           name={ok ? "check" : "alert"}
-          label={ok ? "Tudo certo" : "Precisa de atenção"}
+          label={ok ? tr("Tudo certo") : tr("Precisa de atenção")}
           className={cn("size-5 shrink-0", ok ? "text-ok" : "text-warning")}
         />
       )}
@@ -244,40 +246,40 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
   return (
     <>
       <Title
-        title="Servidor"
+        title={tr("Servidor")}
         info={
           <>
-            <p>O servidor é o que o celular usa para controlar este PC. Ele precisa estar rodando.</p>
+            <p>{tr("O servidor é o que o celular usa para controlar este PC. Ele precisa estar rodando.")}</p>
             {status.mode === "vps" ? (
-              <p>O endereço do celular só funciona nos aparelhos com o WireGuard da sua VPS ligado.</p>
+              <p>{tr("O endereço do celular só funciona nos aparelhos com o WireGuard da sua VPS ligado.")}</p>
             ) : (
-              <p>O endereço do celular só funciona nos aparelhos com o Tailscale ligado na mesma conta deste PC.</p>
+              <p>{tr("O endereço do celular só funciona nos aparelhos com o Tailscale ligado na mesma conta deste PC.")}</p>
             )}
           </>
         }
       />
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Estado" icon="server">
+        <Card title={tr("Estado")} icon="server">
           <p className="text-sm text-muted">
-            {state === "running" && "Rodando e pronto para o celular."}
-            {state === "starting" && "Iniciando…"}
-            {state === "external" && "Rodando, iniciado fora do painel (ex.: paradgma start num terminal)."}
-            {state === "stopped" && "Parado: o celular não consegue se conectar."}
+            {state === "running" && tr("Rodando e pronto para o celular.")}
+            {state === "starting" && tr("Iniciando…")}
+            {state === "external" && tr("Rodando, iniciado fora do painel (ex.: paradgma start num terminal).")}
+            {state === "stopped" && tr("Parado: o celular não consegue se conectar.")}
           </p>
           {status.server.port && <p className="mt-1 font-mono text-xs text-muted">127.0.0.1:{status.server.port}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {state === "stopped" ? (
-              <Button icon="play" disabled={busy} onClick={() => act(() => api.server_start(), "Iniciando o servidor…")}>
-                Iniciar
+              <Button icon="play" disabled={busy} onClick={() => act(() => api.server_start(), tr("Iniciando o servidor…"))}>
+                {tr("Iniciar")}
               </Button>
             ) : (
               state !== "external" && (
                 <>
-                  <Button icon="refresh" variant="outline" disabled={busy} onClick={() => act(() => api.server_restart(), "Reiniciando…")}>
-                    Reiniciar
+                  <Button icon="refresh" variant="outline" disabled={busy} onClick={() => act(() => api.server_restart(), tr("Reiniciando…"))}>
+                    {tr("Reiniciar")}
                   </Button>
-                  <Button icon="stop" variant="ghost" disabled={busy} onClick={() => act(() => api.server_stop(), "Servidor parado.")}>
-                    Parar
+                  <Button icon="stop" variant="ghost" disabled={busy} onClick={() => act(() => api.server_stop(), tr("Servidor parado."))}>
+                    {tr("Parar")}
                   </Button>
                 </>
               )
@@ -285,7 +287,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Endereço do celular" icon="globe">
+        <Card title={tr("Endereço do celular")} icon="globe">
           {!tailscale ? (
             <Spinner />
           ) : tailscale.phoneUrl && isReachable(tailscale) ? (
@@ -294,7 +296,7 @@ export function ServerSection({ ctx }: { ctx: PanelContext }) {
               <div className="mt-4 flex gap-2">
                 <CopyButton text={tailscale.phoneUrl} ctx={ctx} />
                 <Button className="min-h-9 px-3" onClick={() => ctx.go("pair")}>
-                  Conectar um celular
+                  {tr("Conectar um celular")}
                 </Button>
               </div>
             </>
@@ -326,21 +328,21 @@ function TailscaleProblems({ ctx }: { ctx: PanelContext }) {
             className="min-h-9 px-3"
             onClick={async () => {
               setBusy(true);
-              await run(() => api.tailscale_up(), "Publicado na tailnet.");
+              await run(() => api.tailscale_up(), tr("Publicado na tailnet."));
               await ctx.refreshTailscale();
               setBusy(false);
             }}
           >
-            {busy ? <Spinner /> : "Publicar na tailnet"}
+            {busy ? <Spinner /> : tr("Publicar na tailnet")}
           </Button>
         )}
         {tailscale.installed === false && (
           <Button className="min-h-9 px-3" onClick={() => void api.open_url("https://tailscale.com/download")}>
-            Baixar o Tailscale
+            {tr("Baixar o Tailscale")}
           </Button>
         )}
         <Button variant="outline" className="min-h-9 px-3" onClick={() => void ctx.refreshTailscale()}>
-          Verificar de novo
+          {tr("Verificar de novo")}
         </Button>
       </div>
     </div>
@@ -364,12 +366,11 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Conectar celular" info={
+      <Title title={tr("Conectar celular")} info={
           <>
-            <p>Pareie um celular novo em poucos segundos, como um código de verificação.</p>
+            <p>{tr("Pareie um celular novo em poucos segundos, como um código de verificação.")}</p>
             <p>
-              O código vale {status.pairingMinutes} minutos e só pode ser usado uma vez. Quem tiver o código e o endereço
-              consegue parear: só mostre a quem você confia.
+              {tr("O código vale {0} minutos e só pode ser usado uma vez. Quem tiver o código e o endereço consegue parear: só mostre a quem você confia.", status.pairingMinutes)}
             </p>
           </>
         } />
@@ -377,39 +378,39 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
         <Card>
           {!pairing || expired ? (
             <div className="py-4">
-              {expired && <p className="mb-3 text-sm text-warning">O código expirou. Gere outro.</p>}
+              {expired && <p className="mb-3 text-sm text-warning">{tr("O código expirou. Gere outro.")}</p>}
               <ol className="mb-5 space-y-2 text-sm text-muted">
-                <li>1. No celular, ligue o {status.mode === "vps" ? "WireGuard da sua VPS" : "Tailscale (mesma conta deste PC)"}.</li>
-                <li>2. Gere o código aqui e aponte a câmera para o QR Code.</li>
-                <li>3. Confira o código na tela do celular e toque em Parear.</li>
+                <li>{tr("1. No celular, ligue o {0}.", status.mode === "vps" ? tr("WireGuard da sua VPS") : tr("Tailscale (mesma conta deste PC)"))}</li>
+                <li>{tr("2. Gere o código aqui e aponte a câmera para o QR Code.")}</li>
+                <li>{tr("3. Confira o código na tela do celular e toque em Parear.")}</li>
               </ol>
               <Button icon="phone" disabled={busy} onClick={generate}>
-                {busy ? <Spinner /> : "Gerar código de pareamento"}
+                {busy ? <Spinner /> : tr("Gerar código de pareamento")}
               </Button>
             </div>
           ) : (
             <div>
-              <p className="text-sm font-semibold">Código de pareamento</p>
+              <p className="text-sm font-semibold">{tr("Código de pareamento")}</p>
               <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(pairing.code)}</p>
               <p className="mt-3 text-sm text-muted">
-                Vale por mais <b className="text-text">{formatCountdown(left)}</b> e só pode ser usado uma vez.
+                {tr("Vale por mais ")}<b className="text-text">{formatCountdown(left)}</b>{tr(" e só pode ser usado uma vez.")}
               </p>
               {pairing.url ? (
                 <div className="mt-5 rounded-xl bg-surface-2 p-3 text-sm">
-                  <p className="text-muted">Sem câmera? No celular, abra:</p>
+                  <p className="text-muted">{tr("Sem câmera? No celular, abra:")}</p>
                   <p className="mt-1 font-mono break-all">{pairing.url}/pair/</p>
                   <div className="mt-2 flex gap-2">
-                    <CopyButton text={`${pairing.url}/pair/`} ctx={ctx} label="Copiar endereço" />
-                    <CopyButton text={pairing.code} ctx={ctx} label="Copiar código" />
+                    <CopyButton text={`${pairing.url}/pair/`} ctx={ctx} label={tr("Copiar endereço")} />
+                    <CopyButton text={pairing.code} ctx={ctx} label={tr("Copiar código")} />
                   </div>
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-warning">
-                  O endereço do celular ainda não está pronto: veja o menu Servidor.
+                  {tr("O endereço do celular ainda não está pronto: veja o menu Servidor.")}
                 </p>
               )}
               <Button variant="ghost" className="mt-4 px-0" onClick={generate} disabled={busy}>
-                Gerar outro código
+                {tr("Gerar outro código")}
               </Button>
             </div>
           )}
@@ -417,7 +418,7 @@ export function PairSection({ ctx }: { ctx: PanelContext }) {
         {pairing?.qr && !expired && (
           <Card className="flex flex-col items-center justify-center">
             <div className="size-56 overflow-hidden rounded-xl bg-white [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: pairing.qr }} />
-            <p className="mt-3 text-xs text-muted">Aponte a câmera do celular</p>
+            <p className="mt-3 text-xs text-muted">{tr("Aponte a câmera do celular")}</p>
           </Card>
         )}
       </div>
@@ -437,36 +438,34 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Aparelhos" info={
+      <Title title={tr("Aparelhos")} info={
           <>
-            <p>Celulares que podem controlar este PC. Remova o que você não reconhece.</p>
+            <p>{tr("Celulares que podem controlar este PC. Remova o que você não reconhece.")}</p>
             <p>
-              <b className="text-text">Celular principal:</b> depois de pareado, ele não pede mais código para ver a tela,
-              capturar, desligar e conversar com a IA. Só um aparelho pode ser o principal.
+              <b className="text-text">{tr("Celular principal:")}</b>{tr(" depois de pareado, ele não pede mais código para ver a tela, capturar, desligar e conversar com a IA. Só um aparelho pode ser o principal.")}
             </p>
-            <p>O terminal remoto continua pedindo a senha gerada aqui, mesmo no celular principal.</p>
+            <p>{tr("O terminal remoto continua pedindo a senha gerada aqui, mesmo no celular principal.")}</p>
           </>
         } />
 
       {granted && left > 0 && (
         <Card className="mb-4 border-accent/40">
-          <p className="text-sm font-semibold">Código para {granted.deviceName}</p>
+          <p className="text-sm font-semibold">{tr("Código para {0}", granted.deviceName)}</p>
           <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(granted.code)}</p>
           <p className="mt-3 text-sm text-muted">
-            Digite no celular em até <b className="text-text">{formatCountdown(left)}</b>. Libera ver tela, captura,
-            desligamento e o chat com a IA (que pode editar arquivos) por {granted.hours} horas.
+            {tr("Digite no celular em até ")}<b className="text-text">{formatCountdown(left)}</b>{tr(". Libera ver tela, captura, desligamento e o chat com a IA (que pode editar arquivos) por {0} horas.", granted.hours)}
           </p>
         </Card>
       )}
 
       {access.requests.length > 0 && (
-        <Card title="Pedidos de liberação" icon="shield" className="mb-4">
+        <Card title={tr("Pedidos de liberação")} icon="shield" className="mb-4">
           <ul className="divide-y divide-border">
             {access.requests.map((r) => (
               <li key={r.deviceId} className="flex items-center gap-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{r.deviceName}</p>
-                  <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
+                  <p className="text-xs text-muted">{tr("Pediu {0}", timeAgo(r.requestedAt, now))}</p>
                 </div>
                 <Button
                   className="min-h-9 px-3"
@@ -475,21 +474,21 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                     if (code) setGranted(code);
                   }}
                 >
-                  Gerar código
+                  {tr("Gerar código")}
                 </Button>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-muted">Só gere o código se foi você quem pediu no celular.</p>
+          <p className="mt-4 text-xs text-muted">{tr("Só gere o código se foi você quem pediu no celular.")}</p>
         </Card>
       )}
 
       <Card>
         {devices.length === 0 ? (
           <div className="py-6 text-center">
-            <p className="text-sm text-muted">Nenhum aparelho pareado ainda.</p>
+            <p className="text-sm text-muted">{tr("Nenhum aparelho pareado ainda.")}</p>
             <Button className="mt-4" onClick={() => ctx.go("pair")}>
-              Conectar um celular
+              {tr("Conectar um celular")}
             </Button>
           </div>
         ) : (
@@ -499,37 +498,36 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{d.name}</p>
                   <p className="text-xs text-muted">
-                    Visto {timeAgo(d.lastSeenAt, now)} · ID {d.id}
+                    {tr("Visto {0} · ID {1}", timeAgo(d.lastSeenAt, now), d.id)}
                   </p>
-                  {access.primary === d.id && <p className="text-xs text-ok">Celular principal: não pede código</p>}
+                  {access.primary === d.id && <p className="text-xs text-ok">{tr("Celular principal: não pede código")}</p>}
                   {access.primary !== d.id && grantOf(d.id) && (
                     <p className="text-xs text-ok">
-                      Tela, captura, desligamento e chat liberados até{" "}
-                      {new Date(grantOf(d.id)!.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                      {tr("Tela, captura, desligamento e chat liberados até {0}", new Date(grantOf(d.id)!.expiresAt).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }))}
                     </p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 text-xs font-medium">
-                  Principal
+                  {tr("Principal")}
                   <Switch
                     checked={access.primary === d.id}
                     onChange={(on) =>
-                      on ? setPrimary(d) : void run(() => api.set_primary(d.id, false), "O aparelho volta a pedir código.")
+                      on ? setPrimary(d) : void run(() => api.set_primary(d.id, false), tr("O aparelho volta a pedir código."))
                     }
-                    label={`Celular principal: ${d.name}`}
+                    label={tr("Celular principal: {0}", d.name)}
                   />
                 </div>
                 {access.primary !== d.id && grantOf(d.id) && (
                   <Button
                     variant="outline"
                     className="min-h-9 px-3"
-                    onClick={() => run(() => api.access_revoke(d.id), "Liberação retirada.")}
+                    onClick={() => run(() => api.access_revoke(d.id), tr("Liberação retirada."))}
                   >
-                    Tirar liberação
+                    {tr("Tirar liberação")}
                   </Button>
                 )}
                 <Button variant="outline" className="min-h-9 px-3" onClick={() => setConfirm(d)}>
-                  Remover
+                  {tr("Remover")}
                 </Button>
               </li>
             ))}
@@ -538,21 +536,20 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
       </Card>
       <ConfirmSheet
         open={primary !== null}
-        title="Tornar celular principal?"
+        title={tr("Tornar celular principal?")}
         message={
           <>
-            <b className="text-text">{primary?.name}</b> vai ver a tela, capturar, desligar e conversar com a IA (que pode
-            editar arquivos) sem pedir código, até você desativar aqui. Quem estiver com esse celular desbloqueado também.
+            <b className="text-text">{primary?.name}</b>{tr(" vai ver a tela, capturar, desligar e conversar com a IA (que pode editar arquivos) sem pedir código, até você desativar aqui. Quem estiver com esse celular desbloqueado também.")}
           </>
         }
-        confirmLabel="Ativar"
-        cancelLabel="Cancelar"
+        confirmLabel={tr("Ativar")}
+        cancelLabel={tr("Cancelar")}
         busy={busy}
         onCancel={() => setPrimary(null)}
         onConfirm={async () => {
           if (!primary) return;
           setBusy(true);
-          await run(() => api.set_primary(primary.id, true), "Celular principal ativado.");
+          await run(() => api.set_primary(primary.id, true), tr("Celular principal ativado."));
           setGranted(null);
           setBusy(false);
           setPrimary(null);
@@ -560,21 +557,21 @@ export function DevicesSection({ ctx }: { ctx: PanelContext }) {
       />
       <ConfirmSheet
         open={confirm !== null}
-        title="Remover aparelho?"
+        title={tr("Remover aparelho?")}
         message={
           <>
-            <b className="text-text">{confirm?.name}</b> perde o acesso na hora e precisará parear de novo.
+            <b className="text-text">{confirm?.name}</b>{tr(" perde o acesso na hora e precisará parear de novo.")}
           </>
         }
-        confirmLabel="Remover"
-        cancelLabel="Cancelar"
+        confirmLabel={tr("Remover")}
+        cancelLabel={tr("Cancelar")}
         danger
         busy={busy}
         onCancel={() => setConfirm(null)}
         onConfirm={async () => {
           if (!confirm) return;
           setBusy(true);
-          await run(() => api.revoke(confirm.id), "Aparelho removido.");
+          await run(() => api.revoke(confirm.id), tr("Aparelho removido."));
           setBusy(false);
           setConfirm(null);
         }}
@@ -591,41 +588,41 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
   const left = granted ? secondsLeft(granted.expiresAt, now) : 0;
 
   const toggle = async (on: boolean) => {
-    const result = await run(() => api.set_option("terminal.enabled", on), on ? "Terminal remoto ligado." : "Terminal remoto desligado.");
+    const result = await run(() => api.set_option("terminal.enabled", on), on ? tr("Terminal remoto ligado.") : tr("Terminal remoto desligado."));
     if (result?.restartNeeded) ctx.setRestartNeeded(true);
   };
 
   return (
     <>
-      <Title title="Terminal remoto" info={
+      <Title title={tr("Terminal remoto")} info={
           <>
-            <p>Abre o {status.terminal.shell} deste PC no celular, liberado por uma senha gerada aqui.</p>
-            <p>Quem tiver a senha controla o PC pelo terminal. Deixe desligado se não usa.</p>
+            <p>{tr("Abre o {0} deste PC no celular, liberado por uma senha gerada aqui.", status.terminal.shell)}</p>
+            <p>{tr("Quem tiver a senha controla o PC pelo terminal. Deixe desligado se não usa.")}</p>
           </>
         } />
       <Card className="mb-4">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-medium">Permitir terminal remoto</p>
-          <Switch checked={status.terminal.enabled} onChange={toggle} label="Permitir terminal remoto" />
+          <p className="text-sm font-medium">{tr("Permitir terminal remoto")}</p>
+          <Switch checked={status.terminal.enabled} onChange={toggle} label={tr("Permitir terminal remoto")} />
         </div>
       </Card>
 
       {granted && left > 0 && (
         <Card className="mb-4 border-accent/40">
-          <p className="text-sm font-semibold">Senha para {granted.deviceName}</p>
+          <p className="text-sm font-semibold">{tr("Senha para {0}", granted.deviceName)}</p>
           <p className="mt-2 font-mono text-5xl font-bold tracking-[0.15em] text-accent">{formatCode(granted.code)}</p>
           <p className="mt-3 text-sm text-muted">
-            Digite no celular. Vale por mais <b className="text-text">{formatCountdown(left)}</b>, uma vez e só nesse aparelho.
+            {tr("Digite no celular. Vale por mais ")}<b className="text-text">{formatCountdown(left)}</b>{tr(", uma vez e só nesse aparelho.")}
           </p>
         </Card>
       )}
 
-      <Card title="Pedidos de acesso" icon="shield">
+      <Card title={tr("Pedidos de acesso")} icon="shield">
         {!status.terminal.enabled ? (
-          <p className="text-sm text-muted">Ligue o terminal remoto acima para receber pedidos.</p>
+          <p className="text-sm text-muted">{tr("Ligue o terminal remoto acima para receber pedidos.")}</p>
         ) : requests.length === 0 ? (
           <p className="text-sm text-muted">
-            Nenhum pedido. No celular, na tela Início: Ferramentas › Terminal › Pedir acesso. O pedido aparece aqui e na bandeja.
+            {tr("Nenhum pedido. No celular, na tela Início: Ferramentas › Terminal › Pedir acesso. O pedido aparece aqui e na bandeja.")}
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -633,7 +630,7 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
               <li key={r.deviceId} className="flex items-center gap-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{r.deviceName}</p>
-                  <p className="text-xs text-muted">Pediu {timeAgo(r.requestedAt, now)}</p>
+                  <p className="text-xs text-muted">{tr("Pediu {0}", timeAgo(r.requestedAt, now))}</p>
                 </div>
                 <Button
                   className="min-h-9 px-3"
@@ -645,18 +642,18 @@ export function TerminalSection({ ctx }: { ctx: PanelContext }) {
                     setBusyId(null);
                   }}
                 >
-                  {busyId === r.deviceId ? <Spinner /> : "Gerar senha"}
+                  {busyId === r.deviceId ? <Spinner /> : tr("Gerar senha")}
                 </Button>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-4 text-xs text-muted">Só gere a senha se foi você quem pediu no celular.</p>
+        <p className="mt-4 text-xs text-muted">{tr("Só gere a senha se foi você quem pediu no celular.")}</p>
       </Card>
 
       <div className="mt-4">
-        <Button icon="x" variant="outline" onClick={() => run(() => api.terminal_close_all(), "Terminais remotos encerrados.")}>
-          Encerrar todos os terminais abertos
+        <Button icon="x" variant="outline" onClick={() => run(() => api.terminal_close_all(), tr("Terminais remotos encerrados."))}>
+          {tr("Encerrar todos os terminais abertos")}
         </Button>
       </div>
     </>
@@ -679,72 +676,68 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
 
   return (
     <>
-      <Title title="Configuração" info={
+      <Title title={tr("Configuração")} info={
           <>
-            <p>As mudanças feitas aqui são gravadas no arquivo config.toml. As demais opções ficam no próprio arquivo.</p>
-            <p>Se você mudar algo direto no arquivo, reinicie o servidor no menu Servidor para valer.</p>
+            <p>{tr("As mudanças feitas aqui são gravadas no arquivo config.toml. As demais opções ficam no próprio arquivo.")}</p>
+            <p>{tr("Se você mudar algo direto no arquivo, reinicie o servidor no menu Servidor para valer.")}</p>
           </>
         } />
 
       <div className="space-y-4">
         <Card
-          title="Integrações"
+          title={tr("Integrações")}
           icon="plug"
           info={
             <p>
-              Com a opção ligada, aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado
-              se não usa.
+              {tr("Com a opção ligada, aparelhos pareados podem abrir o servidor do OpenCode e do Ollama neste PC. Deixe desligado se não usa.")}
               <br />
               <br />
-              Com o acesso completo, o chat do celular ganha o nível &quot;Acesso completo ao PC&quot;: o Claude Code, o Codex e o
-              OpenCode podem ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. Só
-              aparelhos liberados com o código usam o chat.
+              {tr("Com o acesso completo, o chat do celular ganha o nível \"Acesso completo ao PC\": o Claude Code, o Codex e o OpenCode podem ler, alterar e apagar arquivos em qualquer pasta e rodar comandos, sem perguntar antes. Só aparelhos liberados com o código usam o chat.")}
             </p>
           }
         >
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm">Iniciar servidores pelo celular</p>
+            <p className="text-sm">{tr("Iniciar servidores pelo celular")}</p>
             <Switch
               checked={status.agents.allowStart}
               onChange={(on: boolean) =>
-                void setOption("agents.allow_start", on, on ? "O celular pode iniciar servidores." : "Início pelo celular desligado.")
+                void setOption("agents.allow_start", on, on ? tr("O celular pode iniciar servidores.") : tr("Início pelo celular desligado."))
               }
-              label="Iniciar servidores pelo celular"
+              label={tr("Iniciar servidores pelo celular")}
             />
           </div>
           <div className="mt-3 flex items-center justify-between gap-4">
-            <p className="text-sm">Acesso completo da IA ao PC</p>
+            <p className="text-sm">{tr("Acesso completo da IA ao PC")}</p>
             <Switch
               checked={status.agents.allowFull}
               onChange={(on: boolean) =>
-                void setOption("agents.allow_full", on, on ? "A IA do chat pode acessar o PC inteiro." : "Acesso completo desligado.")
+                void setOption("agents.allow_full", on, on ? tr("A IA do chat pode acessar o PC inteiro.") : tr("Acesso completo desligado."))
               }
-              label="Acesso completo da IA ao PC"
+              label={tr("Acesso completo da IA ao PC")}
             />
           </div>
         </Card>
 
         <Card
-          title="Inteligência artificial"
+          title={tr("Inteligência artificial")}
           icon="sparkle"
           info={
             <p>
-              A chave fica numa variável de ambiente do seu usuário do Windows
-              {status.ai.keyVar && <code className="font-mono"> ({status.ai.keyVar})</code>}, nunca no config.toml, e não é
-              mostrada de volta.
+              {tr("A chave fica numa variável de ambiente do seu usuário do Windows")}
+              {status.ai.keyVar && <code className="font-mono"> ({status.ai.keyVar})</code>}{tr(", nunca no config.toml, e não é mostrada de volta.")}
             </p>
           }
         >
           <label className="text-sm font-medium" htmlFor="ai-provider">
-            Provedor
+            {tr("Provedor")}
           </label>
           <select
             id="ai-provider"
             value={provider}
-            onChange={(e) => void setOption("ai.provider", e.target.value, "Provedor salvo.")}
+            onChange={(e) => void setOption("ai.provider", e.target.value, tr("Provedor salvo."))}
             className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
           >
-            <option value="">Nenhum (sem IA)</option>
+            <option value="">{tr("Nenhum (sem IA)")}</option>
             <option value="openai">OpenAI</option>
             <option value="anthropic">Anthropic</option>
           </select>
@@ -755,7 +748,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
               onSubmit={async (e) => {
                 e.preventDefault();
                 setSavingKey(true);
-                const result = await run(() => api.save_ai_key(provider, key), "Chave salva no Windows.");
+                const result = await run(() => api.save_ai_key(provider, key), tr("Chave salva no Windows."));
                 setSavingKey(false);
                 if (result) {
                   setKey("");
@@ -764,7 +757,7 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
               }}
             >
               <label className="text-sm font-medium" htmlFor="ai-key">
-                Chave da API {status.ai.keyConfigured && <span className="text-ok">· já configurada</span>}
+                {tr("Chave da API ")}{status.ai.keyConfigured && <span className="text-ok">{tr("· já configurada")}</span>}
               </label>
               <div className="mt-1 flex gap-2">
                 <input
@@ -773,85 +766,88 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
                   autoComplete="off"
                   value={key}
                   onChange={(e) => setKey(e.target.value)}
-                  placeholder={status.ai.keyConfigured ? "Cole uma nova chave para trocar" : "Cole a chave aqui"}
+                  placeholder={status.ai.keyConfigured ? tr("Cole uma nova chave para trocar") : tr("Cole a chave aqui")}
                   className="w-full rounded-xl border border-border bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
                 />
                 <Button type="submit" disabled={savingKey || key.trim().length < 20}>
-                  Salvar
+                  {tr("Salvar")}
                 </Button>
               </div>
             </form>
           )}
         </Card>
 
-        <Card title="Terminal remoto" icon="terminal">
+        <Card title={tr("Terminal remoto")} icon="terminal">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm">Permitir terminal remoto</p>
+            <p className="text-sm">{tr("Permitir terminal remoto")}</p>
             <Switch
               checked={status.terminal.enabled}
-              onChange={(on) => void setOption("terminal.enabled", on, on ? "Terminal remoto ligado." : "Terminal remoto desligado.")}
-              label="Permitir terminal remoto"
+              onChange={(on) => void setOption("terminal.enabled", on, on ? tr("Terminal remoto ligado.") : tr("Terminal remoto desligado."))}
+              label={tr("Permitir terminal remoto")}
             />
           </div>
           <div className="mt-4 flex items-center justify-between gap-4">
-            <p className="text-sm">Programa</p>
+            <p className="text-sm">{tr("Programa")}</p>
             <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
               {(["cmd", "powershell"] as const).map((shell) => (
                 <button
                   key={shell}
                   type="button"
-                  onClick={() => void setOption("terminal.shell", shell, "Programa do terminal salvo.")}
+                  onClick={() => void setOption("terminal.shell", shell, tr("Programa do terminal salvo."))}
                   className={cn(
                     "rounded-lg px-3 py-1.5 text-xs font-medium",
                     status.terminal.shell === shell ? "bg-accent text-white" : "text-muted hover:text-text",
                   )}
                 >
-                  {shell === "cmd" ? "Prompt (cmd)" : "PowerShell"}
+                  {shell === "cmd" ? tr("Prompt (cmd)") : "PowerShell"}
                 </button>
               ))}
             </div>
           </div>
         </Card>
 
-        <Card title="Este PC" icon="monitor" info={
+        <Card title={tr("Este PC")} icon="monitor" info={
             <>
-              <p>Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.</p>
+              <p>{tr("Iniciar com o Windows abre o Paradgma só na bandeja ao ligar o PC, com o servidor rodando.")}</p>
               <p>
-                O aviso de versão nova consulta o GitHub uma vez por dia. Ele não envia dados deste PC e não instala nada
-                sozinho.
+                {tr("O aviso de versão nova consulta o GitHub uma vez por dia. Ele não envia dados deste PC e não instala nada sozinho.")}
               </p>
             </>
           }>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm">Iniciar com o Windows</p>
+              <p className="text-sm">{tr("Iniciar com o Windows")}</p>
               {!status.autostart.supported && (
-                <p className="mt-0.5 text-xs text-muted">Disponível no Paradgma.exe.</p>
+                <p className="mt-0.5 text-xs text-muted">{tr("Disponível no Paradgma.exe.")}</p>
               )}
             </div>
             <Switch
               checked={status.autostart.enabled}
               onChange={(on) =>
                 status.autostart.supported
-                  ? void run(() => api.set_autostart(on), on ? "Vai iniciar com o Windows." : "Não inicia mais com o Windows.")
-                  : ctx.notify("Disponível só no Paradgma.exe.", "error")
+                  ? void run(() => api.set_autostart(on), on ? tr("Vai iniciar com o Windows.") : tr("Não inicia mais com o Windows."))
+                  : ctx.notify(tr("Disponível só no Paradgma.exe."), "error")
               }
-              label="Iniciar com o Windows"
+              label={tr("Iniciar com o Windows")}
             />
           </div>
           <div className="mt-4 flex items-center justify-between gap-4">
-            <p className="text-sm">Avisar quando houver versão nova</p>
+            <p className="text-sm">{tr("Avisar quando houver versão nova")}</p>
             <Switch
               checked={status.updateCheck}
               onChange={async (on) => {
-                await run(() => api.set_update_check(on), on ? "Aviso de versão nova ligado." : "Aviso de versão nova desligado.");
+                await run(() => api.set_update_check(on), on ? tr("Aviso de versão nova ligado.") : tr("Aviso de versão nova desligado."));
                 await ctx.refreshUpdate();
               }}
-              label="Avisar quando houver versão nova"
+              label={tr("Avisar quando houver versão nova")}
             />
           </div>
           <div className="mt-4">
-            <p className="text-sm">Tema do painel</p>
+            <p className="mb-2 text-sm">{tr("Idioma do painel")}</p>
+            <LanguagePicker onPick={(language) => void run(() => api.set_language(language))} />
+          </div>
+          <div className="mt-4">
+            <p className="text-sm">{tr("Tema do painel")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {THEMES.map((t) => (
                 <button
@@ -880,29 +876,29 @@ export function SettingsSection({ ctx }: { ctx: PanelContext }) {
           </div>
         </Card>
 
-        <Card title="Arquivos" icon="folder">
+        <Card title={tr("Arquivos")} icon="folder">
           <p className="text-xs text-muted">config.toml</p>
           <p className="font-mono text-xs break-all">{status.configPath}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_config())}>
-              Abrir config.toml
+              {tr("Abrir config.toml")}
             </Button>
             <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_folder("data"))}>
-              Pasta de dados
+              {tr("Pasta de dados")}
             </Button>
             <Button variant="outline" className="min-h-9 px-3" onClick={() => run(() => api.open_folder("logs"))}>
-              Logs
+              {tr("Logs")}
             </Button>
           </div>
         </Card>
 
         <div className="flex justify-between gap-2">
           <Button icon="sparkle" variant="outline" onClick={() => setNewsOpen(true)}>
-            Novidades
+            {tr("Novidades")}
           </Button>
           <ChangelogSheet open={newsOpen} onClose={() => setNewsOpen(false)} />
           <Button icon="power" variant="outline" onClick={() => void api.quit()}>
-            Encerrar o Paradgma
+            {tr("Encerrar o Paradgma")}
           </Button>
         </div>
       </div>

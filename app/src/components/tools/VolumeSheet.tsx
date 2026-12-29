@@ -5,6 +5,7 @@ import { getVolume, setVolume } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Message, Skeleton, Spinner, cn } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 /** Pop-up de volume com controle deslizante (0–100%). Ferramenta `set_volume`, risco baixo. */
 export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,7 +25,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
         setMuted(v.muted);
         setError(null);
       })
-      .catch(() => !cancelled && setError("Não foi possível ler o volume do PC."));
+      .catch(() => !cancelled && setError(tr("Não foi possível ler o volume do PC.")));
     return () => {
       cancelled = true;
     };
@@ -37,7 +38,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
       setMuted(v.muted);
       setError(null);
     } catch {
-      setError("Não foi possível alterar o volume.");
+      setError(tr("Não foi possível alterar o volume."));
     } finally {
       setSaving(false);
     }
@@ -55,7 +56,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
   const shown = muted ? 0 : (level ?? 0);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Volume do PC" icon="volume">
+    <Sheet open={open} onClose={onClose} title={tr("Volume do PC")} icon="volume">
       {error && <Message tone="error" className="mb-3">{error}</Message>}
 
       {level === null && !error ? (
@@ -71,10 +72,10 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
             <p className="flex h-4 items-center gap-1.5 text-xs text-muted">
               {saving ? (
                 <>
-                  <Spinner className="size-3" /> aplicando no PC…
+                  <Spinner className="size-3" />{tr(" aplicando no PC…")}
                 </>
               ) : muted ? (
-                "no mudo"
+                tr("no mudo")
               ) : null}
             </p>
           </div>
@@ -83,7 +84,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
             <button
               type="button"
               onClick={() => change((level ?? 0) - 10)}
-              aria-label="Diminuir 10%"
+              aria-label={tr("Diminuir 10%")}
               className="grid size-11 shrink-0 place-items-center rounded-xl border border-border hover:border-accent hover:text-accent"
             >
               <Icon name="minus" className="size-5" />
@@ -95,14 +96,14 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
               step={1}
               value={shown}
               onChange={(e) => change(Number(e.target.value))}
-              aria-label="Volume"
+              aria-label={tr("Volume")}
               aria-valuetext={`${shown}%`}
               className="h-2 w-full cursor-pointer accent-accent"
             />
             <button
               type="button"
               onClick={() => change((level ?? 0) + 10)}
-              aria-label="Aumentar 10%"
+              aria-label={tr("Aumentar 10%")}
               className="grid size-11 shrink-0 place-items-center rounded-xl border border-border hover:border-accent hover:text-accent"
             >
               <Icon name="plus" className="size-5" />
@@ -137,7 +138,7 @@ export function VolumeSheet({ open, onClose }: { open: boolean; onClose: () => v
             )}
           >
             <Icon name={muted ? "volume" : "mute"} className="size-4" />
-            {muted ? "Tirar do mudo" : "Deixar no mudo"}
+            {muted ? tr("Tirar do mudo") : tr("Deixar no mudo")}
           </button>
         </div>
       )}

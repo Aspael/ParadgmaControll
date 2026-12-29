@@ -150,7 +150,7 @@ Everything runs on your PC: a Python server serves the phone app and the API at 
 
 <p align="center"><img src="docs/assets/telas/18-painel-pc.webp" width="760" alt="Paradgma panel on the PC, with the state of the server, address, devices, AI and terminal"></p>
 
-<sub>Screenshots from demo mode, with sample data. The interface is in Portuguese.</sub>
+<sub>Screenshots from demo mode, with sample data. The interface is also available in English and Spanish, in Ajustes › Idioma.</sub>
 
 <p align="center"><img src="docs/assets/readme/divider.svg" width="100%" alt=""></p>
 

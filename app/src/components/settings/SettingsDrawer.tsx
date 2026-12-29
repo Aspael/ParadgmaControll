@@ -8,11 +8,13 @@ import { THEMES, getServerTheme, getTheme, setTheme, subscribeTheme } from "@/li
 import type { Device } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ChangelogSheet } from "@/components/settings/ChangelogSheet";
+import { LanguagePicker } from "@/components/settings/LanguagePicker";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Badge, Heading, Message, Skeleton, cn } from "@/components/ui/primitives";
+import { locale, tr } from "@/lib/i18n";
 
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const formatDate = (iso: string) => new Date(iso).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
 
 function Group({ title, icon, children }: { title: string; icon: IconName; children: React.ReactNode }) {
   return (
@@ -45,7 +47,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
       .catch(() => {
         if (cancelled) return;
         setDevices([]);
-        setError("Falha ao carregar os dispositivos.");
+        setError(tr("Falha ao carregar os dispositivos."));
       });
     return () => {
       cancelled = true;
@@ -60,7 +62,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
       await revokeDevice(target.id);
       setDevices((list) => list?.filter((d) => d.id !== target.id) ?? null);
     } catch {
-      setError("Não foi possível revogar.");
+      setError(tr("Não foi possível revogar."));
     } finally {
       setRevoking(false);
       setToRevoke(null);
@@ -68,9 +70,9 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Ajustes" icon="settings" side="right" bodyClassName="space-y-6 pt-2">
-      <Group title="Tema" icon="palette">
-        <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-2">
+    <Sheet open={open} onClose={onClose} title={tr("Ajustes")} icon="settings" side="right" bodyClassName="space-y-6 pt-2">
+      <Group title={tr("Tema")} icon="palette">
+        <div role="radiogroup" aria-label={tr("Tema")} className="grid grid-cols-2 gap-2">
           {THEMES.map((t) => {
             const selected = theme === t.id;
             return (
@@ -101,15 +103,19 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         </div>
       </Group>
 
-      <Group title="Geral" icon="settings">
+      <Group title={tr("Idioma")} icon="globe">
+        <LanguagePicker />
+      </Group>
+
+      <Group title={tr("Geral")} icon="settings">
         <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 p-3">
           <div>
-            <p className="text-sm font-medium">Modo demonstração</p>
+            <p className="text-sm font-medium">{tr("Modo demonstração")}</p>
             <p className="mt-0.5 text-xs leading-snug text-muted">
-              {demo ? "Dados simulados." : "Conectado ao PC real."}
+              {demo ? tr("Dados simulados.") : tr("Conectado ao PC real.")}
             </p>
           </div>
-          <Switch checked={demo} onChange={setDemoMode} label="Modo demonstração" />
+          <Switch checked={demo} onChange={setDemoMode} label={tr("Modo demonstração")} />
         </div>
         <button
           type="button"
@@ -117,12 +123,12 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface-2 p-3 text-left text-sm font-medium hover:text-accent"
         >
           <Icon name="sparkle" className="size-5 text-accent" />
-          <span className="flex-1">Novidades</span>
+          <span className="flex-1">{tr("Novidades")}</span>
           <Icon name="chevron" className="size-4 text-muted" />
         </button>
       </Group>
 
-      <Group title="Dispositivos pareados" icon="phone">
+      <Group title={tr("Dispositivos pareados")} icon="phone">
         {error && <Message tone="error">{error}</Message>}
         {!devices && <Skeleton className="h-16" />}
         {devices && (
@@ -131,17 +137,17 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
               <li key={d.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 p-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{cleanText(d.name)}</p>
-                  <p className="text-xs text-muted">Visto em {dateFormat.format(new Date(d.lastSeenAt))}</p>
+                  <p className="text-xs text-muted">{tr("Visto em {0}", formatDate(d.lastSeenAt))}</p>
                 </div>
                 {d.current ? (
-                  <Badge className="shrink-0 border-accent/40 text-accent">este aparelho</Badge>
+                  <Badge className="shrink-0 border-accent/40 text-accent">{tr("este aparelho")}</Badge>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setToRevoke(d)}
                     className="shrink-0 min-h-11 rounded-xl px-3 text-sm font-semibold text-critical hover:bg-critical/10"
                   >
-                    Revogar
+                    {tr("Revogar")}
                   </button>
                 )}
               </li>
@@ -150,10 +156,9 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
         )}
       </Group>
 
-      <Group title="Segurança" icon="shield">
+      <Group title={tr("Segurança")} icon="shield">
         <p className="text-xs leading-relaxed text-muted">
-          Pastas permitidas, ferramentas de risco alto e a lista de programas bloqueados só podem ser alteradas no
-          próprio computador, no arquivo <code className="font-mono text-text">config.toml</code>.
+          {tr("Pastas permitidas, ferramentas de risco alto e a lista de programas bloqueados só podem ser alteradas no próprio computador, no arquivo ")}<code className="font-mono text-text">config.toml</code>.
         </p>
       </Group>
 
@@ -161,16 +166,15 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
 
       <ConfirmSheet
         open={toRevoke !== null}
-        title="Revogar dispositivo?"
+        title={tr("Revogar dispositivo?")}
         danger
         busy={revoking}
-        confirmLabel="Sim, revogar"
+        confirmLabel={tr("Sim, revogar")}
         onCancel={() => setToRevoke(null)}
         onConfirm={confirmRevoke}
         message={
           <>
-            <span className="font-medium text-text">{toRevoke ? cleanText(toRevoke.name) : ""}</span> perderá o acesso
-            ao PC e precisará ser pareado de novo.
+            <span className="font-medium text-text">{toRevoke ? cleanText(toRevoke.name) : ""}</span>{tr(" perderá o acesso ao PC e precisará ser pareado de novo.")}
           </>
         }
       />

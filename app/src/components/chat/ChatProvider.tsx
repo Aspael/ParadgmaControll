@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { MiniChat } from "./MiniChat";
+import { tr } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 
 interface ChatContextValue {
   isOpen: boolean;
@@ -23,6 +25,7 @@ export function useChat() {
 }
 
 export function ChatProvider({ children }: { children: ReactNode }) {
+  useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,7 +75,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       <Sheet
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Mini conversa" icon="chat"
+        title={tr("Mini conversa")} icon="chat"
         className="h-[88dvh] sm:h-[70dvh]"
         bodyClassName="flex flex-col"
       >

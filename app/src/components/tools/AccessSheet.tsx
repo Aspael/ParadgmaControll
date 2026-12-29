@@ -6,6 +6,7 @@ import type { AccessStatus } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Message, Spinner } from "@/components/ui/primitives";
+import { tr } from "@/lib/i18n";
 
 /**
  * Parear o aparelho com o PC para ver a tela, capturar e desligar:
@@ -23,7 +24,7 @@ export function AccessSheet({
   onGranted: (status: AccessStatus) => void;
 }) {
   return (
-    <Sheet open={status !== null} onClose={onClose} title="Parear com o PC" icon="shield">
+    <Sheet open={status !== null} onClose={onClose} title={tr("Parear com o PC")} icon="shield">
       {status && <AccessForm status={status} onGranted={onGranted} />}
     </Sheet>
   );
@@ -42,7 +43,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível falar com o PC.");
+      setError(e instanceof Error ? e.message : tr("Não foi possível falar com o PC."));
     } finally {
       setBusy(false);
     }
@@ -65,8 +66,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
       {!asked ? (
         <>
           <p className="text-sm leading-relaxed text-muted">
-            Ver tela, Captura, Desligar, Agendar desligamento e o chat com a IA precisam de um código gerado no PC. Ele libera este aparelho
-            por <span className="font-medium text-text">{status.hours} horas</span>.
+            {tr("Ver tela, Captura, Desligar, Agendar desligamento e o chat com a IA precisam de um código gerado no PC. Ele libera este aparelho por ")}<span className="font-medium text-text">{tr("{0} horas", status.hours)}</span>.
           </p>
           <button
             type="button"
@@ -75,21 +75,21 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-60"
           >
             {busy ? <Spinner className="size-4" /> : <Icon name="shield" className="size-4" />}
-            Pedir acesso
+            {tr("Pedir acesso")}
           </button>
         </>
       ) : (
         <form onSubmit={enter} className="space-y-3">
           <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-muted">
-            <p className="font-semibold text-text">Pedido enviado ao PC.</p>
-            <p className="mt-1">No PC, abra o painel do Paradgma › Aparelhos › Gerar código, ou rode:</p>
+            <p className="font-semibold text-text">{tr("Pedido enviado ao PC.")}</p>
+            <p className="mt-1">{tr("No PC, abra o painel do Paradgma › Aparelhos › Gerar código, ou rode:")}</p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2 font-mono text-xs text-text">
               paradgma remote access authorize
             </pre>
-            <p className="mt-2 text-xs">O código vale {status.codeMinutes} minutos, só uma vez e só neste aparelho.</p>
+            <p className="mt-2 text-xs">{tr("O código vale {0} minutos, só uma vez e só neste aparelho.", status.codeMinutes)}</p>
           </div>
           <label className="block text-sm font-medium" htmlFor="access-code">
-            Código do PC
+            {tr("Código do PC")}
           </label>
           <input
             id="access-code"
@@ -109,7 +109,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
               disabled={busy}
               className="min-h-11 rounded-xl border border-border text-sm font-medium hover:bg-surface-2 disabled:opacity-60"
             >
-              Pedir de novo
+              {tr("Pedir de novo")}
             </button>
             <button
               type="submit"
@@ -117,7 +117,7 @@ export function AccessForm({ status, onGranted }: { status: AccessStatus; onGran
               className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
             >
               {busy && <Spinner className="size-4" />}
-              Parear
+              {tr("Parear")}
             </button>
           </div>
         </form>

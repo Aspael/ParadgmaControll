@@ -194,6 +194,14 @@ def test_theme_is_saved(api: PanelApi) -> None:
         api.set_theme("<script>")
 
 
+def test_language_is_saved(api: PanelApi) -> None:
+    assert api.status()["language"] == "pt"
+    api.set_language("es")
+    assert api.status()["language"] == "es"
+    with pytest.raises(PanelError):
+        api.set_language("fr")
+
+
 def test_removed_theme_falls_back_to_default(api: PanelApi) -> None:
     api._save_pref("theme", "laranja")
     assert api.status()["theme"] == "claro"

@@ -1,6 +1,8 @@
 package io.github.aspael.paradgma
 
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,6 +11,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.aspael.paradgma.data.Language
 import io.github.aspael.paradgma.data.Link
 import io.github.aspael.paradgma.device.PageOpener
 import io.github.aspael.paradgma.device.installApk
@@ -19,6 +22,7 @@ import io.github.aspael.paradgma.ui.MainViewModel
 import io.github.aspael.paradgma.ui.MainViewModel.Event
 import io.github.aspael.paradgma.ui.Message
 import io.github.aspael.paradgma.ui.ParadgmaTheme
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -30,6 +34,17 @@ class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels { MainViewModel.Factory }
     private val opener = PageOpener(this)
     private var covered = false // a imagem de abertura tomou o lugar da tela
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        val language = Language.chosen(base) ?: return
+        applyOverrideConfiguration(
+            Configuration().apply {
+                fontScale = 0f // 0 = mantém o tamanho de letra do celular
+                setLocale(Locale.forLanguageTag(language.code))
+            },
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +69,12 @@ class MainActivity : ComponentActivity() {
 
     private fun showScreen() {
         covered = false
-        setContent { ParadgmaTheme { MainScreen(model, onScan = ::scan) } }
+        setContent { ParadgmaTheme { MainScreen(model, onScan = ::scan, onLanguage = ::choose) } }
+    }
+
+    private fun choose(language: Language) {
+        language.save(this)
+        recreate() // os textos vêm dos recursos do idioma, e o MainViewModel guarda o resto
     }
 
     private fun handle(event: Event) = when (event) {

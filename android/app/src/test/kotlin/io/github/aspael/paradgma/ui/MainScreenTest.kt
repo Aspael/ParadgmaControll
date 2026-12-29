@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -24,6 +25,7 @@ import io.github.aspael.paradgma.ParadgmaApp
 import io.github.aspael.paradgma.R
 import io.github.aspael.paradgma.data.Computers
 import io.github.aspael.paradgma.data.Health
+import io.github.aspael.paradgma.data.Language
 import io.github.aspael.paradgma.data.Network
 import io.github.aspael.paradgma.data.Release
 import java.io.File
@@ -58,7 +60,7 @@ class TestApp : ParadgmaApp() {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestApp::class, qualifiers = "w411dp-h891dp")
+@Config(sdk = [34], application = TestApp::class, qualifiers = "pt-w411dp-h891dp")
 class MainScreenTest {
     @get:Rule
     val compose = createEmptyComposeRule()
@@ -155,6 +157,40 @@ class MainScreenTest {
         open(share)
         text(R.string.testing).assertIsDisplayed()
         assertEquals(listOf(pc), app.network.checked)
+    }
+
+    @Test
+    fun `entrar pela VPS pede o dominio e salva igual`() {
+        open()
+        text(R.string.vps_enter).performScrollTo().performClick()
+        val vps = compose.onNodeWithContentDescription(app.getString(R.string.vps_address))
+        text(R.string.vps_help).assertIsDisplayed()
+        text(R.string.connect).performClick()
+        text(R.string.vps_invalid).performScrollTo().assertIsDisplayed()
+
+        app.network.health = Health.OK
+        vps.performTextInput("paradgma.exemplo.com")
+        text(R.string.connect).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("https://paradgma.exemplo.com"), computers.all())
+    }
+
+    @Test
+    fun `bandeira troca o idioma na hora e fica salva`() {
+        open()
+        field().performTextInput("meu-pc")
+        compose.onNodeWithText("English").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Connect").assertExists()
+        compose.onNodeWithText("English").assertIsSelected()
+        compose.onNodeWithContentDescription("Computer address").assertTextContains("meu-pc")
+        scenario.close()
+        open()
+        compose.onNodeWithText("Connect").assertExists()
+        compose.onNodeWithText("Español").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Leer el código QR del panel").assertExists()
+        assertEquals(Language.SPANISH, Language.chosen(app))
     }
 
     @Test

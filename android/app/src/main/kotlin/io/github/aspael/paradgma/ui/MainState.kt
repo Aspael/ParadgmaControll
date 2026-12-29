@@ -8,6 +8,8 @@ import io.github.aspael.paradgma.data.Release
 data class MainState(
     val computers: List<String>,
     val adding: Boolean = false,
+    /** O campo pede o domínio da VPS, e não o endereço do Tailscale. */
+    val vps: Boolean = false,
     val testing: Boolean = false,
     /** Outro app compartilhou algo, que espera um computador. */
     val sharing: Boolean = false,
@@ -21,6 +23,7 @@ data class MainState(
 
 enum class Message(@StringRes val title: Int, @StringRes val text: Int) {
     INVALID_ADDRESS(R.string.invalid_title, R.string.invalid_text),
+    INVALID_VPS(R.string.invalid_title, R.string.vps_invalid),
     VPN_OFF(R.string.vpn_title, R.string.vpn_text),
     UNREACHABLE(R.string.unreachable_title, R.string.unreachable_text),
     BAD_CERTIFICATE(R.string.certificate_title, R.string.certificate_text),

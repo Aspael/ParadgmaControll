@@ -9,6 +9,7 @@ import androidx.core.net.toUri
 import com.google.androidbrowserhelper.trusted.TwaLauncher
 import com.google.androidbrowserhelper.trusted.splashscreens.PwaWrapperSplashScreenStrategy
 import io.github.aspael.paradgma.R
+import io.github.aspael.paradgma.data.Language
 import io.github.aspael.paradgma.data.Link
 
 /** Abre o Paradgma do PC num TWA, com a imagem de abertura no lugar da tela do app. */
@@ -24,7 +25,7 @@ class PageOpener(private val activity: Activity) {
             .setToolbarColor(surface)
             .setNavigationBarColor(surface)
             .build()
-        val page = TrustedWebActivityIntentBuilder(link.url.toUri()).setDefaultColorSchemeParams(colors)
+        val page = TrustedWebActivityIntentBuilder(link.url(Language.chosen(activity)).toUri()).setDefaultColorSchemeParams(colors)
         if (shared != null) page.setShareParams(shareTarget(link.origin), shared)
 
         val opening = PwaWrapperSplashScreenStrategy(

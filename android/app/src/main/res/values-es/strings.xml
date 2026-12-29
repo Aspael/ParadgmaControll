@@ -36,4 +36,12 @@
     <string name="update_progress">Descargando: %1$d%%</string>
     <string name="update_failed_title">No se pudo actualizar</string>
     <string name="update_failed_text">Revisa internet e inténtalo de nuevo.</string>
+    <string name="language_code">es</string>
+    <string name="language">Idioma</string>
+    <string name="vps_enter">Entrar con la dirección de la VPS</string>
+    <string name="vps_leave">Entrar con la dirección de Tailscale</string>
+    <string name="vps_address">Dirección de la VPS</string>
+    <string name="vps_hint">paradgma.ejemplo.com</string>
+    <string name="vps_help">Usa el dominio, no la IP. Antes de conectar, activa WireGuard en este celular.</string>
+    <string name="vps_invalid">Usa el dominio completo, con https. Ejemplo: https://paradgma.ejemplo.com</string>
 </resources>

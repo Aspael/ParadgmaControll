@@ -24,8 +24,15 @@ let current: Language = DEFAULT;
 
 export const isLanguage = (value: unknown): value is Language => LANGUAGES.some((l) => l.id === value);
 
-/** Script do <head>: esconde a página em português até o idioma salvo entrar. */
-export const LANGUAGE_INIT_SCRIPT = `(function(){try{var l=localStorage.getItem(${JSON.stringify(
+/**
+ * Script do <head>: esconde a página em português até o idioma salvo entrar.
+ * O app Android manda ?language= com a bandeira escolhida nele. Só vale quando muda, para não desfazer a escolha dos Ajustes.
+ */
+export const LANGUAGE_INIT_SCRIPT = `(function(){try{var u=new URL(location.href),a=u.searchParams.get("language");if(a!==null){u.searchParams.delete("language");history.replaceState(history.state,"",u);if(${JSON.stringify(
+  LANGUAGES.map((l) => l.id),
+)}.indexOf(a)>-1&&localStorage.getItem("paradgma.language.app")!==a){localStorage.setItem("paradgma.language.app",a);localStorage.setItem(${JSON.stringify(
+  STORAGE_KEY,
+)},a)}}var l=localStorage.getItem(${JSON.stringify(
   STORAGE_KEY,
 )});if(l==="en"||l==="es")document.documentElement.setAttribute("data-language-loading","")}catch(e){}})()`;
 
